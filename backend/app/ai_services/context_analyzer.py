@@ -35,6 +35,68 @@ def get_category_context(report_type: str) -> dict:
         }
 
 
+SAFETY_FACTOR_CATEGORY_MAP = {
+    # Near Miss (10)
+    "slip, trip or fall risk": "NEAR_MISS",
+    "working at height": "NEAR_MISS",
+    "dropped object": "NEAR_MISS",
+    "near miss with vehicle": "NEAR_MISS",
+    "near miss with moving equipment": "NEAR_MISS",
+    "equipment failure": "NEAR_MISS",
+    "electrical hazard": "NEAR_MISS",
+    "fire or explosion risk": "NEAR_MISS",
+    "gas or chemical leak": "NEAR_MISS",
+    "unsafe work permit / loto issue": "NEAR_MISS",
+    # Unsafe Act (10)
+    "ppe not used": "UNSAFE_ACT",
+    "incorrect ppe used": "UNSAFE_ACT",
+    "procedure not followed": "UNSAFE_ACT",
+    "unsafe operation": "UNSAFE_ACT",
+    "working at height without protection": "UNSAFE_ACT",
+    "unsafe manual handling": "UNSAFE_ACT",
+    "entering restricted areas": "UNSAFE_ACT",
+    "entering line of fire": "UNSAFE_ACT",
+    "standing under suspended loads": "UNSAFE_ACT",
+    "removing machine guards": "UNSAFE_ACT",
+    # Unsafe Condition (10)
+    "uneven or slippery surface": "UNSAFE_CONDITION",
+    "poor lighting": "UNSAFE_CONDITION",
+    "unsafe access": "UNSAFE_CONDITION",
+    "blocked emergency exit": "UNSAFE_CONDITION",
+    "exposed electrical wiring": "UNSAFE_CONDITION",
+    "fire hazard": "UNSAFE_CONDITION",
+    "gas leak": "UNSAFE_CONDITION",
+    "oil or chemical spill": "UNSAFE_CONDITION",
+    "unprotected moving machinery": "UNSAFE_CONDITION",
+    "missing barricades or warning signs": "UNSAFE_CONDITION",
+}
+
+
+def classify_checklist_factors(factors: list) -> str:
+    """Deterministically classifies selected safety factor labels into NEAR_MISS, UNSAFE_ACT, or UNSAFE_CONDITION."""
+    counts = {"NEAR_MISS": 0, "UNSAFE_ACT": 0, "UNSAFE_CONDITION": 0}
+    unknown = []
+    for factor in factors or []:
+        key = str(factor).strip().lower()
+        cat = SAFETY_FACTOR_CATEGORY_MAP.get(key)
+        if cat:
+            counts[cat] += 1
+        elif key:
+            unknown.append(str(factor))
+
+    if any(counts.values()):
+        # Match frontend detectCategoryFromChecklist tie-break priority
+        best_cat = "NEAR_MISS"
+        best_count = -1
+        for cat in ("UNSAFE_ACT", "UNSAFE_CONDITION", "NEAR_MISS"):
+            if counts[cat] > best_count:
+                best_count = counts[cat]
+                best_cat = cat
+        return best_cat
+
+    return classify_incident_category(" ".join(unknown or factors))["category"]
+
+
 def classify_incident_category(text: str) -> Dict[str, Any]:
     """
     Automatically classifies free-text explanation into NEAR_MISS, UNSAFE_ACT, or UNSAFE_CONDITION

@@ -128,7 +128,7 @@ SAFETY_OBSERVATION_PATTERNS = [
     (r'\b(noise|sound|audible|buzz|hum|squeak|clank|rattle|click|unusual noise|loud noise|strange noise)\b', "Abnormal Noise"),
 
     # 11. Mechanical, Safeguards & Vibration
-    (r'\b(guard\w*|machine guard|guard missing|guard loose|loose guard|exposed blade|nip point|pinch point|conveyor|rotating|moving parts|entanglement|jammed machine|vibrat\w*|machine is vibrating|excessive vibration)\b', "Mechanical & Safeguards"),
+    (r'\b(guard\w*|machine guard|guard missing|guard loose|loose guard|exposed blade|nip point|pinch point|conveyor|rotating|moving parts|unprotected moving machinery|moving machinery|entanglement|jammed machine|vibrat\w*|machine is vibrating|excessive vibration)\b', "Mechanical & Safeguards"),
 
     # 12. Vehicles & Mobile Equipment
     (r'\b(forklift|truck|vehicle|dumper|loader|pedestrian|almost hit|narrowly missed|near collision|speeding vehicle|reversing without alarm|reversing without spotter|forklift nearly hit|forklift almost hit)\b', "Vehicle & Pedestrian Safety"),
@@ -140,16 +140,16 @@ SAFETY_OBSERVATION_PATTERNS = [
     (r'\b(confined space|enclosed space|vessel entry|tank entry|pit entry|manhole|trench|excavation|ditch|entering (?:the )?vessel|entered (?:the )?vessel|inside (?:the )?vessel|inside (?:the )?tank|vessel)\b', "Confined Space & Excavation"),
 
     # 15. Lifting & Rigging
-    (r'\b(crane|hoist|winch|sling|rigging|shackle|suspended load|overhead load|dropped object|falling tool|lifting gear)\b', "Lifting & Rigging"),
+    (r'\b(crane|hoist|winch|sling|rigging|shackle|suspended loads?|overhead load|dropped object|falling tool|lifting gear)\b', "Lifting & Rigging"),
 
     # 16. Energy Isolation (LOTO) & Permits
     (r'\b(loto|lockout|tagout|isolation|isolated|permit|ptw|work permit|authorization|de-energize)\b', "Energy Isolation & Work Authorization"),
 
     # 17. Barrier & Physical Protection Deficiencies
-    (r'\b(barricade|handrail|guardrail|barrier missing|barrier damaged|fence broken|gate open|warning sign missing|warning tape|without monitoring|without testing|not completed|not conducted|not performed|bypassed|omitted|restricted area|exclusion zone|restricted zone|unauthorized area)\b', "Barrier & Physical Protection"),
+    (r'\b(barricades?|handrails?|guardrails?|barrier missing|barrier damaged|fence broken|gate open|warning signs? missing|warning tape|without monitoring|without testing|not completed|not conducted|not performed|bypassed|omitted|restricted areas?|exclusion zone|restricted zone|unauthorized area)\b', "Barrier & Physical Protection"),
 
     # 18. General Hazard & Unsafe Condition terms
-    (r'\b(hazard|unsafe|danger\w*|risk|near miss|incident|accident|damage\w*|defect\w*|faulty|abnormal|unstable|loose\b|corroded|exposure|explouser)\b', "Operational Hazard")
+    (r'\b(hazard|unsafe|danger\w*|risk|near miss|incident|accident|damage\w*|defect\w*|faulty|abnormal|unstable|loose\b|corroded|exposure|explouser|equipment failure|procedure not followed|manual handling)\b', "Operational Hazard")
 ]
 
 

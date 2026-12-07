@@ -66,7 +66,7 @@ def detect_all_hazards(text: str) -> List[str]:
         detected.append("Atmospheric & Confined Space Hazard")
 
     # 5. Suspended Load & Dropped Object (Critical SIF Precursor)
-    if re.search(r'\b(suspended load|overhead load|crane lift|rigging|dropped object|falling pipe|falling tool|fell from above|dropped from|falling object|standing under suspended load)\b', lower_text):
+    if re.search(r'\b(suspended loads?|overhead load|crane lift|rigging|dropped object|falling pipe|falling tool|fell from above|dropped from|falling object|standing under suspended loads?)\b', lower_text):
         detected.append("Suspended Load & Dropped Object Hazard")
 
     # 6. Electrical Arc Flash & Shock Hazard
@@ -101,7 +101,7 @@ def detect_all_hazards(text: str) -> List[str]:
         detected.append("Mobile Equipment & Pedestrian Near Miss")
 
     # 12. Mechanical Safeguard & Barrier Deficiency
-    if any(k in lower_text for k in ["machine guard", "guard is missing", "guard missing", "guard_missing", "guard was missing", "guard is loose", "removing machine guard", "unguarded"]):
+    if any(k in lower_text for k in ["machine guard", "guard is missing", "guard missing", "guard_missing", "guard was missing", "guard is loose", "removing machine guard", "unguarded", "unprotected moving machinery"]):
         detected.append("Mechanical Safeguard & Barrier Deficiency")
 
     # 13. Excavation & Trench Collapse

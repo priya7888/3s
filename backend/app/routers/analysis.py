@@ -7,7 +7,7 @@ from ..database import get_db
 from ..models.user import User
 from ..schemas.ai_analysis import AIAnalysisResponse, AIAnalysisRequest, AIAnalysisExecuteResponse
 from ..dependencies import get_current_user
-from ..services.analysis_service import get_organization_analyses, execute_direct_analysis
+from ..services.analysis_service import get_organization_analyses, execute_direct_analysis, extract_checklist_items
 from ..ai_services.ai_service import analyze_safety_report
 from ..ai_services.signal_correlation import detect_latent_weak_signals_in_text
 from ..ai_services.safety_validity import classify_safety_observation_validity
@@ -104,8 +104,7 @@ def handle_live_analysis(payload: LiveAnalysisRequest) -> Dict[str, Any]:
     # Check for checklist items
     checklist_items = payload.checklist or payload.selected_checklist or []
     if not checklist_items and payload.additional_context and "Safety Factors:" in payload.additional_context:
-        ctx_factors = payload.additional_context.split("Safety Factors:")[-1].strip()
-        checklist_items = [f.strip() for f in re.split(r'[,;]\s*', ctx_factors) if f.strip()]
+        checklist_items = extract_checklist_items(payload.additional_context, require_prefix=True)
 
     has_text = bool(raw_text)
     has_checklist = bool(checklist_items and len(checklist_items) > 0)
@@ -292,11 +291,7 @@ def analyze_safety_observation(
     text = (payload.report_text or "").strip()
 
     # Safely extract checklist_items from additional_context regardless of combination
-    checklist_items: List[str] = []
-    if payload.additional_context:
-        ctx_val = payload.additional_context if isinstance(payload.additional_context, str) else ", ".join(str(x) for x in payload.additional_context)
-        factors_text = ctx_val.replace("Safety Factors:", "").strip()
-        checklist_items = [f.strip() for f in re.split(r'[,;]\s*', factors_text) if f.strip()]
+    checklist_items: List[str] = extract_checklist_items(payload.additional_context, require_prefix=False)
 
     # Backend validation rule:
     # Mutual exclusivity: both checklist and description is not allowed!

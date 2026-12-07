@@ -47,7 +47,7 @@ def analyze_energy_and_exposure(text: str) -> Dict[str, Any]:
         detected_sources.append("TOXIC / ATMOSPHERIC")
 
     # 4. GRAVITY (Explicit elevation or falling heavy mass)
-    if re.search(r'\b(suspended load|overhead load|dropped object|crane lift|hoist|scaffold|work at height|fall from height|ladder|roof edge|derrick|falling pipe|falling tool|falling object|standing under suspended load)\b', lower_text):
+    if re.search(r'\b(suspended loads?|overhead load|dropped object|crane lift|hoist|scaffold|work at height|fall from height|ladder|roof edge|derrick|falling pipe|falling tool|falling object|standing under suspended loads?)\b', lower_text):
         detected_sources.append("GRAVITY")
 
     # 5. KINETIC (Moving equipment, line-of-fire trajectory, heavy machinery)
@@ -56,11 +56,11 @@ def analyze_energy_and_exposure(text: str) -> Dict[str, Any]:
 
     # 6. THERMAL (exclude 'line of fire')
     thermal_text = re.sub(r'\bline[- ]of[- ]fire\b', '', lower_text)
-    if re.search(r'\b(thermal|fire|flame|hot work|welding|cutting torch|furnace|boiler|hot surface|molten|flash fire|steam burn|heat|burn|heat exposure|explosion|fire / explosion risk)\b', thermal_text):
+    if re.search(r'\b(thermal|fire|flame|hot work|welding|cutting torch|furnace|boiler|hot surface|molten|flash fire|steam burn|heat|burn|heat exposure|explosion|fire / explosion risk|fire or explosion risk)\b', thermal_text):
         detected_sources.append("THERMAL")
 
     # 7. CHEMICAL (Corrosive / Hazardous liquid or chemical exposure)
-    if re.search(r'\b(chemical|acid|caustic|corrosive|chemical spill|toxic spill|chemical drum|solvent|hydrocarbon leak|hydrocarbon)\b', lower_text) and "TOXIC / ATMOSPHERIC" not in detected_sources:
+    if re.search(r'\b(chemical|acid|caustic|corrosive|chemical spill|toxic spill|chemical drum|solvent|hydrocarbon leak|hydrocarbon|gas or chemical leak|oil or chemical spill)\b', lower_text) and "TOXIC / ATMOSPHERIC" not in detected_sources:
         detected_sources.append("CHEMICAL")
 
     # Category determination

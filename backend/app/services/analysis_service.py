@@ -10,20 +10,29 @@ from ..schemas.ai_analysis import AIAnalysisResponse, AIAnalysisRequest, AIAnaly
 from ..schemas.safety_report import SafetyReportCreate
 from .report_service import find_duplicate_report, create_report
 from .historical_pattern_service import detect_and_update_weak_signals
-from ..ai_services.context_analyzer import classify_incident_category
+from ..ai_services.context_analyzer import classify_incident_category, classify_checklist_factors
 
 FREE_TEXT_FALLBACK = "No free-text observation provided."
 
-def extract_checklist_items(additional_context: Optional[Union[str, List[str]]]) -> List[str]:
+_SLIP_TRIP_FALL_SENTINEL = "__SLIP_TRIP_OR_FALL_RISK__"
+
+def extract_checklist_items(additional_context: Optional[Union[str, List[str]]], require_prefix: bool = True) -> List[str]:
     """Extract the user-selected safety factor labels without inventing content."""
     if isinstance(additional_context, list):
         return [str(item).strip() for item in additional_context if str(item).strip()]
     if not isinstance(additional_context, str) or not additional_context.strip():
         return []
-    if "Safety Factors:" not in additional_context:
+    if require_prefix and "Safety Factors:" not in additional_context:
         return []
-    factors_text = additional_context.split("Safety Factors:", 1)[1].strip()
-    return [item.strip(" -\t") for item in re.split(r'[,;\n]\s*', factors_text) if item.strip(" -\t")]
+    factors_text = (
+        additional_context.split("Safety Factors:", 1)[1].strip()
+        if "Safety Factors:" in additional_context
+        else additional_context.strip()
+    )
+    # Preserve comma inside the canonical "Slip, Trip or Fall Risk" factor label
+    protected = re.sub(r'(?i)slip,\s*trip or fall risk', _SLIP_TRIP_FALL_SENTINEL, factors_text)
+    raw_items = [item.strip(" -\t") for item in re.split(r'[,;\n]\s*', protected) if item.strip(" -\t")]
+    return ["Slip, Trip or Fall Risk" if item == _SLIP_TRIP_FALL_SENTINEL else item for item in raw_items]
 
 def format_submitted_observation(description: str, checklist_items: List[str]) -> str:
     """Return the real submitted observation, including structured selections."""
@@ -134,12 +143,7 @@ def execute_direct_analysis(
     report_date = (request.report_date or datetime.utcnow().strftime("%Y-%m-%d")).strip()
 
     # Explicitly extract and initialize selected checklist safety factors at the top
-    checklist_items: List[str] = []
-    if request.additional_context:
-        ctx_val = request.additional_context if isinstance(request.additional_context, str) else ", ".join(str(x) for x in request.additional_context)
-        if "Safety Factors:" in ctx_val:
-            factors_text = ctx_val.replace("Safety Factors:", "").strip()
-            checklist_items = [f.strip() for f in re.split(r'[,;]\s*', factors_text) if f.strip()]
+    checklist_items: List[str] = extract_checklist_items(request.additional_context, require_prefix=True)
 
     # Mutual exclusivity: both checklist and description is not allowed!
     if description and checklist_items:
@@ -157,8 +161,7 @@ def execute_direct_analysis(
         else:
             norm_type = "NEAR_MISS"
     elif checklist_items:
-        cat_info = classify_incident_category(" ".join(checklist_items))
-        norm_type = cat_info["category"]
+        norm_type = classify_checklist_factors(checklist_items)
     else:
         norm_type = "NEAR_MISS"
 

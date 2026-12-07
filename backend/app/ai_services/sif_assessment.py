@@ -24,7 +24,7 @@ Output Schema (Kept Separately per Requirements):
 """
 
 import logging
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, Tuple
 
 logger = logging.getLogger("sif_assessment")
 

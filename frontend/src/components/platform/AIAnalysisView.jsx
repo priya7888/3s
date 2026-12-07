@@ -46,6 +46,7 @@ import IncidentLocationModal from './maps/IncidentLocationModal';
 import IncidentPostAnalysisMap from './maps/IncidentPostAnalysisMap';
 import AdminNavigationModal from './maps/AdminNavigationModal';
 import VoiceReportingModal from '../common/VoiceReportingModal';
+import SafetyFactorIcon from './SafetyFactorIcon';
 import { useAuth } from '../../context/AuthContext';
 import { 
   addReportRecord, 
@@ -711,96 +712,40 @@ function generateAllWeakSignalsAnalysis(storedReports, currentResult, currentTex
 
 const CLASSIFICATION_CHECKLISTS = {
   NEAR_MISS: [
-    { id: 'nm_slip_trip', label: 'Slip / Trip / Fall', keywords: ['slip', 'trip', 'fall', 'stumble', 'floor'] },
-    { id: 'nm_work_height', label: 'Working at height', keywords: ['height', 'scaffold', 'ladder', 'elevat', 'fall', 'tie-off'] },
-    { id: 'nm_dropped_object', label: 'Dropped object', keywords: ['dropped', 'falling', 'overhead', 'load', 'crane', 'hoist', 'rigging'] },
-    { id: 'nm_vehicle_near_miss', label: 'Near miss with vehicle', keywords: ['vehicle', 'truck', 'forklift', 'car', 'trailer', 'driver'] },
-    { id: 'nm_moving_equip', label: 'Near miss with moving equipment', keywords: ['moving', 'machinery', 'rotating', 'conveyor', 'crane'] },
-    { id: 'nm_equip_failure', label: 'Equipment failure', keywords: ['equipment', 'failure', 'fail', 'malfunction', 'broken', 'defect'] },
-    { id: 'nm_mechanical_failure', label: 'Mechanical failure', keywords: ['mechanical', 'pump', 'engine', 'compressor', 'turbine', 'motor'] },
-    { id: 'nm_electrical', label: 'Electrical hazard', keywords: ['electrical', 'electric', 'voltage', 'arc', 'wire', 'cable', 'breaker', 'shock'] },
-    { id: 'nm_fire_explosion', label: 'Fire / Explosion risk', keywords: ['fire', 'flame', 'explosion', 'blast', 'smoke', 'burn', 'ignit', 'spark'] },
-    { id: 'nm_gas_release', label: 'Gas release', keywords: ['gas', 'vapor', 'vapour', 'fume', 'lel', 'release', 'hiss'] },
-    { id: 'nm_hydrocarbon_leak', label: 'Hydrocarbon leak', keywords: ['hydrocarbon', 'oil', 'fuel', 'diesel', 'petrol', 'crude', 'leak'] },
-    { id: 'nm_chemical_exposure', label: 'Chemical exposure', keywords: ['chemical', 'acid', 'caustic', 'solvent', 'toxic'] },
-    { id: 'nm_pressure_release', label: 'Pressure release', keywords: ['pressure', 'psi', 'bar', 'pressur', 'relief', 'vessel', 'blowout'] },
-    { id: 'nm_energy_release', label: 'Unexpected energy release', keywords: ['energy', 'release', 'stored', 'spring', 'hydraulic', 'pneumatic'] },
-    { id: 'nm_unsafe_prox', label: 'Unsafe proximity', keywords: ['proximity', 'close', 'near', 'distance', 'zone', 'clearance'] },
-    { id: 'nm_line_of_fire', label: 'Line of fire', keywords: ['line of fire', 'moving', 'pinch', 'crush', 'struck', 'barrier'] },
-    { id: 'nm_struck_by', label: 'Struck-by hazard', keywords: ['struck', 'impact', 'collision', 'hit', 'swing'] },
-    { id: 'nm_pinch_point', label: 'Pinch point', keywords: ['pinch', 'crush', 'caught', 'roller', 'gear'] },
-    { id: 'nm_confined_space', label: 'Confined space', keywords: ['confined', 'tank', 'vessel', 'entry', 'manhole'] },
-    { id: 'nm_ppe_issue', label: 'PPE issue', keywords: ['ppe', 'helmet', 'gloves', 'goggle', 'glasses', 'respirator', 'mask', 'shield'] },
-    { id: 'nm_emergency_response', label: 'Emergency response issue', keywords: ['emergency', 'alarm', 'siren', 'evacuation', 'muster'] },
-    { id: 'nm_process_dev', label: 'Process deviation', keywords: ['process', 'deviation', 'pressure', 'temp', 'valve', 'flow', 'gauge'] },
-    { id: 'nm_ptw_issue', label: 'Permit-to-work issue', keywords: ['permit', 'ptw', 'work permit', 'authorization'] },
-    { id: 'nm_loto_issue', label: 'Lockout / Tagout issue', keywords: ['loto', 'lockout', 'tagout', 'isolation', 'de-energiz'] },
-    { id: 'nm_comm_failure', label: 'Communication failure', keywords: ['communication', 'radio', 'misunderstand', 'signal', 'hand signal'] },
-    { id: 'nm_inadequate_supervision', label: 'Inadequate supervision', keywords: ['supervision', 'supervisor', 'unsupervised', 'oversight'] }
+    { id: 'nm_slip_trip_fall', label: 'Slip, Trip or Fall Risk', keywords: ['slip', 'trip', 'fall', 'stumble', 'floor'] },
+    { id: 'nm_work_height', label: 'Working at Height', keywords: ['height', 'scaffold', 'ladder', 'elevat', 'fall', 'tie-off'] },
+    { id: 'nm_dropped_object', label: 'Dropped Object', keywords: ['dropped', 'falling', 'overhead', 'load', 'crane', 'hoist', 'rigging'] },
+    { id: 'nm_vehicle_near_miss', label: 'Near Miss with Vehicle', keywords: ['vehicle', 'truck', 'forklift', 'car', 'trailer', 'driver'] },
+    { id: 'nm_moving_equip', label: 'Near Miss with Moving Equipment', keywords: ['moving', 'machinery', 'rotating', 'conveyor', 'crane'] },
+    { id: 'nm_equip_failure', label: 'Equipment Failure', keywords: ['equipment', 'failure', 'fail', 'malfunction', 'broken', 'defect'] },
+    { id: 'nm_electrical', label: 'Electrical Hazard', keywords: ['electrical', 'electric', 'voltage', 'arc', 'wire', 'cable', 'breaker', 'shock'] },
+    { id: 'nm_fire_explosion', label: 'Fire or Explosion Risk', keywords: ['fire', 'flame', 'explosion', 'blast', 'smoke', 'burn', 'ignit', 'spark'] },
+    { id: 'nm_gas_chemical_leak', label: 'Gas or Chemical Leak', keywords: ['gas', 'chemical', 'vapor', 'vapour', 'fume', 'lel', 'leak', 'release', 'hiss'] },
+    { id: 'nm_ptw_loto_issue', label: 'Unsafe Work Permit / LOTO Issue', keywords: ['permit', 'ptw', 'work permit', 'loto', 'lockout', 'tagout', 'isolation', 'de-energiz'] }
   ],
   UNSAFE_ACT: [
-    { id: 'ua_ppe_not_used', label: 'PPE not used', keywords: ['ppe', 'helmet', 'gloves', 'goggle', 'glasses', 'respirator', 'mask', 'wear'] },
-    { id: 'ua_incorrect_ppe', label: 'Incorrect PPE used', keywords: ['ppe', 'wrong', 'incorrect', 'improper', 'protection'] },
-    { id: 'ua_proc_not_followed', label: 'Procedure not followed', keywords: ['procedure', 'sop', 'protocol', 'permit', 'ptw', 'rule', 'instruction'] },
-    { id: 'ua_unsafe_op', label: 'Unsafe operation', keywords: ['operation', 'operate', 'speed', 'bypassed', 'reckless', 'rushing'] },
-    { id: 'ua_unauth_op', label: 'Unauthorized operation', keywords: ['unauthorized', 'operation', 'unapproved', 'unqualified'] },
-    { id: 'ua_bypassing_control', label: 'Bypassing safety control', keywords: ['bypassed', 'bypass', 'interlock', 'tamper', 'defeat', 'bridge'] },
-    { id: 'ua_height_no_prot', label: 'Working at height without protection', keywords: ['height', 'scaffold', 'ladder', 'harness', 'unclipped', 'tie-off', 'fall'] },
-    { id: 'ua_unsafe_lifting', label: 'Unsafe lifting', keywords: ['lifting', 'lift', 'back', 'ergonomic', 'heavy', 'rigging', 'sling'] },
-    { id: 'ua_unsafe_manual_handling', label: 'Unsafe manual handling', keywords: ['manual', 'handling', 'carry', 'push', 'pull', 'strain'] },
-    { id: 'ua_enter_restricted', label: 'Entering restricted area', keywords: ['restricted', 'unauthorized', 'barricade', 'cordon', 'exclusion'] },
-    { id: 'ua_enter_line_of_fire', label: 'Entering line of fire', keywords: ['line of fire', 'path', 'crush', 'swing', 'trajectory'] },
-    { id: 'ua_under_load', label: 'Standing under suspended load', keywords: ['suspended', 'load', 'crane', 'under', 'overhead', 'hoist'] },
-    { id: 'ua_near_moving_equip', label: 'Working near moving equipment', keywords: ['moving', 'equipment', 'machinery', 'proximity', 'close'] },
-    { id: 'ua_unsafe_vehicle_op', label: 'Unsafe vehicle operation', keywords: ['vehicle', 'forklift', 'truck', 'driving', 'reversing', 'traffic'] },
-    { id: 'ua_speeding', label: 'Speeding', keywords: ['speeding', 'speed', 'fast', 'rushing', 'limit'] },
-    { id: 'ua_phone_distraction', label: 'Mobile phone distraction', keywords: ['phone', 'mobile', 'distraction', 'cell', 'calling', 'texting'] },
-    { id: 'ua_loto_not_followed', label: 'Lockout / Tagout not followed', keywords: ['loto', 'lockout', 'tagout', 'isolation', 'de-energiz', 'energiz'] },
-    { id: 'ua_ptw_violation', label: 'Permit-to-work violation', keywords: ['permit', 'ptw', 'violation', 'unauthorized', 'expired'] },
-    { id: 'ua_confined_space_violation', label: 'Confined space procedure violation', keywords: ['confined', 'tank', 'entry', 'atmosphere', 'ventilation'] },
-    { id: 'ua_hot_work_violation', label: 'Hot work procedure violation', keywords: ['hot work', 'welding', 'cutting', 'grinding', 'spark', 'torch', 'fire watch'] },
-    { id: 'ua_smoking_restricted', label: 'Smoking in restricted area', keywords: ['smoking', 'smoke', 'cigarette', 'lighter', 'match'] },
-    { id: 'ua_improper_tool', label: 'Improper tool usage', keywords: ['tool', 'improvised', 'wrong tool', 'modified', 'damaged tool'] },
-    { id: 'ua_remove_guard', label: 'Removing machine guard', keywords: ['guard', 'removed', 'removal', 'cover', 'barrier'] },
-    { id: 'ua_op_without_auth', label: 'Operating without authorization', keywords: ['authorization', 'unauthorized', 'unqualified', 'unlicensed'] },
-    { id: 'ua_ignoring_alarm', label: 'Ignoring warning/alarm', keywords: ['alarm', 'warning', 'ignoring', 'ignored', 'siren', 'detector'] },
-    { id: 'ua_failure_communicate', label: 'Failure to communicate hazard', keywords: ['communicate', 'communication', 'warn', 'handover', 'briefing'] },
-    { id: 'ua_inadequate_supervision', label: 'Inadequate supervision', keywords: ['supervision', 'supervisor', 'unsupervised', 'oversight'] }
+    { id: 'ua_ppe_not_used', label: 'PPE Not Used', keywords: ['ppe', 'helmet', 'gloves', 'goggle', 'glasses', 'respirator', 'mask', 'wear'] },
+    { id: 'ua_incorrect_ppe', label: 'Incorrect PPE Used', keywords: ['ppe', 'wrong', 'incorrect', 'improper', 'protection'] },
+    { id: 'ua_proc_not_followed', label: 'Procedure Not Followed', keywords: ['procedure', 'sop', 'protocol', 'permit', 'ptw', 'rule', 'instruction'] },
+    { id: 'ua_unsafe_op', label: 'Unsafe Operation', keywords: ['operation', 'operate', 'speed', 'bypassed', 'reckless', 'rushing'] },
+    { id: 'ua_height_no_prot', label: 'Working at Height Without Protection', keywords: ['height', 'scaffold', 'ladder', 'harness', 'unclipped', 'tie-off', 'fall'] },
+    { id: 'ua_unsafe_manual_handling', label: 'Unsafe Manual Handling', keywords: ['manual', 'handling', 'lifting', 'lift', 'carry', 'push', 'pull', 'strain'] },
+    { id: 'ua_enter_restricted', label: 'Entering Restricted Areas', keywords: ['restricted', 'unauthorized', 'barricade', 'cordon', 'exclusion', 'area'] },
+    { id: 'ua_enter_line_of_fire', label: 'Entering Line of Fire', keywords: ['line of fire', 'path', 'crush', 'swing', 'trajectory'] },
+    { id: 'ua_under_load', label: 'Standing Under Suspended Loads', keywords: ['suspended', 'load', 'loads', 'crane', 'under', 'overhead', 'hoist'] },
+    { id: 'ua_remove_guard', label: 'Removing Machine Guards', keywords: ['guard', 'guards', 'removed', 'removal', 'cover', 'barrier', 'machine'] }
   ],
   UNSAFE_CONDITION: [
-    { id: 'uc_damaged_equip', label: 'Damaged equipment', keywords: ['damaged', 'damage', 'broken', 'wear', 'crack', 'defect', 'aged'] },
-    { id: 'uc_defective_equip', label: 'Defective equipment', keywords: ['defective', 'faulty', 'malfunction', 'broken', 'failure'] },
-    { id: 'uc_missing_guard', label: 'Missing machine guard', keywords: ['guard', 'missing guard', 'cover', 'shield', 'unprotected'] },
-    { id: 'uc_poor_housekeeping', label: 'Poor housekeeping', keywords: ['housekeeping', 'clutter', 'mess', 'spill', 'debris', 'trash', 'untidy'] },
-    { id: 'uc_slippery_surface', label: 'Slippery surface', keywords: ['slippery', 'slick', 'wet', 'oil on floor', 'grease'] },
-    { id: 'uc_uneven_surface', label: 'Uneven surface', keywords: ['uneven', 'pothole', 'grating', 'hole', 'trip', 'rough'] },
-    { id: 'uc_poor_lighting', label: 'Poor lighting', keywords: ['lighting', 'light', 'dark', 'dim', 'illumination', 'visibility', 'lamp'] },
-    { id: 'uc_unsafe_access', label: 'Unsafe access', keywords: ['access', 'walkway', 'catwalk', 'stairs', 'ladder', 'passage', 'egress', 'exit'] },
-    { id: 'uc_blocked_exit', label: 'Blocked emergency exit', keywords: ['exit', 'emergency exit', 'blocked', 'obstructed', 'egress'] },
-    { id: 'uc_electrical_hazard', label: 'Electrical hazard', keywords: ['electrical', 'electric', 'voltage', 'wire', 'exposed', 'panel', 'switch', 'cable'] },
-    { id: 'uc_exposed_wiring', label: 'Exposed wiring', keywords: ['wire', 'wiring', 'cable', 'bare', 'exposed', 'insulation'] },
-    { id: 'uc_fire_hazard', label: 'Fire hazard', keywords: ['fire', 'flammable', 'combustible', 'spark', 'solvent', 'heat', 'ignit'] },
-    { id: 'uc_gas_leak', label: 'Gas leak', keywords: ['gas', 'leak', 'hiss', 'odor', 'smell', 'lel', 'vapor'] },
-    { id: 'uc_hydrocarbon_leak', label: 'Hydrocarbon leak', keywords: ['hydrocarbon', 'oil', 'fuel', 'crude', 'diesel', 'petrol', 'condensate'] },
-    { id: 'uc_chemical_spill', label: 'Chemical spill', keywords: ['chemical', 'spill', 'acid', 'caustic', 'toxic', 'puddle'] },
-    { id: 'uc_corroded_equip', label: 'Corroded equipment', keywords: ['corros', 'rust', 'erosion', 'pitting', 'wall thinning'] },
-    { id: 'uc_high_pressure', label: 'High pressure hazard', keywords: ['pressure', 'high pressure', 'psi', 'bar', 'relief valve'] },
-    { id: 'uc_high_temp', label: 'High temperature hazard', keywords: ['temperature', 'hot', 'thermal', 'heat', 'steam', 'burn'] },
-    { id: 'uc_unprot_machinery', label: 'Unprotected moving machinery', keywords: ['machinery', 'moving', 'rotating', 'unprotected', 'unguarded'] },
-    { id: 'uc_missing_barricade', label: 'Missing barricade', keywords: ['barricade', 'barrier', 'cordon', 'fence', 'tape'] },
-    { id: 'uc_missing_sign', label: 'Missing warning sign', keywords: ['sign', 'signage', 'warning sign', 'caution', 'label'] },
-    { id: 'uc_inadequate_ventilation', label: 'Inadequate ventilation', keywords: ['ventilation', 'exhaust', 'airflow', 'fume', 'stagnant'] },
-    { id: 'uc_confined_space_hazard', label: 'Confined space hazard', keywords: ['confined', 'tank', 'pit', 'manhole', 'asphyx'] },
-    { id: 'uc_fall_hazard', label: 'Fall hazard', keywords: ['fall', 'edge', 'opening', 'drop', 'unprotected edge', 'hole'] },
-    { id: 'uc_dropped_obj_hazard', label: 'Dropped object hazard', keywords: ['dropped', 'falling object', 'overhead', 'loose', 'toeboard'] },
-    { id: 'uc_unsafe_scaffolding', label: 'Unsafe scaffolding', keywords: ['scaffold', 'scaffolding', 'plank', 'handrail', 'clamp', 'green tag'] },
-    { id: 'uc_damaged_ladder', label: 'Damaged ladder', keywords: ['ladder', 'rung', 'step ladder', 'cracked ladder'] },
-    { id: 'uc_structural_damage', label: 'Structural damage', keywords: ['structural', 'structure', 'beam', 'support', 'grating', 'deck', 'sag'] },
-    { id: 'uc_emergency_equip_unavail', label: 'Emergency equipment unavailable', keywords: ['emergency', 'eyewash', 'safety shower', 'first aid', 'stretcher'] },
-    { id: 'uc_fire_exting_unavail', label: 'Fire extinguisher unavailable', keywords: ['extinguisher', 'fire extinguisher', 'co2', 'hose reel', 'depleted'] },
-    { id: 'uc_alarm_malfunction', label: 'Safety alarm malfunction', keywords: ['alarm', 'malfunction', 'detector', 'siren', 'fault', 'trouble'] },
-    { id: 'uc_barrier_failure', label: 'Process safety barrier failure', keywords: ['barrier', 'failure', 'esd', 'psv', 'seal', 'gasket blowout'] },
-    { id: 'uc_inadequate_ppe_avail', label: 'Inadequate PPE availability', keywords: ['ppe', 'unavailable', 'shortage', 'stock', 'supply'] }
+    { id: 'uc_uneven_slippery_surface', label: 'Uneven or Slippery Surface', keywords: ['uneven', 'slippery', 'slick', 'wet', 'oil', 'grease', 'pothole', 'grating', 'trip'] },
+    { id: 'uc_poor_lighting', label: 'Poor Lighting', keywords: ['lighting', 'light', 'dark', 'dim', 'illumination', 'visibility', 'lamp'] },
+    { id: 'uc_unsafe_access', label: 'Unsafe Access', keywords: ['access', 'walkway', 'catwalk', 'stairs', 'ladder', 'passage', 'egress'] },
+    { id: 'uc_blocked_exit', label: 'Blocked Emergency Exit', keywords: ['exit', 'emergency exit', 'blocked', 'obstructed', 'egress'] },
+    { id: 'uc_exposed_wiring', label: 'Exposed Electrical Wiring', keywords: ['electrical', 'wire', 'wiring', 'cable', 'bare', 'exposed', 'insulation'] },
+    { id: 'uc_fire_hazard', label: 'Fire Hazard', keywords: ['fire', 'flammable', 'combustible', 'spark', 'solvent', 'heat', 'ignit'] },
+    { id: 'uc_gas_leak', label: 'Gas Leak', keywords: ['gas', 'leak', 'hiss', 'odor', 'smell', 'lel', 'vapor'] },
+    { id: 'uc_oil_chemical_spill', label: 'Oil or Chemical Spill', keywords: ['oil', 'chemical', 'spill', 'hydrocarbon', 'fuel', 'acid', 'caustic', 'puddle'] },
+    { id: 'uc_unprot_machinery', label: 'Unprotected Moving Machinery', keywords: ['machinery', 'moving', 'rotating', 'unprotected', 'unguarded'] },
+    { id: 'uc_missing_barricade_sign', label: 'Missing Barricades or Warning Signs', keywords: ['barricade', 'barricades', 'barrier', 'cordon', 'sign', 'signs', 'signage', 'warning'] }
   ]
 };
 
@@ -1809,7 +1754,7 @@ export default function AIAnalysisView() {
                   </div>
 
                   {/* Scrollable Checklist Options Grid */}
-                  <div className="max-h-64 sm:max-h-72 overflow-y-auto pr-1">
+                  <div className="max-h-72 sm:max-h-80 overflow-y-auto pr-1">
                     {filteredChecklistOptions.length > 0 ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {filteredChecklistOptions.map((opt) => {
@@ -1836,6 +1781,7 @@ export default function AIAnalysisView() {
                               }`}>
                                 {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                               </div>
+                              <SafetyFactorIcon factorId={opt.id} />
                               <span className="flex-1 leading-snug">{opt.label}</span>
                               <span className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border shrink-0 ${opt.badgeClass}`}>
                                 {opt.categoryLabel}
