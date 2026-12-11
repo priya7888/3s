@@ -202,6 +202,30 @@ export async function clearAllSafetyData() {
   return { success: true, message: 'All safety records, precursor findings, and operational data successfully removed across Admin and User views.' };
 }
 
+export function formatUnifiedReportId(num) {
+  return `ID-${String(Math.max(1, Number(num) || 1)).padStart(2, '0')}`;
+}
+
+export function getNextReportSequenceNumber(existingReports = []) {
+  let maxNum = 0;
+  for (const r of existingReports || []) {
+    const candidates = [r?.report_reference, r?.precursor_id, r?.ref];
+    for (const c of candidates) {
+      if (!c) continue;
+      const m = String(c).trim().match(/^ID-(\d+)$/i);
+      if (m) {
+        const parsed = parseInt(m[1], 10);
+        if (parsed > maxNum) maxNum = parsed;
+      }
+    }
+  }
+  return maxNum + 1;
+}
+
+export function generateNextUnifiedReportId(existingReports = [], offset = 0) {
+  return formatUnifiedReportId(getNextReportSequenceNumber(existingReports) + offset);
+}
+
 // Ingest records from uploaded file (CSV / JSON) and analyze starting from today
 export async function ingestBatchReports(rawRecords, replaceExisting = true) {
   const todayStr = getTodayDateString();
@@ -210,11 +234,11 @@ export async function ingestBatchReports(rawRecords, replaceExisting = true) {
 
   const newReports = [];
   const newPrecursors = [];
-  const startingCount = existingReports.length;
+  const startSeq = getNextReportSequenceNumber(existingReports);
 
   rawRecords.forEach((row, idx) => {
-    // Automatically generate reference ID in REP-ID001-XXXX format if not present in CSV
-    const ref = row.Reference || row.reference || row.ref || `REP-ID001-${String(startingCount + idx + 1).padStart(4, '0')}`;
+    // Automatically generate unified sequential reference ID (ID-01, ID-02, ...) if not present
+    const ref = row.Reference || row.reference || row.ref || formatUnifiedReportId(startSeq + idx);
     const reportDate = row.Date || row.date || todayStr;
     const site = row.Site || row.site || row.location || 'Unit 1';
     const reportType = row['Report Type'] || row.report_type || row.type || 'Near Miss';
@@ -253,7 +277,7 @@ export async function ingestBatchReports(rawRecords, replaceExisting = true) {
     if (isSIF) {
       newPrecursors.push({
         id: reportItem.id,
-        precursor_id: `PREC-${todayStr.slice(5).replace('-', '')}-${String(idx + 1).padStart(2, '0')}`,
+        precursor_id: ref,
         title: hazard || description.slice(0, 70),
         category: getCategoryFromHazard(hazard),
         unit: site,
@@ -324,6 +348,17 @@ export function syncBackendReportsToStore(backendReports, originalRows = [], rep
     const orig = originalRows[idx] || {};
     const isSIF = r.sif_precursor_assessment === 'YES';
     const hazard = r.identified_hazard || orig.Hazard || 'Operational Safety Observation';
+    const rawStatus = (r.status || '').trim();
+    const reportStatus = rawStatus && rawStatus.toLowerCase() !== 'open'
+      ? (rawStatus.toLowerCase() === 'complete' ? 'Completed' : rawStatus)
+      : 'Under Review';
+    const precursorStatus = (reportStatus === 'Completed' || reportStatus === 'Complete')
+      ? 'Complete'
+      : reportStatus;
+    const score = typeof r.ai_score === 'number'
+      ? r.ai_score
+      : (typeof r.risk_score === 'number' ? r.risk_score : (isSIF ? 85 : 25));
+    const priority = r.risk_priority || (score >= 85 ? 'Critical' : score >= 60 ? 'High' : score >= 30 ? 'Medium' : 'Low');
 
     const reportItem = {
       id: r.id,
@@ -333,10 +368,14 @@ export function syncBackendReportsToStore(backendReports, originalRows = [], rep
       location: r.location,
       facility_unit: r.location,
       report_date: r.report_date,
-      risk_level: isSIF ? 'Critical' : 'Low',
+      risk_level: priority,
+      risk_priority: priority,
       sif_precursor_assessment: isSIF ? 'YES' : 'NO',
-      ai_score: isSIF ? 94 : 45,
-      status: 'Under Review',
+      ai_score: score,
+      risk_score: score,
+      score_breakdown: r.score_breakdown || null,
+      potential_consequence: r.potential_consequence || null,
+      status: reportStatus,
       identified_hazard: hazard,
       energy_source: isSIF ? 'High Energy Vector' : 'Low Mechanical Kinetic',
       barrier_status: isSIF ? 'CRITICAL BARRIER FAILED' : 'BARRIER ADEQUATE',
@@ -348,13 +387,14 @@ export function syncBackendReportsToStore(backendReports, originalRows = [], rep
     if (isSIF) {
       newPrecursors.push({
         id: r.id,
-        precursor_id: `PREC-${todayStr.slice(5).replace('-', '')}-${String(idx + 1).padStart(2, '0')}`,
+        precursor_id: r.report_reference,
         title: hazard || r.description.slice(0, 70),
         category: getCategoryFromHazard(hazard),
         unit: r.location,
         isSIF: true,
-        risk_score: 94,
-        status: 'Under Review',
+        risk_score: score,
+        risk_priority: priority,
+        status: precursorStatus,
         short_description: r.description,
         why_identified: `AI energy classification detected critical precursor potential in "${hazard}".`,
         detection_date: r.report_date,
@@ -966,7 +1006,7 @@ export function addReportRecord(reportData) {
 
   // Enforce 100 character limit on description
   const cleanDesc = (reportData.description || '').trim().slice(0, 100);
-  const nextRef = reportData.report_reference || `REP-${todayStr.replace(/-/g, '')}-${String(reports.length + 1).padStart(4, '0')}`;
+  const nextRef = reportData.report_reference || '';
   const isSIF = reportData.sif_precursor_assessment === 'YES' || reportData.isSIF === true;
   const riskScore = typeof reportData.ai_score === 'number' ? reportData.ai_score : (typeof reportData.risk_score === 'number' ? reportData.risk_score : (isSIF ? 90 : 0));
 
@@ -1012,7 +1052,7 @@ export function addReportRecord(reportData) {
 
     const precursorItem = {
       id: reportItem.id,
-      precursor_id: `PREC-${todayStr.slice(5).replace('-', '')}-${String(precursors.length + 1).padStart(2, '0')}`,
+      precursor_id: reportItem.report_reference,
       title: reportItem.identified_hazard || reportItem.description.slice(0, 70),
       category: getCategoryFromHazard(reportItem.identified_hazard),
       unit: reportItem.location,

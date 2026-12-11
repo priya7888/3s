@@ -1,0 +1,27 @@
+data_origin,sector,expected_priority,incident_description
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Office / Facility,Low,Protective cable cover in an office corridor was slightly loose. No exposed wiring or electrical malfunction was observed.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Warehouse,Low,Loose door hinge on storage room cabinet; no fire or electrical hazard observed.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Pipeline Operations,Low,Small oil drip from hydraulic fitting into intact drip tray during routine inspection; absorbent pad placed and work order logged.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Chemical Manufacturing,Low,Small caustic drip from pump seal into intact drip tray; absorbent pads placed and maintenance tag raised.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Material Handling,Low,Empty plastic pallet slid off low-level hand truck in dispatch bay with zero injury and area was cleared immediately.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Power Plants,Low,Instrument air receiver gauge reading 5% below normal operating pressure; no leaks or structural stress observed.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Packaging / Manufacturing,Medium,Light smoke detected near the packaging area; source and severity are currently unknown.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Pipeline Operations,Medium,Minor oily rag smoldering near pipeline maintenance bay; fire watch immediately extinguished it with an extinguisher and verified zero gas readings.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Power Plants,Medium,"Hydraulic power pack oil temperature rose 12C above normal baseline; cooling fins dusty, unit shut down cleanly by operator for cleaning."
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Oil Refineries,Medium,Minor methane seepage noted at a sample valve stem during routine inspection; area gas detector functioning and area barricaded immediately.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Heavy Manufacturing,Medium,Junction box label faded on low-voltage lighting circuit in break room; cover closed and no exposed wiring.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Material Handling,Medium,Repeated minor housekeeping clutter of hand tools on workbench in tool crib; no drop or ignition hazard.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Pipeline Operations,High,Flammable hydrocarbon gas leakage detected at a pipeline valve connection in the compressor area. No hot work or ignition source is present nearby.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Material Handling,High,Small trash bin fire in outdoor yard immediately extinguished by fire watch; zero worker exposure.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Chemical Manufacturing,High,Emergency eyewash and safety shower in chemical lab had zero water pressure when tested; upstream valve was shut.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Warehouse,High,Reversing forklift narrowly missed pedestrian at blind corner in warehouse; horn not sounded and convex mirror cracked.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Heavy Manufacturing,High,Repeated finding of blocked fire exit corridor with stacked pallets in packing hall despite prior warnings.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Power Plants,High,Transformer cooling oil overheating in substation with failing cooling fans and no automatic trip verification.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Facility / Operations,Critical,A heavy fire has erupted near a lift.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Heavy Manufacturing,Critical,Uncontrolled flames erupting near the occupied assembly hall and elevator shaft; suppression system not yet activated.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Material Handling,Critical,Major fire outbreak spreading rapidly across the warehouse with workers trapped near the exit and sprinklers offline.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Pipeline Operations,Critical,Explosion followed by fire at the main compressor station with heavy flames and structural damage.
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Oil Refineries,Critical,"A maintenance worker reported a strong hydrocarbon gas smell near the pipeline maintenance area. Welding activities were being carried out approximately 20 metres away. Gas detector readings were fluctuating, and the ventilation system was not functioning properly."
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Power Plants,Critical,"A maintenance team noticed steam escaping from a high-pressure pipeline near the turbine room. The surrounding insulation was damaged, and the pressure gauge showed abnormal fluctuations. Workers reported that the leakage had increased during the previous shift, but the equipment remained operational."
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Coal Mining,Critical,"A coal conveyor belt started producing unusual vibration and overheating near its motor assembly. Workers noticed a burning smell, but production continued. The emergency shutdown mechanism had not been inspected recently."
+SYNTHETIC_INDEPENDENT_EVAL_DATA,Chemical Manufacturing,Critical,A chemical storage tank developed a leakage near its outlet valve. Workers noticed unusual vapour formation and corrosion around the connecting pipeline. The leakage was temporarily covered without proper maintenance or isolation.

@@ -31,4 +31,7 @@ __pycache__/
 *.sqlite3
 .env
 *random_forest.joblib
+training_data/raw/
+training_data/processed/unified_*.csv
+training_data/models/*.joblib
 

@@ -1,6 +1,6 @@
 import enum
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Enum, Float
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Enum, Float, UniqueConstraint
 from sqlalchemy.orm import relationship
 from ..database import Base
 
@@ -17,9 +17,12 @@ class AnalysisStatusEnum(str, enum.Enum):
 
 class SafetyReport(Base):
     __tablename__ = "safety_reports"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "report_reference", name="uq_org_report_reference"),
+    )
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    report_reference = Column(String(50), unique=True, index=True, nullable=False) # e.g. REP-00101
+    report_reference = Column(String(50), index=True, nullable=False) # e.g. ID-01
     organization_id = Column(String(50), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     

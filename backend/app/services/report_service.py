@@ -1,3 +1,5 @@
+import re
+import threading
 from typing import List, Optional
 from datetime import datetime
 from sqlalchemy.orm import Session
@@ -7,25 +9,39 @@ from ..models.ai_analysis import AIAnalysis
 from ..models.user import User
 from ..schemas.safety_report import SafetyReportCreate, SafetyReportListItem
 
+_report_id_lock = threading.Lock()
+
 def generate_report_reference(db: Session, org_id: str) -> str:
-    """Generates an enterprise-formatted report reference ID like REP-2026-000001."""
-    year = datetime.utcnow().strftime("%Y")
-    count = db.query(SafetyReport).count() + 1
-    candidate = f"REP-{year}-{count:06d}"
-    while db.query(SafetyReport).filter(SafetyReport.report_reference == candidate).first():
-        count += 1
-        candidate = f"REP-{year}-{count:06d}"
+    """Generates a unified sequential report reference ID scoped to the organization: ID-01, ID-02, ..."""
+    existing_refs = db.query(SafetyReport.report_reference).filter(
+        SafetyReport.organization_id == org_id
+    ).all()
+    max_num = 0
+    for (ref,) in existing_refs:
+        if not ref:
+            continue
+        m = re.match(r"^ID-(\d+)$", str(ref).strip(), re.IGNORECASE)
+        if m:
+            num = int(m.group(1))
+            if num > max_num:
+                max_num = num
+
+    next_num = max_num + 1
+    candidate = f"ID-{next_num:02d}"
+    while db.query(SafetyReport).filter(
+        SafetyReport.organization_id == org_id,
+        SafetyReport.report_reference == candidate
+    ).first():
+        next_num += 1
+        candidate = f"ID-{next_num:02d}"
     return candidate
 
 def create_report(db: Session, report_data: SafetyReportCreate, user: User) -> SafetyReport:
     """Creates a new safety report under the authenticated user's organization."""
-    ref_id = generate_report_reference(db, user.organization_id)
-    
     # Normalize report type string
     norm_type = report_data.report_type.upper().replace("-", "_").replace(" ", "_")
     if norm_type not in ["UNSAFE_ACT", "UNSAFE_CONDITION", "NEAR_MISS", "INCIDENT"]:
         norm_type = "UNSAFE_CONDITION"
-
 
     raw_desc = report_data.description.strip()
     try:
@@ -34,27 +50,29 @@ def create_report(db: Session, report_data: SafetyReportCreate, user: User) -> S
     except Exception:
         norm_desc = raw_desc
 
-    db_report = SafetyReport(
-        report_reference=ref_id,
-        organization_id=user.organization_id,
-        user_id=user.id,
-        report_type=norm_type,
-        original_description=raw_desc,
-        normalized_description=norm_desc,
-        description=raw_desc,
-        location=report_data.location.strip(),
-        report_date=report_data.report_date.strip() if report_data.report_date and report_data.report_date.strip() else datetime.utcnow().strftime("%Y-%m-%d"),
-        additional_context=report_data.additional_context.strip() if report_data.additional_context else None,
-        incident_latitude=report_data.incident_latitude,
-        incident_longitude=report_data.incident_longitude,
-        incident_address=report_data.incident_address.strip() if report_data.incident_address else None,
-        incident_location_name=report_data.incident_location_name.strip() if report_data.incident_location_name else None,
-        assigned_admin_id=getattr(user, "assigned_admin_id", None),
-        analysis_status=AnalysisStatusEnum.PENDING.value
-    )
-    db.add(db_report)
-    db.commit()
-    db.refresh(db_report)
+    with _report_id_lock:
+        ref_id = generate_report_reference(db, user.organization_id)
+        db_report = SafetyReport(
+            report_reference=ref_id,
+            organization_id=user.organization_id,
+            user_id=user.id,
+            report_type=norm_type,
+            original_description=raw_desc,
+            normalized_description=norm_desc,
+            description=raw_desc,
+            location=report_data.location.strip(),
+            report_date=report_data.report_date.strip() if report_data.report_date and report_data.report_date.strip() else datetime.utcnow().strftime("%Y-%m-%d"),
+            additional_context=report_data.additional_context.strip() if report_data.additional_context else None,
+            incident_latitude=report_data.incident_latitude,
+            incident_longitude=report_data.incident_longitude,
+            incident_address=report_data.incident_address.strip() if report_data.incident_address else None,
+            incident_location_name=report_data.incident_location_name.strip() if report_data.incident_location_name else None,
+            assigned_admin_id=getattr(user, "assigned_admin_id", None),
+            analysis_status=AnalysisStatusEnum.PENDING.value
+        )
+        db.add(db_report)
+        db.commit()
+        db.refresh(db_report)
     return db_report
 
 def get_organization_reports(
@@ -98,12 +116,14 @@ def get_organization_reports(
     reports = query.order_by(desc(SafetyReport.created_at)).all()
     
     from ..ai_services.sif_assessment import compute_maut_risk_score
+    from ..ai_services.risk_scoring import get_risk_priority
 
     result = []
     for r in reports:
         sif_assessment = None
         identified_hazard = None
         ai_score = None
+        risk_priority = None
         sif_confidence = None
         if r.ai_analysis:
             sif_assessment = r.ai_analysis.sif_precursor_assessment
@@ -115,8 +135,20 @@ def get_organization_reports(
                 barrier_status=r.ai_analysis.barrier_information or "BARRIER_INSUFFICIENT_INFO",
                 text=r.description or ""
             )
+            risk_priority = get_risk_priority(ai_score)
             sif_confidence = 90.0 if sif_assessment == "YES" else 85.0
             
+        raw_status = (r.status or "Open").strip()
+        has_completed_feedback = any(
+            (fb.review_status or "").upper() == "COMPLETED" for fb in (r.feedbacks or [])
+        )
+        if raw_status.lower() in ["completed", "complete", "closed"] or has_completed_feedback:
+            effective_status = "Completed"
+        elif raw_status.lower() in ["open", ""]:
+            effective_status = "Under Review"
+        else:
+            effective_status = raw_status
+
         result.append(SafetyReportListItem(
             id=r.id,
             report_reference=r.report_reference,
@@ -138,12 +170,15 @@ def get_organization_reports(
             incident_address=r.incident_address,
             incident_location_name=r.incident_location_name,
             analysis_status=r.analysis_status,
+            status=effective_status,
             sif_precursor_assessment=sif_assessment,
             identified_hazard=identified_hazard,
             ai_score=ai_score,
+            risk_priority=risk_priority,
             sif_confidence=sif_confidence,
             created_at=r.created_at
         ))
+    result.sort(key=lambda item: (item.ai_score if item.ai_score is not None else -1, item.id), reverse=True)
     return result
 
 

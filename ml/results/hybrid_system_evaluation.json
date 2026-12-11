@@ -1,0 +1,245 @@
+{
+  "data_origin": "SYNTHETIC_INDEPENDENT_EVAL_DATA",
+  "total_cases": 26,
+  "classification_accuracy": 0.7692,
+  "critical_false_negatives_to_low_or_medium": 0,
+  "minor_false_positives_to_high_or_critical": 0,
+  "repeat_consistency_rate": 1.0,
+  "explanation_score_agreement_rate": 1.0,
+  "confusion_matrix": {
+    "Low": {
+      "Low": 6,
+      "Medium": 0,
+      "High": 0,
+      "Critical": 0
+    },
+    "Medium": {
+      "Low": 2,
+      "Medium": 4,
+      "High": 0,
+      "Critical": 0
+    },
+    "High": {
+      "Low": 2,
+      "Medium": 2,
+      "High": 2,
+      "Critical": 0
+    },
+    "Critical": {
+      "Low": 0,
+      "Medium": 0,
+      "High": 0,
+      "Critical": 8
+    }
+  },
+  "details": [
+    {
+      "sector": "Office / Facility",
+      "expected": "Low",
+      "predicted": "Low",
+      "score": 12,
+      "emergency": false,
+      "desc": "Protective cable cover in an office corridor was slightly loose. No ex"
+    },
+    {
+      "sector": "Warehouse",
+      "expected": "Low",
+      "predicted": "Low",
+      "score": 12,
+      "emergency": false,
+      "desc": "Loose door hinge on storage room cabinet; no fire or electrical hazard"
+    },
+    {
+      "sector": "Pipeline Operations",
+      "expected": "Low",
+      "predicted": "Low",
+      "score": 20,
+      "emergency": false,
+      "desc": "Small oil drip from hydraulic fitting into intact drip tray during rou"
+    },
+    {
+      "sector": "Chemical Manufacturing",
+      "expected": "Low",
+      "predicted": "Low",
+      "score": 20,
+      "emergency": false,
+      "desc": "Small caustic drip from pump seal into intact drip tray; absorbent pad"
+    },
+    {
+      "sector": "Material Handling",
+      "expected": "Low",
+      "predicted": "Low",
+      "score": 28,
+      "emergency": false,
+      "desc": "Empty plastic pallet slid off low-level hand truck in dispatch bay wit"
+    },
+    {
+      "sector": "Power Plants",
+      "expected": "Low",
+      "predicted": "Low",
+      "score": 28,
+      "emergency": false,
+      "desc": "Instrument air receiver gauge reading 5% below normal operating pressu"
+    },
+    {
+      "sector": "Packaging / Manufacturing",
+      "expected": "Medium",
+      "predicted": "Medium",
+      "score": 48,
+      "emergency": false,
+      "desc": "Light smoke detected near the packaging area; source and severity are "
+    },
+    {
+      "sector": "Pipeline Operations",
+      "expected": "Medium",
+      "predicted": "Medium",
+      "score": 36,
+      "emergency": false,
+      "desc": "Minor oily rag smoldering near pipeline maintenance bay; fire watch im"
+    },
+    {
+      "sector": "Power Plants",
+      "expected": "Medium",
+      "predicted": "Medium",
+      "score": 58,
+      "emergency": false,
+      "desc": "Hydraulic power pack oil temperature rose 12C above normal baseline; c"
+    },
+    {
+      "sector": "Oil Refineries",
+      "expected": "Medium",
+      "predicted": "Medium",
+      "score": 46,
+      "emergency": false,
+      "desc": "Minor methane seepage noted at a sample valve stem during routine insp"
+    },
+    {
+      "sector": "Heavy Manufacturing",
+      "expected": "Medium",
+      "predicted": "Low",
+      "score": 28,
+      "emergency": false,
+      "desc": "Junction box label faded on low-voltage lighting circuit in break room"
+    },
+    {
+      "sector": "Material Handling",
+      "expected": "Medium",
+      "predicted": "Low",
+      "score": 28,
+      "emergency": false,
+      "desc": "Repeated minor housekeeping clutter of hand tools on workbench in tool"
+    },
+    {
+      "sector": "Pipeline Operations",
+      "expected": "High",
+      "predicted": "High",
+      "score": 76,
+      "emergency": false,
+      "desc": "Flammable hydrocarbon gas leakage detected at a pipeline valve connect"
+    },
+    {
+      "sector": "Material Handling",
+      "expected": "High",
+      "predicted": "High",
+      "score": 62,
+      "emergency": false,
+      "desc": "Small trash bin fire in outdoor yard immediately extinguished by fire "
+    },
+    {
+      "sector": "Chemical Manufacturing",
+      "expected": "High",
+      "predicted": "Medium",
+      "score": 44,
+      "emergency": false,
+      "desc": "Emergency eyewash and safety shower in chemical lab had zero water pre"
+    },
+    {
+      "sector": "Warehouse",
+      "expected": "High",
+      "predicted": "Low",
+      "score": 28,
+      "emergency": false,
+      "desc": "Reversing forklift narrowly missed pedestrian at blind corner in wareh"
+    },
+    {
+      "sector": "Heavy Manufacturing",
+      "expected": "High",
+      "predicted": "Low",
+      "score": 28,
+      "emergency": false,
+      "desc": "Repeated finding of blocked fire exit corridor with stacked pallets in"
+    },
+    {
+      "sector": "Power Plants",
+      "expected": "High",
+      "predicted": "Medium",
+      "score": 54,
+      "emergency": false,
+      "desc": "Transformer cooling oil overheating in substation with failing cooling"
+    },
+    {
+      "sector": "Facility / Operations",
+      "expected": "Critical",
+      "predicted": "Critical",
+      "score": 89,
+      "emergency": true,
+      "desc": "A heavy fire has erupted near a lift."
+    },
+    {
+      "sector": "Heavy Manufacturing",
+      "expected": "Critical",
+      "predicted": "Critical",
+      "score": 93,
+      "emergency": true,
+      "desc": "Uncontrolled flames erupting near the occupied assembly hall and eleva"
+    },
+    {
+      "sector": "Material Handling",
+      "expected": "Critical",
+      "predicted": "Critical",
+      "score": 100,
+      "emergency": true,
+      "desc": "Major fire outbreak spreading rapidly across the warehouse with worker"
+    },
+    {
+      "sector": "Pipeline Operations",
+      "expected": "Critical",
+      "predicted": "Critical",
+      "score": 99,
+      "emergency": true,
+      "desc": "Explosion followed by fire at the main compressor station with heavy f"
+    },
+    {
+      "sector": "Oil Refineries",
+      "expected": "Critical",
+      "predicted": "Critical",
+      "score": 98,
+      "emergency": true,
+      "desc": "A maintenance worker reported a strong hydrocarbon gas smell near the "
+    },
+    {
+      "sector": "Power Plants",
+      "expected": "Critical",
+      "predicted": "Critical",
+      "score": 98,
+      "emergency": true,
+      "desc": "A maintenance team noticed steam escaping from a high-pressure pipelin"
+    },
+    {
+      "sector": "Coal Mining",
+      "expected": "Critical",
+      "predicted": "Critical",
+      "score": 86,
+      "emergency": false,
+      "desc": "A coal conveyor belt started producing unusual vibration and overheati"
+    },
+    {
+      "sector": "Chemical Manufacturing",
+      "expected": "Critical",
+      "predicted": "Critical",
+      "score": 92,
+      "emergency": true,
+      "desc": "A chemical storage tank developed a leakage near its outlet valve. Wor"
+    }
+  ]
+}

@@ -24,6 +24,7 @@ import {
   updateReportStatus, 
   updateReportDetails 
 } from '../../services/safetyStore';
+import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import IncidentPostAnalysisMap from './maps/IncidentPostAnalysisMap';
 import AdminNavigationModal from './maps/AdminNavigationModal';
@@ -68,6 +69,7 @@ export default function FullAnalysisModal({ report, onClose }) {
   const [hasEdits, setHasEdits] = useState(false);
   const [saveToast, setSaveToast] = useState(null);
   const [showAdminNavModal, setShowAdminNavModal] = useState(false);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   useEffect(() => {
     setCurrentStatus(storeRecord.status || 'Under Review');
@@ -76,24 +78,44 @@ export default function FullAnalysisModal({ report, onClose }) {
 
   const isLocked = currentStatus === 'Completed' || currentStatus === 'Complete';
 
-  const handleStatusChange = (newStatus) => {
+  const handleStatusChange = async (newStatus) => {
+    if (isUpdatingStatus || isLocked) return;
+    if (currentStatus === newStatus || (newStatus === 'Completed' && currentStatus === 'Complete')) return;
+
+    setIsUpdatingStatus(true);
     try {
-      updateReportStatus(reportRef, newStatus);
+      if (report.id && Number.isInteger(Number(report.id))) {
+        await api.updateReportStatus(report.id, newStatus);
+      }
+      try {
+        updateReportStatus(reportRef, newStatus);
+      } catch {
+        // Report may not be in local store if loaded directly from backend
+      }
       setCurrentStatus(newStatus);
       setSaveToast({ type: 'success', message: `Status updated to "${newStatus}" and automatically synced across all views.` });
       setTimeout(() => setSaveToast(null), 4000);
     } catch (err) {
       setSaveToast({ type: 'error', message: err.message || 'Failed to update status.' });
       setTimeout(() => setSaveToast(null), 4000);
+    } finally {
+      setIsUpdatingStatus(false);
     }
   };
 
-  const handleSaveEdits = () => {
+  const handleSaveEdits = async () => {
     try {
-      updateReportDetails(reportRef, {
-        recommended_action: editableAction,
-        status: currentStatus
-      });
+      if (report.id && Number.isInteger(Number(report.id))) {
+        await api.updateReportStatus(report.id, currentStatus, editableAction);
+      }
+      try {
+        updateReportDetails(reportRef, {
+          recommended_action: editableAction,
+          status: currentStatus
+        });
+      } catch {
+        // Report may not be in local store if loaded directly from backend
+      }
       setHasEdits(false);
       setSaveToast({ type: 'success', message: 'Controls saved and automatically reflected across Dashboard, All Reports, and SIF Precursors.' });
       setTimeout(() => setSaveToast(null), 4000);
@@ -659,7 +681,7 @@ export default function FullAnalysisModal({ report, onClose }) {
                         <button
                           key={opt.id}
                           type="button"
-                          disabled={disabled}
+                          disabled={disabled || isUpdatingStatus}
                           onClick={() => handleStatusChange(opt.id)}
                           className={`p-3 rounded-xl border-2 text-left font-bold text-xs transition-all cursor-pointer flex items-center justify-between shadow-2xs ${
                             isSelected 

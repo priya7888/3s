@@ -1,0 +1,164 @@
+{
+  "selected_model": "tfidf_calibrated_linearsvc",
+  "validation_comparison": {
+    "tfidf_logreg": {
+      "val_accuracy": 0.855,
+      "val_macro_f1": 0.7578
+    },
+    "tfidf_calibrated_linearsvc": {
+      "val_accuracy": 0.8803,
+      "val_macro_f1": 0.776
+    }
+  },
+  "split_sizes": {
+    "train": 28495,
+    "val": 6140,
+    "test": 6098
+  },
+  "test_accuracy": 0.8788,
+  "test_macro_f1": 0.7774,
+  "test_weighted_f1": 0.8763,
+  "per_class_metrics": {
+    "ELECTRICAL": {
+      "precision": 0.8742857142857143,
+      "recall": 0.75,
+      "f1-score": 0.8073878627968337,
+      "support": 204.0
+    },
+    "FALL_SLIP_TRIP": {
+      "precision": 0.7514970059880239,
+      "recall": 0.7560240963855421,
+      "f1-score": 0.7537537537537538,
+      "support": 332.0
+    },
+    "FIRE_EXPLOSION": {
+      "precision": 0.9285714285714286,
+      "recall": 0.8227848101265823,
+      "f1-score": 0.87248322147651,
+      "support": 553.0
+    },
+    "GAS_CHEMICAL_RELEASE": {
+      "precision": 0.9344516129032258,
+      "recall": 0.9752221922973336,
+      "f1-score": 0.9544016868740116,
+      "support": 3713.0
+    },
+    "MACHINERY_CAUGHT_STRUCK": {
+      "precision": 0.746938775510204,
+      "recall": 0.6958174904942965,
+      "f1-score": 0.7204724409448819,
+      "support": 263.0
+    },
+    "MATERIAL_HANDLING_VEHICLE": {
+      "precision": 0.6686217008797654,
+      "recall": 0.5876288659793815,
+      "f1-score": 0.6255144032921811,
+      "support": 388.0
+    },
+    "OTHER_OPERATIONAL": {
+      "precision": 0.7106481481481481,
+      "recall": 0.7009132420091324,
+      "f1-score": 0.7057471264367816,
+      "support": 438.0
+    },
+    "PRESSURE_THERMAL": {
+      "precision": 0.7815533980582524,
+      "recall": 0.7777777777777778,
+      "f1-score": 0.7796610169491526,
+      "support": 207.0
+    }
+  },
+  "confusion_matrix_labels": [
+    "ELECTRICAL",
+    "FALL_SLIP_TRIP",
+    "FIRE_EXPLOSION",
+    "GAS_CHEMICAL_RELEASE",
+    "MACHINERY_CAUGHT_STRUCK",
+    "MATERIAL_HANDLING_VEHICLE",
+    "OTHER_OPERATIONAL",
+    "PRESSURE_THERMAL"
+  ],
+  "confusion_matrix": [
+    [
+      153,
+      11,
+      8,
+      3,
+      3,
+      12,
+      6,
+      8
+    ],
+    [
+      2,
+      251,
+      1,
+      17,
+      12,
+      30,
+      16,
+      3
+    ],
+    [
+      6,
+      8,
+      455,
+      70,
+      0,
+      7,
+      3,
+      4
+    ],
+    [
+      6,
+      21,
+      7,
+      3621,
+      11,
+      13,
+      29,
+      5
+    ],
+    [
+      0,
+      5,
+      1,
+      9,
+      183,
+      30,
+      31,
+      4
+    ],
+    [
+      5,
+      21,
+      8,
+      61,
+      29,
+      228,
+      30,
+      6
+    ],
+    [
+      2,
+      6,
+      4,
+      83,
+      6,
+      15,
+      307,
+      15
+    ],
+    [
+      1,
+      11,
+      6,
+      11,
+      1,
+      6,
+      10,
+      161
+    ]
+  ],
+  "model_artifact": "C:\\Users\\Dell\\yagnabotta\\training_data\\models\\multi_source_hazard_classifier.joblib"
+}

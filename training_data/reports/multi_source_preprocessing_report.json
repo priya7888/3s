@@ -1,0 +1,71 @@
+{
+  "unified_total_records": 300628,
+  "per_source_stats": {
+    "OSHA_ENRICHED": {
+      "raw_with_narrative": 1500,
+      "dup_id": 0,
+      "dup_exact_text": 0,
+      "dup_near_text": 0,
+      "kept": 1500
+    },
+    "MSHA_ACCIDENTS": {
+      "raw_with_narrative": 275628,
+      "dup_id": 0,
+      "dup_exact_text": 1614,
+      "dup_near_text": 2119,
+      "kept": 271895
+    },
+    "CSB_INVESTIGATIONS": {
+      "raw_with_narrative": 23,
+      "dup_id": 0,
+      "dup_exact_text": 0,
+      "dup_near_text": 0,
+      "kept": 23
+    },
+    "NOAA_OIL_SPILL": {
+      "raw_with_narrative": 4949,
+      "dup_id": 0,
+      "dup_exact_text": 3,
+      "dup_near_text": 6,
+      "kept": 4940
+    },
+    "NRC_CY24": {
+      "raw_with_narrative": 22964,
+      "dup_id": 0,
+      "dup_exact_text": 414,
+      "dup_near_text": 280,
+      "kept": 22270
+    }
+  },
+  "record_type_distribution": {
+    "ACTUAL_INCIDENT": 298140,
+    "NEAR_MISS": 1822,
+    "UNSAFE_ACT": 620,
+    "UNSAFE_CONDITION": 46
+  },
+  "hazard_category_distribution": {
+    "FALL_SLIP_TRIP": 117456,
+    "MATERIAL_HANDLING_VEHICLE": 71090,
+    "ELECTRICAL": 6341,
+    "FIRE_EXPLOSION": 17253,
+    "MACHINERY_CAUGHT_STRUCK": 15127,
+    "GAS_CHEMICAL_RELEASE": 37780,
+    "PRESSURE_THERMAL": 3765,
+    "OTHER_OPERATIONAL": 31816
+  },
+  "modeling_pool_size": 40733,
+  "splits": {
+    "train": 28495,
+    "val": 6140,
+    "test": 6098
+  },
+  "leakage_check": {
+    "text_hash_overlap": 0,
+    "dedup_group_overlap": 0
+  },
+  "excluded_non_narrative_sources": {
+    "Harmonized MSHA (SpecStreamAI)": "Mine-level summary statistics (200 rows), no incident narratives.",
+    "UK HSE RIDDOR (ridkind.xlsx)": "Aggregate statistical tables, no individual incident narratives.",
+    "CDC / ATSDR (epht_content_areas.json)": "Granular NTSIP chemical release narratives require restricted-use microdata request."
+  }
+}

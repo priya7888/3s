@@ -54,6 +54,18 @@ def ensure_database_schema():
                     if col_name not in existing_user_cols:
                         conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_type}"))
                 conn.commit()
+            # Ensure report_reference uniqueness is scoped per organization_id (not global)
+            idx_row = conn.execute(text(
+                "SELECT sql FROM sqlite_master WHERE type='index' AND name='ix_safety_reports_report_reference'"
+            )).fetchone()
+            if idx_row and idx_row[0] and "UNIQUE" in idx_row[0].upper():
+                conn.execute(text("DROP INDEX ix_safety_reports_report_reference"))
+                conn.execute(text("CREATE INDEX IF NOT EXISTS ix_safety_reports_report_reference ON safety_reports (report_reference)"))
+                conn.commit()
+            conn.execute(text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_org_report_reference ON safety_reports (organization_id, report_reference)"
+            ))
+            conn.commit()
         except Exception as e:
             print("Database schema update notice:", e)
 

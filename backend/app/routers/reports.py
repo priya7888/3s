@@ -2,6 +2,7 @@ import re
 import csv
 import io
 from typing import List, Optional
+from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
 from sqlalchemy.orm import Session
 from ..database import get_db
@@ -20,8 +21,14 @@ from ..services.report_service import (
 )
 from ..services.analysis_service import execute_ai_analysis
 from ..services.historical_pattern_service import detect_and_update_weak_signals
+from ..ai_services.sif_assessment import compute_maut_risk_score
+from ..ai_services.risk_scoring import get_risk_priority
 
 router = APIRouter(prefix="/api/reports", tags=["Safety Reports"])
+
+class ReportStatusUpdate(BaseModel):
+    status: str
+    recommended_action: Optional[str] = None
 
 def extract_unit_key(val: str) -> str:
     if not val:
@@ -117,6 +124,66 @@ def get_report_details(
             detail="Safety report not found or access denied."
         )
     return report
+
+@router.patch("/{report_id}/status")
+def update_report_status(
+    report_id: int,
+    payload: ReportStatusUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Persists report status updates (e.g., Completed, Under Review, Pending, Incomplete)
+    in the database, enforces completion locking, and prevents duplicate updates.
+    """
+    report = get_report_by_id(db, report_id, current_user.organization_id)
+    if not report:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Safety report not found or access denied."
+        )
+
+    raw_new = (payload.status or "").strip()
+    if raw_new.lower() in ["complete", "completed"]:
+        normalized_status = "Completed"
+    elif raw_new.lower() in ["under review", "under-review", "under_review"]:
+        normalized_status = "Under Review"
+    elif raw_new.lower() == "pending":
+        normalized_status = "Pending"
+    elif raw_new.lower() == "incomplete":
+        normalized_status = "Incomplete"
+    else:
+        normalized_status = raw_new or "Under Review"
+
+    current_raw = (report.status or "").strip().lower()
+    is_already_completed = current_raw in ["complete", "completed", "closed"]
+
+    if is_already_completed:
+        if normalized_status != "Completed":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Finalized Record Locked: Records marked as Completed cannot be reverted."
+            )
+        return {
+            "id": report.id,
+            "report_reference": report.report_reference,
+            "status": "Completed",
+            "already_completed": True
+        }
+
+    report.status = normalized_status
+    if payload.recommended_action is not None and report.ai_analysis:
+        report.ai_analysis.recommended_action = payload.recommended_action.strip()
+
+    db.commit()
+    db.refresh(report)
+
+    return {
+        "id": report.id,
+        "report_reference": report.report_reference,
+        "status": report.status,
+        "already_completed": False
+    }
 
 @router.post("/{report_id}/analyze", response_model=AIAnalysisResponse)
 def trigger_analysis(
@@ -221,6 +288,17 @@ def batch_upload_reports(
             existing = find_duplicate_report(db, current_user.organization_id, item)
             if existing:
                 duplicate_count += 1
+                ex_score = 0
+                ex_breakdown = {}
+                if existing.ai_analysis:
+                    ex_score, ex_breakdown = compute_maut_risk_score(
+                        hazard=existing.ai_analysis.identified_hazard,
+                        energy_source=existing.ai_analysis.energy_source,
+                        exposure=existing.ai_analysis.exposure,
+                        barrier_status=existing.ai_analysis.barrier_information or "BARRIER_INSUFFICIENT_INFO",
+                        text=existing.description or "",
+                        return_breakdown=True
+                    )
                 results.append({
                     "id": existing.id,
                     "report_reference": existing.report_reference,
@@ -231,6 +309,11 @@ def batch_upload_reports(
                     "analysis_status": existing.analysis_status,
                     "sif_precursor_assessment": existing.ai_analysis.sif_precursor_assessment if existing.ai_analysis else "NO",
                     "identified_hazard": existing.ai_analysis.identified_hazard if existing.ai_analysis else "Pending Assessment",
+                    "ai_score": ex_score,
+                    "risk_score": ex_score,
+                    "risk_priority": get_risk_priority(ex_score),
+                    "score_breakdown": ex_breakdown,
+                    "potential_consequence": existing.ai_analysis.potential_consequence if existing.ai_analysis else None,
                     "is_duplicate": True
                 })
                 continue
@@ -266,6 +349,18 @@ def batch_upload_reports(
                 except Exception:
                     pass
 
+            new_score = 0
+            new_breakdown = {}
+            if report.ai_analysis:
+                new_score, new_breakdown = compute_maut_risk_score(
+                    hazard=report.ai_analysis.identified_hazard,
+                    energy_source=report.ai_analysis.energy_source,
+                    exposure=report.ai_analysis.exposure,
+                    barrier_status=report.ai_analysis.barrier_information or "BARRIER_INSUFFICIENT_INFO",
+                    text=report.description or "",
+                    return_breakdown=True
+                )
+
             results.append({
                 "id": report.id,
                 "report_reference": report.report_reference,
@@ -276,6 +371,11 @@ def batch_upload_reports(
                 "analysis_status": report.analysis_status,
                 "sif_precursor_assessment": report.ai_analysis.sif_precursor_assessment if report.ai_analysis else "NO",
                 "identified_hazard": report.ai_analysis.identified_hazard if report.ai_analysis else "Pending Assessment",
+                "ai_score": new_score,
+                "risk_score": new_score,
+                "risk_priority": get_risk_priority(new_score),
+                "score_breakdown": new_breakdown,
+                "potential_consequence": report.ai_analysis.potential_consequence if report.ai_analysis else None,
                 "is_duplicate": False
             })
         except Exception:

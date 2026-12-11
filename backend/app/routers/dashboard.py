@@ -24,8 +24,27 @@ def get_dashboard_data(
     """
     org_id = current_user.organization_id
 
+    completed_statuses = ["Completed", "Complete", "Closed"]
+
+    # Subqueries for feedback-reviewed reports
+    feedback_report_ids = db.query(Feedback.report_id).filter(
+        Feedback.organization_id == org_id
+    ).subquery()
+
+    completed_feedback_report_ids = db.query(Feedback.report_id).filter(
+        Feedback.organization_id == org_id,
+        Feedback.review_status == "COMPLETED"
+    ).subquery()
+
     # 1. Total Safety Reports
     total_reports = db.query(SafetyReport).filter(SafetyReport.organization_id == org_id).count()
+
+    # 1b. Completed & Pending Reports (strictly from DB records)
+    completed_reports = db.query(SafetyReport).filter(
+        SafetyReport.organization_id == org_id,
+        (SafetyReport.status.in_(completed_statuses)) | (SafetyReport.id.in_(completed_feedback_report_ids))
+    ).count()
+    pending_reports = max(0, total_reports - completed_reports)
 
     # 2. Completed Analysis Count
     completed_analysis = db.query(SafetyReport).filter(
@@ -39,30 +58,24 @@ def get_dashboard_data(
         AIAnalysis.sif_precursor_assessment == "YES"
     ).scalar() or 0
 
-    sif_precursors_awaiting_review = db.query(SafetyReport).join(AIAnalysis).outerjoin(
-        Feedback, Feedback.report_id == SafetyReport.id
-    ).filter(
+    sif_precursors_awaiting_review = db.query(func.count(func.distinct(SafetyReport.id))).join(AIAnalysis).filter(
         SafetyReport.organization_id == org_id,
         AIAnalysis.sif_precursor_assessment == "YES",
-        Feedback.id == None
-    ).with_entities(func.count(func.distinct(SafetyReport.id))).scalar() or 0
+        ~SafetyReport.status.in_(completed_statuses),
+        ~SafetyReport.id.in_(feedback_report_ids)
+    ).scalar() or 0
 
-    sif_precursors_completed = db.query(SafetyReport).join(AIAnalysis).join(
-        Feedback, Feedback.report_id == SafetyReport.id
-    ).filter(
+    sif_precursors_completed = db.query(func.count(func.distinct(SafetyReport.id))).join(AIAnalysis).filter(
         SafetyReport.organization_id == org_id,
         AIAnalysis.sif_precursor_assessment == "YES",
-        Feedback.review_status == "COMPLETED"
-    ).with_entities(func.count(func.distinct(SafetyReport.id))).scalar() or 0
+        (SafetyReport.status.in_(completed_statuses)) | (SafetyReport.id.in_(completed_feedback_report_ids))
+    ).scalar() or 0
 
-    # 4. Awaiting Review Count: Completed analyses without feedback
-    feedback_report_ids = db.query(Feedback.report_id).filter(
-        Feedback.organization_id == org_id
-    ).subquery()
-
+    # 4. Awaiting Review Count: Completed analyses not yet completed or reviewed
     awaiting_review = db.query(SafetyReport).filter(
         SafetyReport.organization_id == org_id,
         SafetyReport.analysis_status == "COMPLETED",
+        ~SafetyReport.status.in_(completed_statuses),
         ~SafetyReport.id.in_(feedback_report_ids)
     ).count()
 
@@ -200,10 +213,11 @@ def get_dashboard_data(
             "report_date": r.report_date
         })
 
-    # 12. Reports Awaiting Review (Analysis = COMPLETED and Feedback does not exist)
+    # 12. Reports Awaiting Review (Analysis = COMPLETED, not Completed, and Feedback does not exist)
     awaiting_query = db.query(SafetyReport).filter(
         SafetyReport.organization_id == org_id,
         SafetyReport.analysis_status == "COMPLETED",
+        ~SafetyReport.status.in_(completed_statuses),
         ~SafetyReport.id.in_(feedback_report_ids)
     ).order_by(SafetyReport.created_at.desc()).limit(6).all()
 
@@ -224,6 +238,8 @@ def get_dashboard_data(
         "organization_id": org_id,
         "organization_name": current_user.organization.name if current_user.organization else "Organization",
         "total_reports": total_reports,
+        "completed_reports": completed_reports,
+        "pending_reports": pending_reports,
         "completed_analysis": completed_analysis,
         "potential_sif_findings": potential_sif_findings,
         "total_sif_precursors": potential_sif_findings,

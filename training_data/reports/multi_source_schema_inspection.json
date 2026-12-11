@@ -1,0 +1,837 @@
+[
+  {
+    "folder": "osha_enriched",
+    "name": "1. OSHA Severe Injury Reports (Enriched)",
+    "status": "OK",
+    "primary_file": "osha_enriched_raw.csv",
+    "size_mb": 1.33,
+    "all_files": [
+      "osha_enriched_raw.csv"
+    ],
+    "record_count": 1500,
+    "sheets": null,
+    "columns": [
+      "incident_id",
+      "source_incident_id",
+      "establishment_id",
+      "event_date",
+      "incident_year",
+      "incident_month",
+      "incident_quarter",
+      "event_weekday",
+      "employer_name",
+      "employer_slug",
+      "address_1",
+      "address_2",
+      "city",
+      "city_slug",
+      "state",
+      "state_abbreviation",
+      "postal_code",
+      "latitude",
+      "longitude",
+      "primary_naics",
+      "naics_sector_code",
+      "naics_sector_name",
+      "workers_hospitalized_count",
+      "workers_amputated_count",
+      "workers_eye_loss_count",
+      "total_severe_injuries_reported",
+      "severity_profile",
+      "has_hospitalization",
+      "has_amputation",
+      "has_eye_loss",
+      "inspection_id",
+      "inspection_opened",
+      "final_narrative",
+      "narrative_length",
+      "nature_code",
+      "nature_title",
+      "part_of_body_code",
+      "part_of_body_title",
+      "event_code",
+      "event_title",
+      "source_code",
+      "source_title",
+      "secondary_source_code",
+      "secondary_source_title",
+      "federal_state_code",
+      "keyword_fall",
+      "keyword_vehicle",
+      "keyword_forklift",
+      "keyword_machine",
+      "keyword_electrical",
+      "keyword_fire_explosion",
+      "keyword_chemical",
+      "keyword_trench_excavation",
+      "keyword_caught_in",
+      "keyword_struck_by",
+      "keyword_confined_space",
+      "source_url",
+      "source_download_url",
+      "source_domain",
+      "last_collected_at"
+    ],
+    "num_columns": 60,
+    "missing_counts": {
+      "incident_id": 0,
+      "source_incident_id": 0,
+      "establishment_id": 0,
+      "event_date": 0,
+      "incident_year": 0,
+      "incident_month": 0,
+      "incident_quarter": 0,
+      "event_weekday": 0,
+      "employer_name": 0,
+      "employer_slug": 0,
+      "address_1": 0,
+      "address_2": 1381,
+      "city": 0,
+      "city_slug": 0,
+      "state": 0,
+      "state_abbreviation": 1,
+      "postal_code": 0,
+      "latitude": 4,
+      "longitude": 4,
+      "primary_naics": 0,
+      "naics_sector_code": 0,
+      "naics_sector_name": 0,
+      "workers_hospitalized_count": 0,
+      "workers_amputated_count": 0,
+      "workers_eye_loss_count": 0,
+      "total_severe_injuries_reported": 0,
+      "severity_profile": 0,
+      "has_hospitalization": 0,
+      "has_amputation": 0,
+      "has_eye_loss": 0,
+      "inspection_id": 1079,
+      "inspection_opened": 0,
+      "final_narrative": 0,
+      "narrative_length": 0,
+      "nature_code": 0,
+      "nature_title": 0,
+      "part_of_body_code": 0,
+      "part_of_body_title": 0,
+      "event_code": 0,
+      "event_title": 0,
+      "source_code": 0,
+      "source_title": 0,
+      "secondary_source_code": 0,
+      "secondary_source_title": 0,
+      "federal_state_code": 0,
+      "keyword_fall": 0,
+      "keyword_vehicle": 0,
+      "keyword_forklift": 0,
+      "keyword_machine": 0,
+      "keyword_electrical": 0,
+      "keyword_fire_explosion": 0,
+      "keyword_chemical": 0,
+      "keyword_trench_excavation": 0,
+      "keyword_caught_in": 0,
+      "keyword_struck_by": 0,
+      "keyword_confined_space": 0,
+      "source_url": 0,
+      "source_download_url": 0,
+      "source_domain": 0,
+      "last_collected_at": 0
+    },
+    "missing_nonzero": {
+      "address_2": {
+        "missing": 1381,
+        "pct": 92.07
+      },
+      "state_abbreviation": {
+        "missing": 1,
+        "pct": 0.07
+      },
+      "latitude": {
+        "missing": 4,
+        "pct": 0.27
+      },
+      "longitude": {
+        "missing": 4,
+        "pct": 0.27
+      },
+      "inspection_id": {
+        "missing": 1079,
+        "pct": 71.93
+      }
+    },
+    "narrative_columns": [
+      "incident_id",
+      "source_incident_id",
+      "incident_year",
+      "incident_month",
+      "incident_quarter",
+      "final_narrative",
+      "narrative_length",
+      "nature_title",
+      "part_of_body_title",
+      "event_title",
+      "source_title",
+      "secondary_source_title"
+    ],
+    "narrative_availability": "Yes: `incident_id` (1,500/1,500 non-empty), `source_incident_id` (1,500/1,500 non-empty), `incident_year` (1,500/1,500 non-empty), `incident_month` (1,500/1,500 non-empty), `incident_quarter` (1,500/1,500 non-empty)",
+    "licence": "MIT (underlying OSHA records: US Federal Public Domain, 17 U.S.C. 105)",
+    "retrieval_date": "2026-12-11T15:44:23.913514+00:00",
+    "source_url": "https://huggingface.co/datasets/masonmarker/osha-severe-injury-reports-enriched",
+    "label_availability": "Outcome/type metadata columns only (no pre-incident risk score): `workers_hospitalized_count`, `severity_profile`, `has_hospitalization`, `has_amputation`",
+    "limitations": "Raw public regulatory/statistical records; no pre-incident risk scores."
+  },
+  {
+    "folder": "msha",
+    "name": "2. MSHA Accident and Injury Data",
+    "status": "OK",
+    "primary_file": "Accidents.txt",
+    "size_mb": 219.06,
+    "all_files": [
+      "Accidents.txt"
+    ],
+    "record_count": 276259,
+    "sheets": null,
+    "columns": [
+      "MINE_ID",
+      "CONTROLLER_ID",
+      "CONTROLLER_NAME",
+      "OPERATOR_ID",
+      "OPERATOR_NAME",
+      "CONTRACTOR_ID",
+      "DOCUMENT_NO",
+      "SUBUNIT_CD",
+      "SUBUNIT",
+      "ACCIDENT_DT",
+      "CAL_YR",
+      "CAL_QTR",
+      "FISCAL_YR",
+      "FISCAL_QTR",
+      "ACCIDENT_TIME",
+      "DEGREE_INJURY_CD",
+      "DEGREE_INJURY",
+      "FIPS_STATE_CD",
+      "UG_LOCATION_CD",
+      "UG_LOCATION",
+      "UG_MINING_METHOD_CD",
+      "UG_MINING_METHOD",
+      "MINING_EQUIP_CD",
+      "MINING_EQUIP",
+      "EQUIP_MFR_CD",
+      "EQUIP_MFR_NAME",
+      "EQUIP_MODEL_NO",
+      "SHIFT_BEGIN_TIME",
+      "CLASSIFICATION_CD",
+      "CLASSIFICATION",
+      "ACCIDENT_TYPE_CD",
+      "ACCIDENT_TYPE",
+      "NO_INJURIES",
+      "TOT_EXPER",
+      "MINE_EXPER",
+      "JOB_EXPER",
+      "OCCUPATION_CD",
+      "OCCUPATION",
+      "ACTIVITY_CD",
+      "ACTIVITY",
+      "INJURY_SOURCE_CD",
+      "INJURY_SOURCE",
+      "NATURE_INJURY_CD",
+      "NATURE_INJURY",
+      "INJ_BODY_PART_CD",
+      "INJ_BODY_PART",
+      "SCHEDULE_CHARGE",
+      "DAYS_RESTRICT",
+      "DAYS_LOST",
+      "TRANS_TERM",
+      "RETURN_TO_WORK_DT",
+      "IMMED_NOTIFY_CD",
+      "IMMED_NOTIFY",
+      "INVEST_BEGIN_DT",
+      "NARRATIVE",
+      "CLOSED_DOC_NO",
+      "COAL_METAL_IND"
+    ],
+    "num_columns": 57,
+    "missing_counts": {
+      "MINE_ID": 0,
+      "CONTROLLER_ID": 721,
+      "CONTROLLER_NAME": 721,
+      "OPERATOR_ID": 721,
+      "OPERATOR_NAME": 721,
+      "CONTRACTOR_ID": 247411,
+      "DOCUMENT_NO": 0,
+      "SUBUNIT_CD": 0,
+      "SUBUNIT": 0,
+      "ACCIDENT_DT": 0,
+      "CAL_YR": 0,
+      "CAL_QTR": 0,
+      "FISCAL_YR": 0,
+      "FISCAL_QTR": 0,
+      "ACCIDENT_TIME": 1,
+      "DEGREE_INJURY_CD": 0,
+      "DEGREE_INJURY": 0,
+      "FIPS_STATE_CD": 0,
+      "UG_LOCATION_CD": 0,
+      "UG_LOCATION": 0,
+      "UG_MINING_METHOD_CD": 0,
+      "UG_MINING_METHOD": 0,
+      "MINING_EQUIP_CD": 0,
+      "MINING_EQUIP": 0,
+      "EQUIP_MFR_CD": 0,
+      "EQUIP_MFR_NAME": 0,
+      "EQUIP_MODEL_NO": 167289,
+      "SHIFT_BEGIN_TIME": 990,
+      "CLASSIFICATION_CD": 0,
+      "CLASSIFICATION": 0,
+      "ACCIDENT_TYPE_CD": 0,
+      "ACCIDENT_TYPE": 0,
+      "NO_INJURIES": 0,
+      "TOT_EXPER": 44463,
+      "MINE_EXPER": 41589,
+      "JOB_EXPER": 40751,
+      "OCCUPATION_CD": 0,
+      "OCCUPATION": 0,
+      "ACTIVITY_CD": 0,
+      "ACTIVITY": 0,
+      "INJURY_SOURCE_CD": 0,
+      "INJURY_SOURCE": 0,
+      "NATURE_INJURY_CD": 0,
+      "NATURE_INJURY": 0,
+      "INJ_BODY_PART_CD": 0,
+      "INJ_BODY_PART": 0,
+      "SCHEDULE_CHARGE": 65021,
+      "DAYS_RESTRICT": 62442,
+      "DAYS_LOST": 46987,
+      "TRANS_TERM": 36788,
+      "RETURN_TO_WORK_DT": 43356,
+      "IMMED_NOTIFY_CD": 0,
+      "IMMED_NOTIFY": 0,
+      "INVEST_BEGIN_DT": 221287,
+      "NARRATIVE": 12,
+      "CLOSED_DOC_NO": 153601,
+      "COAL_METAL_IND": 0
+    },
+    "missing_nonzero": {
+      "CONTROLLER_ID": {
+        "missing": 721,
+        "pct": 0.26
+      },
+      "CONTROLLER_NAME": {
+        "missing": 721,
+        "pct": 0.26
+      },
+      "OPERATOR_ID": {
+        "missing": 721,
+        "pct": 0.26
+      },
+      "OPERATOR_NAME": {
+        "missing": 721,
+        "pct": 0.26
+      },
+      "CONTRACTOR_ID": {
+        "missing": 247411,
+        "pct": 89.56
+      },
+      "ACCIDENT_TIME": {
+        "missing": 1,
+        "pct": 0.0
+      },
+      "EQUIP_MODEL_NO": {
+        "missing": 167289,
+        "pct": 60.56
+      },
+      "SHIFT_BEGIN_TIME": {
+        "missing": 990,
+        "pct": 0.36
+      },
+      "TOT_EXPER": {
+        "missing": 44463,
+        "pct": 16.09
+      },
+      "MINE_EXPER": {
+        "missing": 41589,
+        "pct": 15.05
+      },
+      "JOB_EXPER": {
+        "missing": 40751,
+        "pct": 14.75
+      },
+      "SCHEDULE_CHARGE": {
+        "missing": 65021,
+        "pct": 23.54
+      },
+      "DAYS_RESTRICT": {
+        "missing": 62442,
+        "pct": 22.6
+      },
+      "DAYS_LOST": {
+        "missing": 46987,
+        "pct": 17.01
+      },
+      "TRANS_TERM": {
+        "missing": 36788,
+        "pct": 13.32
+      },
+      "RETURN_TO_WORK_DT": {
+        "missing": 43356,
+        "pct": 15.69
+      },
+      "INVEST_BEGIN_DT": {
+        "missing": 221287,
+        "pct": 80.1
+      },
+      "NARRATIVE": {
+        "missing": 12,
+        "pct": 0.0
+      },
+      "CLOSED_DOC_NO": {
+        "missing": 153601,
+        "pct": 55.6
+      }
+    },
+    "narrative_columns": [
+      "NARRATIVE"
+    ],
+    "narrative_availability": "Yes: `NARRATIVE` (276,247/276,259 non-empty)",
+    "licence": "US Federal Government Public Domain (17 U.S.C. 105)",
+    "retrieval_date": "2026-12-11T16:02:49.014908+00:00",
+    "source_url": "https://arlweb.msha.gov/OpenGovernmentData/DataSets/Accidents.zip",
+    "label_availability": "Outcome/type metadata columns only (no pre-incident risk score): `DEGREE_INJURY_CD`, `DEGREE_INJURY`, `CLASSIFICATION_CD`, `CLASSIFICATION`, `ACCIDENT_TYPE_CD`, `ACCIDENT_TYPE`, `INJURY_SOURCE_CD`, `INJURY_SOURCE`",
+    "limitations": "Raw public regulatory/statistical records; no pre-incident risk scores."
+  },
+  {
+    "folder": "msha_harmonized",
+    "name": "3. Harmonized MSHA Accident Narrative Dataset",
+    "status": "OK",
+    "primary_file": "sample.csv",
+    "size_mb": 0.04,
+    "all_files": [
+      "sample.csv"
+    ],
+    "record_count": 200,
+    "sheets": null,
+    "columns": [
+      "MSHA mine ID",
+      "Mine",
+      "Status",
+      "Status since",
+      "Mine type",
+      "Coal or metal",
+      "Main commodity",
+      "State",
+      "County",
+      "Employees",
+      "Operator",
+      "Parent company",
+      "Citations and orders since 2022",
+      "Significant and substantial",
+      "Proposed penalties",
+      "Inspections",
+      "Injury and illness cases",
+      "Fatalities",
+      "Source"
+    ],
+    "num_columns": 19,
+    "missing_counts": {
+      "MSHA mine ID": 0,
+      "Mine": 0,
+      "Status": 0,
+      "Status since": 0,
+      "Mine type": 0,
+      "Coal or metal": 0,
+      "Main commodity": 0,
+      "State": 0,
+      "County": 0,
+      "Employees": 0,
+      "Operator": 0,
+      "Parent company": 51,
+      "Citations and orders since 2022": 0,
+      "Significant and substantial": 0,
+      "Proposed penalties": 0,
+      "Inspections": 0,
+      "Injury and illness cases": 0,
+      "Fatalities": 0,
+      "Source": 0
+    },
+    "missing_nonzero": {
+      "Parent company": {
+        "missing": 51,
+        "pct": 25.5
+      }
+    },
+    "narrative_columns": [],
+    "narrative_availability": "No free-text narrative column detected",
+    "licence": "CC-BY-4.0",
+    "retrieval_date": "2026-12-11T15:45:16.423034+00:00",
+    "source_url": "https://huggingface.co/datasets/SpecStreamAI/us-mines-msha-safety",
+    "label_availability": "Outcome/type metadata columns only (no pre-incident risk score): `Mine type`, `Injury and illness cases`, `Fatalities`",
+    "limitations": "Raw public regulatory/statistical records; no pre-incident risk scores."
+  },
+  {
+    "folder": "csb",
+    "name": "4. Chemical Safety Board (CSB) Investigations",
+    "status": "OK",
+    "primary_file": "csb_investigations.csv",
+    "size_mb": 0.0,
+    "all_files": [
+      "csb_investigations.csv"
+    ],
+    "record_count": 23,
+    "sheets": null,
+    "columns": [
+      "source_id",
+      "title",
+      "narrative",
+      "source_url"
+    ],
+    "num_columns": 4,
+    "missing_counts": {
+      "source_id": 0,
+      "title": 0,
+      "narrative": 0,
+      "source_url": 0
+    },
+    "missing_nonzero": {},
+    "narrative_columns": [
+      "title",
+      "narrative"
+    ],
+    "narrative_availability": "Yes: `title` (23/23 non-empty), `narrative` (23/23 non-empty)",
+    "licence": "US Federal Government Public Domain (17 U.S.C. 105)",
+    "retrieval_date": "2026-12-11T15:44:24.377688+00:00",
+    "source_url": "https://www.csb.gov/investigations/completed-investigations/",
+    "label_availability": "No risk/hazard label columns",
+    "limitations": "Raw public regulatory/statistical records; no pre-incident risk scores."
+  },
+  {
+    "folder": "cdc_atsdr",
+    "name": "5. CDC / ATSDR Acute Toxic Substance Releases",
+    "status": "METADATA_ONLY",
+    "files": [
+      "epht_content_areas.json"
+    ],
+    "record_count": 0,
+    "columns": [],
+    "missing_summary": {},
+    "narrative_availability": "Unavailable publicly (ATSDR NTSIP granular incident narratives require restricted-use microdata request)",
+    "licence": "US Federal Government Public Domain (17 U.S.C. 105); granular microdata restricted-use",
+    "retrieval_date": "2026-12-11T15:44:26.788487+00:00",
+    "source_url": "https://www.cdc.gov/ephtracking",
+    "label_availability": "None in public bulk download",
+    "limitations": "Granular NTSIP chemical release narratives are restricted-use; only EPHT content-area metadata is publicly downloadable."
+  },
+  {
+    "folder": "noaa_oil",
+    "name": "6. NOAA Oil Spill Incident Data",
+    "status": "OK",
+    "primary_file": "incidents.csv",
+    "size_mb": 3.08,
+    "all_files": [
+      "incidents.csv"
+    ],
+    "record_count": 4953,
+    "sheets": null,
+    "columns": [
+      "id",
+      "open_date",
+      "name",
+      "location",
+      "lat",
+      "lon",
+      "threat",
+      "tags",
+      "commodity",
+      "measure_skim",
+      "measure_shore",
+      "measure_bio",
+      "measure_disperse",
+      "measure_burn",
+      "max_ptl_release_gallons",
+      "posts",
+      "description"
+    ],
+    "num_columns": 17,
+    "missing_counts": {
+      "id": 0,
+      "open_date": 0,
+      "name": 0,
+      "location": 10,
+      "lat": 0,
+      "lon": 0,
+      "threat": 1340,
+      "tags": 4035,
+      "commodity": 1112,
+      "measure_skim": 4589,
+      "measure_shore": 4694,
+      "measure_bio": 4922,
+      "measure_disperse": 4860,
+      "measure_burn": 4878,
+      "max_ptl_release_gallons": 2330,
+      "posts": 0,
+      "description": 2
+    },
+    "missing_nonzero": {
+      "location": {
+        "missing": 10,
+        "pct": 0.2
+      },
+      "threat": {
+        "missing": 1340,
+        "pct": 27.05
+      },
+      "tags": {
+        "missing": 4035,
+        "pct": 81.47
+      },
+      "commodity": {
+        "missing": 1112,
+        "pct": 22.45
+      },
+      "measure_skim": {
+        "missing": 4589,
+        "pct": 92.65
+      },
+      "measure_shore": {
+        "missing": 4694,
+        "pct": 94.77
+      },
+      "measure_bio": {
+        "missing": 4922,
+        "pct": 99.37
+      },
+      "measure_disperse": {
+        "missing": 4860,
+        "pct": 98.12
+      },
+      "measure_burn": {
+        "missing": 4878,
+        "pct": 98.49
+      },
+      "max_ptl_release_gallons": {
+        "missing": 2330,
+        "pct": 47.04
+      },
+      "description": {
+        "missing": 2,
+        "pct": 0.04
+      }
+    },
+    "narrative_columns": [
+      "description"
+    ],
+    "narrative_availability": "Yes: `description` (4,951/4,953 non-empty)",
+    "licence": "US Federal Government Public Domain (17 U.S.C. 105)",
+    "retrieval_date": "2026-12-11T15:45:11.234443+00:00",
+    "source_url": "https://incidentnews.noaa.gov/raw/incidents.csv",
+    "label_availability": "No risk/hazard label columns",
+    "limitations": "Raw public regulatory/statistical records; no pre-incident risk scores."
+  },
+  {
+    "folder": "uk_hse",
+    "name": "7. UK HSE RIDDOR",
+    "status": "OK",
+    "primary_file": "ridkind.xlsx",
+    "size_mb": 0.38,
+    "all_files": [
+      "ridkind.xlsx"
+    ],
+    "record_count": 6192,
+    "sheets": [
+      {
+        "sheet": "Contents",
+        "record_count": 8,
+        "num_columns": 3
+      },
+      {
+        "sheet": "Guidance",
+        "record_count": 13,
+        "num_columns": 1
+      },
+      {
+        "sheet": "Notes",
+        "record_count": 26,
+        "num_columns": 1
+      },
+      {
+        "sheet": "Table 1",
+        "record_count": 3078,
+        "num_columns": 7
+      },
+      {
+        "sheet": "Table 2",
+        "record_count": 3067,
+        "num_columns": 10
+      }
+    ],
+    "columns": [
+      "Table 1: Work-related fatal injuries to workers (employees and the self-employed) in Great Britain by kind of accident and broad industry group 2014/15-2025/26p [Note 1]",
+      "col_1",
+      "col_2",
+      "col_3",
+      "col_4",
+      "col_5",
+      "col_6"
+    ],
+    "num_columns": 7,
+    "missing_counts": {
+      "Table 1: Work-related fatal injuries to workers (employees and the self-employed) in Great Britain by kind of accident and broad industry group 2014/15-2025/26p [Note 1]": 0,
+      "col_1": 5,
+      "col_2": 5,
+      "col_3": 5,
+      "col_4": 5,
+      "col_5": 5,
+      "col_6": 5
+    },
+    "missing_nonzero": {
+      "col_1": {
+        "missing": 5,
+        "pct": 0.16
+      },
+      "col_2": {
+        "missing": 5,
+        "pct": 0.16
+      },
+      "col_3": {
+        "missing": 5,
+        "pct": 0.16
+      },
+      "col_4": {
+        "missing": 5,
+        "pct": 0.16
+      },
+      "col_5": {
+        "missing": 5,
+        "pct": 0.16
+      },
+      "col_6": {
+        "missing": 5,
+        "pct": 0.16
+      }
+    },
+    "narrative_columns": [],
+    "narrative_availability": "No free-text narrative column detected",
+    "licence": "UK Open Government Licence v3.0 (OGL)",
+    "retrieval_date": "2026-12-11T15:45:13.695735+00:00",
+    "source_url": "https://www.hse.gov.uk/statistics/assets/docs/ridkind.xlsx",
+    "label_availability": "Outcome/type metadata columns only (no pre-incident risk score): `Table 1: Work-related fatal injuries to workers (employees and the self-employed) in Great Britain by kind of accident and broad industry group 2014/15-2025/26p [Note 1]`",
+    "limitations": "Raw public regulatory/statistical records; no pre-incident risk scores."
+  },
+  {
+    "folder": "nrc",
+    "name": "8. National Response Center (NRC) Incident Data",
+    "status": "OK",
+    "primary_file": "CY24.xlsx",
+    "size_mb": 14.45,
+    "all_files": [
+      "CY24.xlsx"
+    ],
+    "record_count": 127054,
+    "sheets": [
+      {
+        "sheet": "CALLS",
+        "record_count": 22966,
+        "num_columns": 10
+      },
+      {
+        "sheet": "INCIDENT_COMMONS",
+        "record_count": 22966,
+        "num_columns": 29
+      },
+      {
+        "sheet": "INCIDENT_DETAILS",
+        "record_count": 22966,
+        "num_columns": 79
+      },
+      {
+        "sheet": "INCIDENTS",
+        "record_count": 22966,
+        "num_columns": 83
+      },
+      {
+        "sheet": "MATERIAL_INVOLVED",
+        "record_count": 23020,
+        "num_columns": 10
+      },
+      {
+        "sheet": "MATERIAL_INV0LVED_CR",
+        "record_count": 61,
+        "num_columns": 7
+      },
+      {
+        "sheet": "TRAINS_DETAIL",
+        "record_count": 3227,
+        "num_columns": 11
+      },
+      {
+        "sheet": "DERAILED_UNITS",
+        "record_count": 2046,
+        "num_columns": 6
+      },
+      {
+        "sheet": "VESSELS_DETAIL",
+        "record_count": 4393,
+        "num_columns": 17
+      },
+      {
+        "sheet": "MOBILE_DETAILS",
+        "record_count": 2443,
+        "num_columns": 15
+      }
+    ],
+    "columns": [
+      "SEQNOS",
+      "CHRIS_CODE",
+      "CAS_NUMBER",
+      "UN_NUMBER",
+      "AMOUNT_OF_MATERIAL",
+      "UNIT_OF_MEASURE",
+      "NAME_OF_MATERIAL",
+      "IF_REACHED_WATER",
+      "AMOUNT_IN_WATER",
+      "UNIT_OF_MEASURE_REACH_WATER"
+    ],
+    "num_columns": 10,
+    "missing_counts": {
+      "SEQNOS": 0,
+      "CHRIS_CODE": 0,
+      "CAS_NUMBER": 0,
+      "UN_NUMBER": 23020,
+      "AMOUNT_OF_MATERIAL": 1,
+      "UNIT_OF_MEASURE": 1,
+      "NAME_OF_MATERIAL": 0,
+      "IF_REACHED_WATER": 2,
+      "AMOUNT_IN_WATER": 8673,
+      "UNIT_OF_MEASURE_REACH_WATER": 8673
+    },
+    "missing_nonzero": {
+      "UN_NUMBER": {
+        "missing": 23020,
+        "pct": 100.0
+      },
+      "AMOUNT_OF_MATERIAL": {
+        "missing": 1,
+        "pct": 0.0
+      },
+      "UNIT_OF_MEASURE": {
+        "missing": 1,
+        "pct": 0.0
+      },
+      "IF_REACHED_WATER": {
+        "missing": 2,
+        "pct": 0.01
+      },
+      "AMOUNT_IN_WATER": {
+        "missing": 8673,
+        "pct": 37.68
+      },
+      "UNIT_OF_MEASURE_REACH_WATER": {
+        "missing": 8673,
+        "pct": 37.68
+      }
+    },
+    "narrative_columns": [],
+    "narrative_availability": "No free-text narrative column detected",
+    "licence": "US Federal Government Public Domain (17 U.S.C. 105)",
+    "retrieval_date": "2026-12-11T15:54:36.326968+00:00",
+    "source_url": "https://nrc.uscg.mil/FOIAFiles/CY24.xlsx",
+    "label_availability": "No risk/hazard label columns",
+    "limitations": "Raw public regulatory/statistical records; no pre-incident risk scores."
+  }
+]
