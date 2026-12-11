@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models.user import User
-from ..dependencies import get_current_user
+from ..dependencies import get_current_user, is_admin_user
 from ..services.weak_signal_service import (
     get_weak_signals_for_organization,
     get_weak_signal_by_id,
@@ -33,7 +33,8 @@ def list_weak_signals(
     Returns AI-correlated weak signals and KPI summary strictly isolated
     to the authenticated user's organization.
     """
-    return get_weak_signals_for_organization(db, current_user.organization_id)
+    org_id = None if is_admin_user(current_user) else current_user.organization_id
+    return get_weak_signals_for_organization(db, org_id)
 
 @router.get("/{signal_id}")
 def get_weak_signal_details(
@@ -45,7 +46,8 @@ def get_weak_signal_details(
     Returns full forensic dossier for a specific weak signal including
     correlated multi-record identification, progression timeline, and mitigation protocol.
     """
-    signal = get_weak_signal_by_id(db, current_user.organization_id, signal_id)
+    org_id = None if is_admin_user(current_user) else current_user.organization_id
+    signal = get_weak_signal_by_id(db, org_id, signal_id)
     if not signal:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -66,9 +68,10 @@ def review_weak_signal(
     """
     try:
         reviewer_name = payload.reviewer or (current_user.email if current_user else "Auditor")
+        org_id = None if is_admin_user(current_user) else current_user.organization_id
         return update_weak_signal_review(
             db=db,
-            org_id=current_user.organization_id,
+            org_id=org_id,
             signal_id=signal_id,
             status=payload.status,
             notes=payload.notes,
@@ -89,7 +92,8 @@ def run_correlation(
     """
     Triggers on-demand multi-report signal correlation across all analyzed reports.
     """
-    return get_weak_signals_for_organization(db, current_user.organization_id)
+    org_id = None if is_admin_user(current_user) else current_user.organization_id
+    return get_weak_signals_for_organization(db, org_id)
 
 @router.post("/correlate-reports")
 def correlate_arbitrary_reports(

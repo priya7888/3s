@@ -6,7 +6,7 @@ from ..database import get_db
 from ..models.user import User
 from ..models.safety_report import SafetyReport
 from ..models.ai_analysis import AIAnalysis
-from ..dependencies import get_current_user
+from ..dependencies import get_current_user, is_admin_user
 from ..services.weak_signal_service import get_weak_signals_for_organization
 from ..ai_services.sif_assessment import compute_maut_risk_score
 from ..ai_services.risk_scoring import get_risk_priority
@@ -22,11 +22,13 @@ def list_sif_precursors(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Lists potential SIF precursors identified across the organization."""
-    reports = db.query(SafetyReport).join(AIAnalysis).filter(
-        SafetyReport.organization_id == current_user.organization_id,
+    """Lists potential SIF precursors identified across the organization (or all organizations for Admins)."""
+    query = db.query(SafetyReport).join(AIAnalysis).filter(
         AIAnalysis.sif_precursor_assessment == "YES"
-    ).all()
+    )
+    if not is_admin_user(current_user):
+        query = query.filter(SafetyReport.organization_id == current_user.organization_id)
+    reports = query.all()
 
     precursors = []
     for idx, r in enumerate(reports, start=1):
@@ -95,7 +97,8 @@ def get_precursor_weak_signals(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    res = get_weak_signals_for_organization(db, current_user.organization_id)
+    org_id = None if is_admin_user(current_user) else current_user.organization_id
+    res = get_weak_signals_for_organization(db, org_id)
     return res.get("weak_signals", [])
 
 @router.get("/{precursor_id}/reports")
@@ -104,9 +107,10 @@ def get_precursor_reports(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    reports = db.query(SafetyReport).filter(
-        SafetyReport.organization_id == current_user.organization_id
-    ).limit(6).all()
+    query = db.query(SafetyReport)
+    if not is_admin_user(current_user):
+        query = query.filter(SafetyReport.organization_id == current_user.organization_id)
+    reports = query.limit(6).all()
     return [
         {
             "id": r.id,
@@ -132,26 +136,29 @@ def review_sif_precursor(
     """
     clean_id = str(precursor_id).strip()
     report = None
+    admin_access = is_admin_user(current_user)
 
     if clean_id.isdigit():
-        report = db.query(SafetyReport).filter(
-            SafetyReport.id == int(clean_id),
-            SafetyReport.organization_id == current_user.organization_id
-        ).first()
+        q = db.query(SafetyReport).filter(SafetyReport.id == int(clean_id))
+        if not admin_access:
+            q = q.filter(SafetyReport.organization_id == current_user.organization_id)
+        report = q.first()
 
     if not report:
-        report = db.query(SafetyReport).filter(
-            SafetyReport.report_reference == clean_id,
-            SafetyReport.organization_id == current_user.organization_id
-        ).first()
+        q = db.query(SafetyReport).filter(SafetyReport.report_reference == clean_id)
+        if not admin_access:
+            q = q.filter(SafetyReport.organization_id == current_user.organization_id)
+        report = q.first()
 
     if not report and clean_id.upper().startswith("PREC-"):
         try:
             idx = int(clean_id.split("-")[1]) - 1
-            reports = db.query(SafetyReport).join(AIAnalysis).filter(
-                SafetyReport.organization_id == current_user.organization_id,
+            q = db.query(SafetyReport).join(AIAnalysis).filter(
                 AIAnalysis.sif_precursor_assessment == "YES"
-            ).all()
+            )
+            if not admin_access:
+                q = q.filter(SafetyReport.organization_id == current_user.organization_id)
+            reports = q.all()
             if 0 <= idx < len(reports):
                 report = reports[idx]
         except (ValueError, IndexError):

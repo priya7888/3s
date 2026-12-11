@@ -8,7 +8,7 @@ from ..models.feedback import Feedback
 from ..models.ai_analysis import AIAnalysis
 from ..schemas.feedback import FeedbackCreate, FeedbackResponse
 from ..schemas.safety_report import SafetyReportListItem
-from ..dependencies import get_current_user
+from ..dependencies import get_current_user, is_admin_user
 from ..services.report_service import get_report_by_id
 
 router = APIRouter(prefix="/api/feedback", tags=["Human Review & Feedback"])
@@ -21,7 +21,7 @@ def submit_report_feedback(
     db: Session = Depends(get_db)
 ):
     """Submits human review & feedback on an AI analysis."""
-    report = get_report_by_id(db, report_id, current_user.organization_id)
+    report = get_report_by_id(db, report_id, current_user.organization_id, user=current_user)
     if not report:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -54,7 +54,7 @@ def get_report_feedback(
     db: Session = Depends(get_db)
 ):
     """Retrieves human review feedback for a given report."""
-    report = get_report_by_id(db, report_id, current_user.organization_id)
+    report = get_report_by_id(db, report_id, current_user.organization_id, user=current_user)
     if not report:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -70,16 +70,19 @@ def get_pending_review_reports(
     """
     Returns reports that have completed AI analysis but do not yet have human feedback.
     """
-    # Subquery of report IDs that have feedback
-    feedback_report_ids = db.query(Feedback.report_id).filter(
-        Feedback.organization_id == current_user.organization_id
-    ).subquery()
+    admin_access = is_admin_user(current_user)
+    fb_query = db.query(Feedback.report_id)
+    if not admin_access:
+        fb_query = fb_query.filter(Feedback.organization_id == current_user.organization_id)
+    feedback_report_ids = fb_query.subquery()
 
-    pending_reports = db.query(SafetyReport).filter(
-        SafetyReport.organization_id == current_user.organization_id,
+    rep_query = db.query(SafetyReport).filter(
         SafetyReport.analysis_status == "COMPLETED",
         ~SafetyReport.id.in_(feedback_report_ids)
-    ).all()
+    )
+    if not admin_access:
+        rep_query = rep_query.filter(SafetyReport.organization_id == current_user.organization_id)
+    pending_reports = rep_query.all()
 
     result = []
     for r in pending_reports:

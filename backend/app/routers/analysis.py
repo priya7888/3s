@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models.user import User
 from ..schemas.ai_analysis import AIAnalysisResponse, AIAnalysisRequest, AIAnalysisExecuteResponse
-from ..dependencies import get_current_user
+from ..dependencies import get_current_user, is_admin_user
 from ..services.analysis_service import get_organization_analyses, execute_direct_analysis, extract_checklist_items
 from ..ai_services.ai_service import analyze_safety_report
 from ..ai_services.signal_correlation import detect_latent_weak_signals_in_text
@@ -407,7 +407,8 @@ def list_completed_analyses(
     db: Session = Depends(get_db)
 ):
     """Retrieves all completed AI analyses belonging to the authenticated organization."""
-    return get_organization_analyses(db, current_user.organization_id)
+    org_id = None if is_admin_user(current_user) else current_user.organization_id
+    return get_organization_analyses(db, org_id)
 
 
 class VoiceTranslationRequest(BaseModel):

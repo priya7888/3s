@@ -10,13 +10,16 @@ def evaluate_custom_reports_correlation(reports: List[Dict[str, Any]]) -> Dict[s
     """Directly evaluates whether a set of reports interact to form a compound weak signal / precursor."""
     return evaluate_report_pair_or_group(reports)
 
-def get_weak_signals_for_organization(db: Session, org_id: str) -> Dict[str, Any]:
+def get_weak_signals_for_organization(db: Session, org_id: Optional[str]) -> Dict[str, Any]:
     """
-    Synthesizes weak signals for the given organization by querying actual
-    WeakSignal database entities and completed safety reports. Zero static/hardcoded signals.
+    Synthesizes weak signals for the given organization (or all organizations when org_id is None)
+    by querying actual WeakSignal database entities and completed safety reports.
     """
     # 1. Fetch real WeakSignal entities from DB
-    db_signals = db.query(WeakSignal).filter(WeakSignal.organization_id == org_id).all()
+    ws_query = db.query(WeakSignal)
+    if org_id is not None:
+        ws_query = ws_query.filter(WeakSignal.organization_id == org_id)
+    db_signals = ws_query.all()
 
     correlated = []
     seen_titles = set()
@@ -83,7 +86,10 @@ def get_weak_signals_for_organization(db: Session, org_id: str) -> Dict[str, Any
     # correlation is evidence for review, not proof of a weak signal.
 
     # 4. Attach any persisted reviews from weak_signal_reviews table
-    reviews = db.query(WeakSignalReview).filter(WeakSignalReview.organization_id == org_id).all()
+    rev_query = db.query(WeakSignalReview)
+    if org_id is not None:
+        rev_query = rev_query.filter(WeakSignalReview.organization_id == org_id)
+    reviews = rev_query.all()
     review_map = {rev.signal_id: rev for rev in reviews}
 
     for sig in correlated:
@@ -213,7 +219,7 @@ def get_weak_signals_for_organization(db: Session, org_id: str) -> Dict[str, Any
         "emerging_clusters": emerging_clusters
     }
 
-def get_weak_signal_by_id(db: Session, org_id: str, signal_id: str) -> Optional[Dict[str, Any]]:
+def get_weak_signal_by_id(db: Session, org_id: Optional[str], signal_id: str) -> Optional[Dict[str, Any]]:
     """Returns detailed forensic dossier for a specific weak signal or cluster."""
     result = get_weak_signals_for_organization(db, org_id)
     signals = result.get("weak_signals", [])
@@ -241,7 +247,7 @@ def get_weak_signal_by_id(db: Session, org_id: str, signal_id: str) -> Optional[
 
 def update_weak_signal_review(
     db: Session,
-    org_id: str,
+    org_id: Optional[str],
     signal_id: str,
     status: str,
     notes: Optional[str] = None,
@@ -249,10 +255,15 @@ def update_weak_signal_review(
     reviewer: Optional[str] = None
 ) -> Dict[str, Any]:
     """Persists auditor review status, human classification decision, and notes in the database with strict completion locking."""
-    review = db.query(WeakSignalReview).filter(
-        WeakSignalReview.organization_id == org_id,
-        WeakSignalReview.signal_id == signal_id
-    ).first()
+    rev_q = db.query(WeakSignalReview).filter(WeakSignalReview.signal_id == signal_id)
+    if org_id is not None:
+        rev_q = rev_q.filter(WeakSignalReview.organization_id == org_id)
+    review = rev_q.first()
+
+    ws_q = db.query(WeakSignal).filter(WeakSignal.signal_id == signal_id)
+    if org_id is not None:
+        ws_q = ws_q.filter(WeakSignal.organization_id == org_id)
+    ws_entity = ws_q.first()
 
     # Strict lock: completed records cannot be reverted
     if review and review.status in ["Completed", "Complete"] and status not in ["Completed", "Complete"]:
@@ -261,8 +272,9 @@ def update_weak_signal_review(
     clean_status = "Completed" if status in ["Completed", "Complete"] else status
 
     if not review:
+        effective_org_id = org_id or (ws_entity.organization_id if ws_entity else "id001")
         review = WeakSignalReview(
-            organization_id=org_id,
+            organization_id=effective_org_id,
             signal_id=signal_id,
             status=clean_status,
             decision=decision,
@@ -281,10 +293,6 @@ def update_weak_signal_review(
         review.reviewed_at = datetime.utcnow()
 
     # Also update WeakSignal table if matching signal_id exists
-    ws_entity = db.query(WeakSignal).filter(
-        WeakSignal.organization_id == org_id,
-        WeakSignal.signal_id == signal_id
-    ).first()
     if ws_entity:
         ws_entity.status = clean_status
         if notes is not None:

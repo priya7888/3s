@@ -1,4 +1,4 @@
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from collections import defaultdict
 from sqlalchemy.orm import Session
 from ..models.safety_report import SafetyReport
@@ -7,17 +7,19 @@ from ..schemas.sif_intelligence import SIFIntelligenceSummary, SIFFindingRespons
 from ..ai_services.pattern_analysis import analyze_operational_patterns
 from ..ai_services.insight_generator import generate_safety_narrative
 
-def generate_sif_intelligence(db: Session, org_id: str) -> SIFIntelligenceSummary:
+def generate_sif_intelligence(db: Session, org_id: Optional[str]) -> SIFIntelligenceSummary:
     """
     Synthesizes meaningful multi-report SIF intelligence by identifying actual recurring
-    patterns across analyzed reports strictly for the authenticated organization.
+    patterns across analyzed reports. When org_id is None (Admin), aggregates across all organizations.
     Does NOT fabricate artificial trends or fake data.
     """
     # 1. Fetch completed reports with analyses
-    reports = db.query(SafetyReport).join(AIAnalysis).filter(
-        SafetyReport.organization_id == org_id,
+    query = db.query(SafetyReport).join(AIAnalysis).filter(
         SafetyReport.analysis_status == "COMPLETED"
-    ).all()
+    )
+    if org_id is not None:
+        query = query.filter(SafetyReport.organization_id == org_id)
+    reports = query.all()
 
     total_count = len(reports)
     if total_count < 2:
@@ -68,7 +70,7 @@ def generate_sif_intelligence(db: Session, org_id: str) -> SIFIntelligenceSummar
 
             findings.append(SIFFindingResponse(
                 id=finding_id_counter,
-                organization_id=org_id,
+                organization_id=org_id or group[0].organization_id,
                 related_report_ids=rel_refs,
                 common_hazard=hazard_name,
                 common_safety_signals=unique_signals if unique_signals else ["Recurring hazardous energy exposure"],
@@ -92,15 +94,17 @@ def generate_sif_intelligence(db: Session, org_id: str) -> SIFIntelligenceSummar
         status_message=f"Successfully synthesized {len(findings)} evidence-based SIF intelligence finding(s) from {total_count} analyzed reports."
     )
 
-def get_sif_patterns_and_dashboard_data(db: Session, org_id: str) -> SIFPatternsResponse:
+def get_sif_patterns_and_dashboard_data(db: Session, org_id: Optional[str]) -> SIFPatternsResponse:
     """
     Computes real-time data for the 4 intelligence cards, the SIF Hotspot Matrix,
     emerging risks, and executive AI safety narrative.
     """
-    reports = db.query(SafetyReport).join(AIAnalysis).filter(
-        SafetyReport.organization_id == org_id,
+    query = db.query(SafetyReport).join(AIAnalysis).filter(
         SafetyReport.analysis_status == "COMPLETED"
-    ).all()
+    )
+    if org_id is not None:
+        query = query.filter(SafetyReport.organization_id == org_id)
+    reports = query.all()
 
     report_dicts = []
     barrier_failure_counts = defaultdict(int)

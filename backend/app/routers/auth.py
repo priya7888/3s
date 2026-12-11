@@ -180,12 +180,15 @@ def ensure_initial_seed(db: Session):
             db.commit()
 
 def calculate_role_info(role: str, email: str, custom_permissions_str: Optional[str] = None):
-    is_normal = role in ["NORMAL_USER", "FIELD_OPERATOR", "SAFETY_OFFICER"] or "user" in email.lower()
-    is_admin = not is_normal and (
-        role in ["ADMINISTRATOR", "CHIEF_HSE_AUDITOR", "ADMIN"] or 
-        "admin" in email.lower()
-    )
-    role_name = "Administrator" if is_admin else ("Normal User" if role == "NORMAL_USER" else role.replace("_", " ").title())
+    role_upper = (role or "").strip().upper()
+    if role_upper in ["ADMINISTRATOR", "CHIEF_HSE_AUDITOR", "ADMIN"]:
+        is_admin = True
+    elif role_upper in ["NORMAL_USER", "FIELD_OPERATOR", "SAFETY_OFFICER"]:
+        is_admin = False
+    else:
+        email_lower = (email or "").strip().lower()
+        is_admin = "admin" in email_lower and "user" not in email_lower
+    role_name = "Administrator" if is_admin else ("Normal User" if role_upper == "NORMAL_USER" else role_upper.replace("_", " ").title())
     
     if custom_permissions_str:
         try:
