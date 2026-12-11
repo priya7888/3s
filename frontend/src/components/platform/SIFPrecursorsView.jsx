@@ -787,7 +787,7 @@ export default function SIFPrecursorsView({ onNavigate }) {
                         title={isComplete ? "Audit Finalized: Completed status is locked" : "Mark finding as Complete"}
                       >
                         <Check className="w-3 h-3" />
-                        <span>{isComplete ? 'Complete (Locked)' : 'Complete'}</span>
+                        <span>Complete</span>
                       </button>
 
                       <button
