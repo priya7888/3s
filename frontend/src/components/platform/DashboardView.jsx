@@ -558,18 +558,9 @@ export default function DashboardView({ onNavigate }) {
 
         {/* LEFT HALF: Safety Intelligence Content & Interactive Actions */}
         <div className="relative z-10 w-full lg:w-3/5 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[11px] font-bold tracking-wider uppercase w-fit">
-            <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
-            <span>SAFETY INTELLIGENCE</span>
-          </div>
-
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black font-heading text-white tracking-tight leading-[1.18]">
             Detect Risk Before It Becomes an <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-[#FF5A36] to-amber-400">Incident</span>
           </h2>
-
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
-            AI analysis has identified recurring safety signals in the maintenance area. Focus on electrical hazards and control failures.
-          </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button 

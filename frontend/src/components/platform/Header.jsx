@@ -5,7 +5,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 
 const ROUTE_TITLES = {
-  '/dashboard': { title: 'Good morning, Safety Team ☀', subtitle: "Here's today's safety intelligence overview." },
+  '/dashboard': { title: '', subtitle: "Here's the safety intelligence overview." },
   '/ai-analysis': { title: 'AI Safety Intelligence', subtitle: 'Explainable neural analysis of safety observations & energy vectors.' },
   '/bulk-upload': { title: 'Bulk Safety Ingestion', subtitle: 'Batch upload incident logs, field sheets, and inspection reports.' },
   '/reports': { title: 'All Safety Reports', subtitle: 'Comprehensive database of field observations, near-misses, and unsafe acts.' },
@@ -38,11 +38,13 @@ export default function Header({
       <div className="flex items-center gap-3">
         {/* Page Titles: Deep navy font with clean enterprise hierarchy */}
         <div className="text-left">
-          <div className="flex items-center gap-2">
-            <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 font-heading">
-              {routeMeta.title}
-            </h1>
-          </div>
+          {routeMeta.title ? (
+            <div className="flex items-center gap-2">
+              <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 font-heading">
+                {routeMeta.title}
+              </h1>
+            </div>
+          ) : null}
           {routeMeta.subtitle ? (
             <p className="text-[11px] sm:text-xs text-slate-500 font-normal truncate max-w-xs sm:max-w-md md:max-w-lg mt-0.5">
               {routeMeta.subtitle}

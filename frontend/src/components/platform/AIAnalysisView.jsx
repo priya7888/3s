@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Cpu, 
   ShieldAlert, 
@@ -37,12 +37,12 @@ import {
   ChevronUp,
   CheckSquare,
   Search,
-  Building2,
   Mic
 } from 'lucide-react';
 import { api } from '../../services/api';
 import FullAnalysisModal from './FullAnalysisModal';
 import IncidentLocationModal from './maps/IncidentLocationModal';
+import { reverseGeocode } from './maps/mapUtils';
 import IncidentPostAnalysisMap from './maps/IncidentPostAnalysisMap';
 import AdminNavigationModal from './maps/AdminNavigationModal';
 import VoiceReportingModal from '../common/VoiceReportingModal';
@@ -58,6 +58,14 @@ import {
   extractUnitKey,
   syncBackendReportsToStore
 } from '../../services/safetyStore';
+
+// Fallback coordinates when browser location is denied/unavailable and user picks a Unit
+const UNIT_FALLBACK_COORDS = {
+  'Unit 1': { latitude: 12.9716, longitude: 77.5946, name: 'Unit 1', address: 'Unit 1 - Primary Refining Sector' },
+  'Unit 2': { latitude: 12.9735, longitude: 77.5938, name: 'Unit 2', address: 'Unit 2 - Utilities & Electrical Sector' },
+  'Unit 3': { latitude: 12.9680, longitude: 77.5920, name: 'Unit 3', address: 'Unit 3 - Pressurized Storage Sector' },
+  'Unit 4': { latitude: 12.9705, longitude: 77.5932, name: 'Unit 4', address: 'Unit 4 - Conversion & Pipeline Sector' }
+};
 
 // Available uploaded safety report data from ingestion registry
 const AVAILABLE_UPLOADED_REPORTS = [
@@ -905,12 +913,87 @@ export default function AIAnalysisView() {
 
   // Separated Location States (Requirement 10 & 12)
   const [selectedIncidentLocation, setSelectedIncidentLocation] = useState(null);
+  const [autoDetectedLocation, setAutoDetectedLocation] = useState(null);
+  const [locationPermission, setLocationPermission] = useState('checking'); // 'checking' | 'granted' | 'denied'
   const [userLocation, setUserLocation] = useState(null);
   const [adminLocation, setAdminLocation] = useState(null);
   const [isRequestingLocation, setIsRequestingLocation] = useState(false);
   const [showMapModal, setShowMapModal] = useState(false);
   const [showAdminNavModal, setShowAdminNavModal] = useState(false);
   const [showVoiceModal, setShowVoiceModal] = useState(false);
+  const descriptionRef = useRef(null);
+
+  // Keep description textarea compact initially and auto-expand as text is entered
+  useEffect(() => {
+    const el = descriptionRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 260)}px`;
+  }, [description, inputMode]);
+
+  // Automatically request browser location on mount:
+  // - If granted: auto-populate location without requiring manual "Open Map" and hide Unit 1-4 buttons
+  // - If denied/unavailable: show Unit 1-4 buttons for manual selection
+  useEffect(() => {
+    let isMounted = true;
+    if (!navigator.geolocation) {
+      setLocationPermission('denied');
+      return;
+    }
+
+    setIsRequestingLocation(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        if (!isMounted) return;
+        const { latitude, longitude } = position.coords;
+        const initialGpsLoc = {
+          latitude,
+          longitude,
+          name: 'Current Location',
+          address: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`
+        };
+
+        setLocationPermission('granted');
+        setUserLocation({ latitude, longitude });
+        setAutoDetectedLocation(initialGpsLoc);
+        setSelectedIncidentLocation((prev) => prev || initialGpsLoc);
+        setLocation((prev) => (prev === 'Unit 1' ? initialGpsLoc.address : prev));
+        setIsRequestingLocation(false);
+
+        try {
+          const geo = await reverseGeocode(latitude, longitude);
+          if (!isMounted || !geo) return;
+          const resolvedLoc = {
+            latitude,
+            longitude,
+            name: geo.name || 'Current Location',
+            address: geo.address || initialGpsLoc.address
+          };
+          setAutoDetectedLocation(resolvedLoc);
+          setSelectedIncidentLocation((prev) =>
+            !prev || prev.address === initialGpsLoc.address ? resolvedLoc : prev
+          );
+          setLocation((prev) =>
+            prev === initialGpsLoc.address || prev === 'Unit 1'
+              ? (resolvedLoc.name || resolvedLoc.address)
+              : prev
+          );
+        } catch {
+          // Keep coordinate fallback if reverse geocoding fails
+        }
+      },
+      () => {
+        if (!isMounted) return;
+        setLocationPermission('denied');
+        setIsRequestingLocation(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+    );
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Handle Open Map Click with Browser Geolocation Permission (Requirement 2)
   const handleOpenMapClick = () => {
@@ -979,8 +1062,14 @@ export default function AIAnalysisView() {
       ...(currentChecklist || []).map((factor) => `- ${factor}`)
     ].filter(Boolean).join('\n');
 
+    const effectiveIncidentLocation =
+      selectedIncidentLocation ||
+      (locationPermission !== 'granted'
+        ? (UNIT_FALLBACK_COORDS[loc] || UNIT_FALLBACK_COORDS['Unit 1'])
+        : null);
+
     // REQUIRE incident location selection before running analysis (Requirement 15)
-    if (!selectedIncidentLocation) {
+    if (!effectiveIncidentLocation) {
       setValidationError('Please select an Incident Location using "Open Map" before running analysis.');
       setAnalysisResult(null);
       setIsAnalyzing(false);
@@ -1093,10 +1182,10 @@ export default function AIAnalysisView() {
         operating_unit: loc,
         site: loc === 'Unit 1' ? 'Plant 01' : loc === 'Unit 2' ? 'Plant 02' : loc === 'Unit 3' ? 'Plant 03' : 'Plant 04',
         report_date: reportDate,
-        incident_latitude: selectedIncidentLocation?.latitude,
-        incident_longitude: selectedIncidentLocation?.longitude,
-        incident_address: selectedIncidentLocation?.address,
-        incident_location_name: selectedIncidentLocation?.name,
+        incident_latitude: effectiveIncidentLocation?.latitude,
+        incident_longitude: effectiveIncidentLocation?.longitude,
+        incident_address: effectiveIncidentLocation?.address,
+        incident_location_name: effectiveIncidentLocation?.name,
         ...(currentChecklist.length > 0 ? { additional_context: `Safety Factors: ${currentChecklist.join(', ')}` } : {})
       });
 
@@ -1204,11 +1293,11 @@ export default function AIAnalysisView() {
             weak_signal_reason: backendResult.weak_signal_reason,
             related_reports: backendResult.related_reports || [],
             escalation_path: backendResult.escalation_path,
-            incident_latitude: backendResult.incident_latitude ?? selectedIncidentLocation?.latitude,
-            incident_longitude: backendResult.incident_longitude ?? selectedIncidentLocation?.longitude,
-            incident_address: backendResult.incident_address || selectedIncidentLocation?.address,
-            incident_location_name: backendResult.incident_location_name || selectedIncidentLocation?.name,
-            incidentLocation: selectedIncidentLocation
+            incident_latitude: backendResult.incident_latitude ?? effectiveIncidentLocation?.latitude,
+            incident_longitude: backendResult.incident_longitude ?? effectiveIncidentLocation?.longitude,
+            incident_address: backendResult.incident_address || effectiveIncidentLocation?.address,
+            incident_location_name: backendResult.incident_location_name || effectiveIncidentLocation?.name,
+            incidentLocation: effectiveIncidentLocation
           };
 
           setAnalysisResult(finalResult);
@@ -1289,10 +1378,15 @@ export default function AIAnalysisView() {
 
   const handleReset = () => {
     setDescription('');
-    setLocation('Unit 1');
+    if (locationPermission === 'granted' && autoDetectedLocation) {
+      setLocation(autoDetectedLocation.name || autoDetectedLocation.address);
+      setSelectedIncidentLocation(autoDetectedLocation);
+    } else {
+      setLocation('Unit 1');
+      setSelectedIncidentLocation(null);
+    }
     setInputMode('DESCRIPTION');
     setChecklistCategoryFilter('ALL');
-    setSelectedIncidentLocation(null);
     setAnalysisResult(null);
     setAnalysisStep('');
     setAutoSavedInfo(null);
@@ -1331,9 +1425,14 @@ export default function AIAnalysisView() {
 
   const handleRunAnalysis = async () => {
     const trimmedDescription = description.trim();
+    const effectiveLocation =
+      selectedIncidentLocation ||
+      (locationPermission !== 'granted'
+        ? (UNIT_FALLBACK_COORDS[location] || UNIT_FALLBACK_COORDS['Unit 1'])
+        : null);
 
     // Check Incident Location requirement (Requirement 15)
-    if (!selectedIncidentLocation) {
+    if (!effectiveLocation) {
       setValidationError('Please select an Incident Location using "Open Map" before running analysis.');
       setAnalysisResult(null);
       return;
@@ -1418,48 +1517,36 @@ export default function AIAnalysisView() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1600px] mx-auto text-slate-800 animate-in fade-in duration-200 select-none">
-      
-      {/* Header with Prominent, Big Letters */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-[#EAE6E1]">
-        <div>
-          <div className="flex items-center gap-3.5">
-            <div className="w-13 h-13 rounded-2xl bg-orange-50 border-2 border-orange-200/80 text-[#FF5A36] flex items-center justify-center shadow-sm">
-              <Cpu className="w-7 h-7" />
-            </div>
-            <div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black font-heading text-slate-900 tracking-tight">
-                AI SAFETY INTELLIGENCE ENGINE
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-5xl leading-relaxed">
-                Industrial Safety Intelligence Platform to identify potential <strong>Serious Injury &amp; Fatality (SIF) precursors</strong> from unsafe acts, unsafe conditions, and near misses. Processes multilingual voice/text, validates reports, and leverages NLP, machine learning, and weak-signal correlation for explainable risk assessment.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="relative min-h-[calc(100vh-4rem)] w-full overflow-hidden ai-page-bg">
+      {/* Subtle Page Dot Grid & Ambient Glows */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 ai-page-grid opacity-70 z-0" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-orange-400/15 blur-3xl z-0" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 w-[28rem] h-[28rem] rounded-full bg-sky-400/15 blur-3xl z-0" />
+
+      <div className="relative z-10 p-3 sm:p-5 lg:p-6 space-y-5 w-full mx-auto text-slate-800 animate-in fade-in duration-200 select-none">
 
       {/* Main 50/50 Grid: Form on Left Half, Result on Right Half */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full items-stretch lg:min-h-[calc(100vh-7rem)]">
         
         {/* Left Half: Safety Observation Input Card */}
-        <div className="lg:col-span-6 rounded-2xl bg-white border-2 border-[#EAE6E1] p-6 sm:p-7 flex flex-col justify-between shadow-xs space-y-6 text-slate-800">
-          <div className="space-y-5">
-            
+        <div className="lg:col-span-6 relative overflow-hidden group rounded-2xl bg-white border-2 border-[#EAE6E1] hover:border-orange-300/80 focus-within:border-[#FF5A36]/70 focus-within:shadow-lg focus-within:shadow-orange-500/10 p-4 sm:p-5 flex flex-col justify-between shadow-sm space-y-3.5 text-slate-800 transition-all duration-300">
+
+          <div className="relative z-10 space-y-3.5">
+
             {/* Card Top Title & Reset/Ready Badge */}
-            <div className="flex items-center justify-between pb-4 border-b border-stone-200">
-              <h3 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2.5 font-heading tracking-wide">
-                <FileText className="w-6 h-6 text-[#FF5A36]" />
+            <div className="flex items-center justify-between pb-2.5 border-b border-stone-200/80">
+              <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2 font-heading tracking-wide">
+                <FileText className="w-4 h-4 text-[#FF5A36]" />
                 <span>SAFETY OBSERVATION INPUT</span>
               </h3>
               {(description || location !== 'Unit 1' || selectedChecklist.length > 0 || analysisResult) && (
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="flex items-center gap-2 text-xs sm:text-sm text-[#FF5A36] hover:text-orange-700 font-mono font-black transition-all cursor-pointer bg-orange-50 hover:bg-orange-100 px-3.5 py-1.5 rounded-xl border border-orange-200"
+                  className="flex items-center gap-1.5 text-[11px] text-[#FF5A36] hover:text-orange-700 font-mono font-black transition-all cursor-pointer bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-lg border border-orange-200 hover:-translate-y-0.5 active:translate-y-0"
                   title="Clear inputs and reset inference"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw className="w-3.5 h-3.5" />
                   <span>RESET INPUT</span>
                 </button>
               )}
@@ -1467,20 +1554,18 @@ export default function AIAnalysisView() {
 
             {/* Classification Type */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 font-heading">
-                  CLASSIFICATION TYPE / SIZE
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 font-heading">
+                  CLASSIFICATION TYPE
                 </label>
                 {inputMode === 'CHECKLIST' && selectedChecklist.length > 0 && detectCategoryFromChecklist(selectedChecklist) ? (
-                  <span className="text-[11px] font-mono font-bold text-[#FF5A36] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md flex items-center gap-1.5 animate-in fade-in">
+                  <span className="text-[10px] font-mono font-bold text-[#FF5A36] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md flex items-center gap-1 animate-in fade-in">
                     <CheckCircle2 className="w-3 h-3 text-[#FF5A36]" />
                     Checklist Factor Category: <strong>{detectCategoryFromChecklist(selectedChecklist).label}</strong>
                   </span>
-                ) : (
-                  <span className="text-xs font-mono font-bold text-slate-500 uppercase">Select Category Manually</span>
-                )}
+                ) : null}
               </div>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2">
                 {[
                   { key: 'NEAR_MISS', label: 'NEAR MISS' },
                   { key: 'UNSAFE_ACT', label: 'UNSAFE ACT' },
@@ -1492,10 +1577,10 @@ export default function AIAnalysisView() {
                       key={t.key}
                       type="button"
                       onClick={() => setReportType(t.key)}
-                      className={`py-3 px-2 text-center rounded-xl text-xs sm:text-sm font-black tracking-wide uppercase transition-all cursor-pointer border-2 ${
+                      className={`py-2 px-2 text-center rounded-lg text-[11px] sm:text-xs font-black tracking-wide uppercase transition-all duration-200 cursor-pointer border hover:-translate-y-0.5 active:translate-y-0 ${
                         isActive 
-                          ? 'bg-gradient-to-r from-orange-500 via-[#FF5A36] to-[#FFA133] text-white border-[#FF5A36] shadow-md scale-[1.02]' 
-                          : 'bg-[#FAF8F5] text-slate-700 border-stone-200/90 hover:bg-orange-50/50 hover:border-orange-300 hover:text-slate-900'
+                          ? 'bg-gradient-to-r from-orange-500 via-[#FF5A36] to-[#FFA133] text-white border-[#FF5A36] shadow-md shadow-orange-500/20' 
+                          : 'bg-white/85 text-slate-700 border-stone-200/90 hover:bg-orange-50/70 hover:border-orange-300 hover:text-slate-900'
                       }`}
                     >
                       {t.label}
@@ -1505,49 +1590,104 @@ export default function AIAnalysisView() {
               </div>
             </div>
 
-            {/* Target Operating Unit */}
+            {/* Target Operating Unit (shown only when browser location is not accessed) */}
+            {locationPermission !== 'granted' && (
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 font-heading">
+                    TARGET OPERATING UNIT
+                  </label>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {['Unit 1', 'Unit 2', 'Unit 3', 'Unit 4'].map((unitName) => {
+                    const isActive = location === unitName;
+                    return (
+                      <button
+                        key={unitName}
+                        type="button"
+                        onClick={() => {
+                          setLocation(unitName);
+                          if (validationError) setValidationError('');
+                        }}
+                        className={`py-2 px-2 text-center rounded-lg text-xs font-mono font-black uppercase transition-all duration-200 cursor-pointer border hover:-translate-y-0.5 active:translate-y-0 ${
+                          isActive
+                            ? 'bg-[#FF5A36] text-white border-[#FF5A36] shadow-md shadow-orange-500/20'
+                            : 'bg-white/85 text-slate-700 border-stone-200/90 hover:bg-orange-50/60 hover:border-orange-300 hover:text-slate-900'
+                        }`}
+                      >
+                        {unitName}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Voice Input Section */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 font-heading">
-                  TARGET OPERATING UNIT
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 font-heading">
+                  VOICE INPUT
                 </label>
               </div>
-              <div className="grid grid-cols-4 gap-2.5">
-                {['Unit 1', 'Unit 2', 'Unit 3', 'Unit 4'].map((unitName) => {
-                  const isActive = location === unitName;
-                  return (
-                    <button
-                      key={unitName}
-                      type="button"
-                      onClick={() => {
-                        setLocation(unitName);
-                        if (validationError) setValidationError('');
-                      }}
-                      className={`py-3 px-2 text-center rounded-xl text-sm sm:text-base font-mono font-black uppercase transition-all cursor-pointer border-2 ${
-                        isActive
-                          ? 'bg-[#FF5A36] text-white border-[#FF5A36] shadow-md scale-[1.02]'
-                          : 'bg-[#FAF8F5] text-slate-700 border-stone-200/90 hover:bg-stone-100 hover:text-slate-900'
-                      }`}
-                    >
-                      {unitName}
-                    </button>
-                  );
-                })}
+              <div className="flex items-center justify-center gap-2.5 py-1">
+                {/* Left Sound-Wave Bars */}
+                <div aria-hidden="true" className="flex items-center gap-1 h-7">
+                  {[
+                    { h: 'h-2.5', delay: '0s' },
+                    { h: 'h-4', delay: '0.15s' },
+                    { h: 'h-6', delay: '0.3s' },
+                    { h: 'h-3.5', delay: '0.45s' },
+                    { h: 'h-5', delay: '0.2s' },
+                  ].map((b, i) => (
+                    <span
+                      key={`l-${i}`}
+                      style={{ animationDelay: b.delay }}
+                      className={`w-1 ${b.h} rounded-full bg-gradient-to-b from-emerald-400 to-teal-500 voice-wave-bar`}
+                    />
+                  ))}
+                </div>
+
+                {/* Center Green Circular Mic Button */}
+                <button
+                  type="button"
+                  onClick={() => setShowVoiceModal(true)}
+                  className="relative w-11 h-11 rounded-full bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600 hover:from-emerald-500 hover:to-teal-700 text-white flex items-center justify-center cursor-pointer shadow-lg shadow-emerald-500/30 transition-all duration-200 hover:scale-110 active:scale-95"
+                  title="Voice Report (Telugu/Hindi/En)"
+                  aria-label="Voice Report (Telugu/Hindi/En)"
+                >
+                  <span aria-hidden="true" className="absolute inset-0 rounded-full bg-emerald-400/35 animate-ping [animation-duration:2.4s]" />
+                  <Mic className="relative z-10 w-5 h-5" />
+                </button>
+
+                {/* Right Sound-Wave Bars */}
+                <div aria-hidden="true" className="flex items-center gap-1 h-7">
+                  {[
+                    { h: 'h-5', delay: '0.2s' },
+                    { h: 'h-3.5', delay: '0.45s' },
+                    { h: 'h-6', delay: '0.3s' },
+                    { h: 'h-4', delay: '0.15s' },
+                    { h: 'h-2.5', delay: '0s' },
+                  ].map((b, i) => (
+                    <span
+                      key={`r-${i}`}
+                      style={{ animationDelay: b.delay }}
+                      className={`w-1 ${b.h} rounded-full bg-gradient-to-b from-emerald-400 to-teal-500 voice-wave-bar`}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
 
             {/* Mutually Exclusive Mode Switcher */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 font-heading">
-                  INPUT METHOD <span className="text-[11px] font-normal text-slate-400 normal-case">(Select ONE — dual input not allowed)</span>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 font-heading">
+                  INPUT METHOD
                 </label>
-                <span className="text-[11px] font-mono font-bold text-slate-500">
-                  {inputMode === 'DESCRIPTION' ? '✍️ Mode: Text Explanation' : '📋 Mode: Safety Checklists'}
-                </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 bg-stone-100 p-1.5 rounded-2xl border border-stone-200">
+              <div className="grid grid-cols-2 gap-1.5 bg-stone-100/80 p-1 rounded-xl border border-stone-200/90">
                 <button
                   type="button"
                   onClick={() => {
@@ -1555,13 +1695,13 @@ export default function AIAnalysisView() {
                     setSelectedChecklist([]);
                     if (validationError) setValidationError('');
                   }}
-                  className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold font-mono tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer border ${
+                  className={`py-1.5 px-2.5 rounded-lg text-[11px] sm:text-xs font-bold font-mono tracking-wide transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
                     inputMode === 'DESCRIPTION'
-                      ? 'bg-white text-slate-900 border-stone-300 shadow-sm'
-                      : 'text-slate-600 border-transparent hover:text-slate-900'
+                      ? 'bg-white text-slate-900 border-stone-300 shadow-xs'
+                      : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-white/50'
                   }`}
                 >
-                  <FileText className="w-4 h-4 text-[#FF5A36]" />
+                  <FileText className="w-3.5 h-3.5 text-[#FF5A36]" />
                   <span>1. Detailed Explanation</span>
                 </button>
 
@@ -1573,13 +1713,13 @@ export default function AIAnalysisView() {
                     setShowChecklist(true);
                     if (validationError) setValidationError('');
                   }}
-                  className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold font-mono tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer border ${
+                  className={`py-1.5 px-2.5 rounded-lg text-[11px] sm:text-xs font-bold font-mono tracking-wide transition-all flex items-center justify-center gap-1.5 cursor-pointer border ${
                     inputMode === 'CHECKLIST'
-                      ? 'bg-white text-slate-900 border-stone-300 shadow-sm'
-                      : 'text-slate-600 border-transparent hover:text-slate-900'
+                      ? 'bg-white text-slate-900 border-stone-300 shadow-xs'
+                      : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-white/50'
                   }`}
                 >
-                  <CheckSquare className="w-4 h-4 text-[#FF5A36]" />
+                  <CheckSquare className="w-3.5 h-3.5 text-[#FF5A36]" />
                   <span>2. Safety Checklists</span>
                   {selectedChecklist.length > 0 && (
                     <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-[#FF5A36] text-white">
@@ -1592,28 +1732,15 @@ export default function AIAnalysisView() {
 
             {/* Mode 1: Free-Text Detailed Explanation */}
             {inputMode === 'DESCRIPTION' && (
-              <div className="space-y-2 animate-in fade-in duration-200">
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs sm:text-sm font-black uppercase tracking-wider text-slate-800 font-heading">
+              <div className="space-y-1.5 animate-in fade-in duration-200">
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 font-heading">
                     DETAILED FIELD EXPLANATION
                   </label>
-                  <div className="flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setShowVoiceModal(true)}
-                      className="px-2.5 py-1 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-300 text-[#FF5A36] text-xs font-bold font-mono flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all hover:scale-[1.02]"
-                      title="Dictate in Telugu, Hindi, or English with AI noise & speaker isolation"
-                    >
-                      <Mic className="w-3.5 h-3.5 text-[#FF5A36]" />
-                      <span>Voice Report (Telugu/Hindi/En)</span>
-                    </button>
-                    <span className={`text-xs sm:text-sm font-mono font-black ${description.length >= 250 ? 'text-[#FF5A36]' : 'text-slate-500'}`}>
-                      {description.length} / 250 CHARS
-                    </span>
-                  </div>
                 </div>
                 <textarea
-                  rows={5}
+                  ref={descriptionRef}
+                  rows={2}
                   maxLength={250}
                   value={description}
                   onChange={(e) => {
@@ -1622,7 +1749,7 @@ export default function AIAnalysisView() {
                     if (validationError) setValidationError('');
                     if (analysisResult) setAnalysisResult(null);
                   }}
-                  className="w-full p-4 rounded-xl bg-[#FAF8F5] border-2 border-stone-200 text-sm sm:text-base font-semibold text-slate-900 leading-relaxed focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:ring-4 focus:ring-[#FF5A36]/10 placeholder:text-slate-400 placeholder:font-normal transition-all"
+                  className="w-full p-2.5 rounded-xl bg-white/90 border-2 border-stone-200 text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:ring-4 focus:ring-[#FF5A36]/10 placeholder:text-slate-400 placeholder:font-normal transition-[border-color,box-shadow,background-color] resize-none overflow-y-auto"
                   placeholder="Describe safety incident in detail..."
                 />
 
@@ -1652,31 +1779,12 @@ export default function AIAnalysisView() {
                     </button>
                   </div>
                 )}
-
-                <p className="text-[11px] font-mono text-slate-400 italic">
-                  * Note: Classification (Near Miss, Unsafe Act, or Unsafe Condition) is selected manually above. Checklists are locked in Explanation Mode.
-                </p>
               </div>
             )}
 
             {/* Mode 2: Structured Safety Checklists */}
             {inputMode === 'CHECKLIST' && (
               <div className="space-y-3 animate-in fade-in duration-200">
-                {/* Description Locked Notice */}
-                <div className="p-3.5 rounded-xl bg-stone-100/90 border border-dashed border-stone-300 text-xs font-mono text-slate-600 flex items-center justify-between">
-                  <span>✍️ Field description is disabled in Checklist Mode ({selectedChecklist.length} selected).</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setInputMode('DESCRIPTION');
-                      setSelectedChecklist([]);
-                    }}
-                    className="text-[#FF5A36] hover:text-orange-700 font-bold underline cursor-pointer"
-                  >
-                    Switch to Explanation Mode
-                  </button>
-                </div>
-
                 {/* Structured Checklists Panel */}
                 <div 
                   id="safety-factors-checklist-panel"
@@ -1811,41 +1919,13 @@ export default function AIAnalysisView() {
             )}
           </div>
 
-          {/* Confirmed Incident Location Display in the Form (Requirement 5) */}
-          {selectedIncidentLocation && (
-            <div className="p-3.5 rounded-2xl bg-orange-50/90 border-2 border-orange-300 shadow-2xs space-y-1 animate-in fade-in duration-200">
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] font-black uppercase tracking-wider text-orange-900 font-mono flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#FF5A36]" />
-                  <span>INCIDENT LOCATION</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleOpenMapClick}
-                  className="text-[11px] font-bold text-orange-700 hover:text-orange-950 underline cursor-pointer"
-                >
-                  Change Location
-                </button>
-              </div>
-              <div className="flex items-center gap-2 pt-0.5">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-orange-200 font-bold text-xs text-orange-950 shadow-2xs shrink-0">
-                  <Building2 className="w-3.5 h-3.5 text-orange-600" />
-                  {location || selectedIncidentLocation.unit || 'Unit 1'}
-                </span>
-                <span className="text-sm font-black text-slate-900 truncate">
-                  {selectedIncidentLocation.address || selectedIncidentLocation.name || location || 'Unit 1'}
-                </span>
-              </div>
-            </div>
-          )}
-
           {/* Action Buttons: [ 📍 Open Map ]       [ RUN AI SAFETY ANALYSIS → ] */}
-          <div className="pt-2 space-y-3">
+          <div className="relative z-10 pt-1 space-y-2.5">
             {validationError && (
-              <div className="p-4 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs sm:text-sm font-semibold flex items-start gap-3 shadow-xs animate-in fade-in duration-200">
-                <AlertCircle className="w-5 h-5 shrink-0 text-rose-600 mt-0.5" />
-                <div className="space-y-1">
-                  <div className="font-black uppercase tracking-wider text-rose-950 text-xs font-heading">
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-xs font-semibold flex items-start gap-2.5 shadow-xs animate-in fade-in duration-200">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="font-black uppercase tracking-wider text-rose-950 text-[11px] font-heading">
                     INPUT NOTICE
                   </div>
                   <p className="leading-relaxed">{validationError}</p>
@@ -1853,18 +1933,18 @@ export default function AIAnalysisView() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
               <button
                 type="button"
                 onClick={handleOpenMapClick}
                 disabled={isRequestingLocation || isAnalyzing}
-                className={`sm:col-span-4 py-4 sm:py-5 px-4 rounded-xl font-black text-xs sm:text-sm tracking-wider uppercase shadow-md transition-all flex items-center justify-center gap-2 border-2 cursor-pointer disabled:opacity-60 ${
+                className={`sm:col-span-4 py-2.5 sm:py-3 px-3 rounded-xl font-black text-[11px] sm:text-xs tracking-wider uppercase shadow-sm transition-all duration-200 flex items-center justify-center gap-1.5 border cursor-pointer hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 ${
                   selectedIncidentLocation
                     ? 'bg-orange-50 hover:bg-orange-100 text-orange-900 border-orange-300'
-                    : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300 hover:border-[#FF5A36] hover:text-[#FF5A36]'
+                    : 'bg-white/90 hover:bg-white text-slate-800 border-slate-300 hover:border-[#FF5A36] hover:text-[#FF5A36]'
                 }`}
               >
-                <MapPin className="w-5 h-5 text-[#FF5A36] shrink-0" />
+                <MapPin className="w-4 h-4 text-[#FF5A36] shrink-0" />
                 <span>{isRequestingLocation ? 'Locating...' : selectedIncidentLocation ? 'Edit Map' : 'Open Map'}</span>
               </button>
 
@@ -1872,18 +1952,18 @@ export default function AIAnalysisView() {
                 type="button"
                 onClick={handleRunAnalysis}
                 disabled={isAnalyzing}
-                className="sm:col-span-8 py-4 sm:py-5 px-6 rounded-xl font-black text-sm sm:text-base tracking-wider uppercase shadow-lg transition-all flex items-center justify-center gap-3 bg-gradient-to-r from-[#FF6B4A] via-[#FF5A36] to-[#FFA133] hover:opacity-95 text-white shadow-orange-500/30 hover:scale-[1.01] active:scale-[0.99] cursor-pointer disabled:opacity-60"
+                className="sm:col-span-8 py-2.5 sm:py-3 px-4 rounded-xl font-black text-xs sm:text-sm tracking-wider uppercase shadow-md transition-all duration-200 flex items-center justify-center gap-2 bg-gradient-to-r from-[#FF6B4A] via-[#FF5A36] to-[#FFA133] hover:opacity-95 text-white shadow-orange-500/25 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer disabled:opacity-60"
               >
                 {isAnalyzing ? (
-                  <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span className="normal-case text-base sm:text-lg">{analysisStep || 'Running AI Safety Analysis...'}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <span className="normal-case text-xs sm:text-sm">{analysisStep || 'Running AI Safety Analysis...'}</span>
                   </div>
                 ) : (
                   <>
-                    <Cpu className="w-6 h-6 text-white" />
+                    <Cpu className="w-4 h-4 text-white" />
                     <span>RUN AI SAFETY ANALYSIS</span>
-                    <ArrowRight className="w-6 h-6 ml-1" />
+                    <ArrowRight className="w-4 h-4 ml-0.5" />
                   </>
                 )}
               </button>
@@ -2399,6 +2479,7 @@ export default function AIAnalysisView() {
         }}
       />
 
+      </div>
     </div>
   );
 }

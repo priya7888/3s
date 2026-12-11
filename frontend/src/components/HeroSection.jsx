@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Smartphone } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export default function HeroSection({ onExplore, onLogin }) {
 
@@ -177,24 +177,6 @@ export default function HeroSection({ onExplore, onLogin }) {
           </h1>
 
 
-          {/* Description */}
-          <p
-            className="
-              text-base
-              sm:text-lg
-              text-slate-100
-              max-w-2xl
-              font-medium
-              leading-relaxed
-              drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]
-            "
-          >
-            Transform Unsafe Acts, Unsafe Conditions and
-            Near-Miss Reports into actionable safety intelligence
-            using AI and NLP.
-          </p>
-
-
           {/* Explore It Button */}
           {/* NOW SCROLLS TO ABOUT SECTION */}
 
@@ -235,39 +217,6 @@ export default function HeroSection({ onExplore, onLogin }) {
               <ArrowRight
                 className="w-5 h-5 stroke-[2.5]"
               />
-            </button>
-
-            <button
-              onClick={() => {
-                window.history.pushState({}, '', '/field-app');
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              }}
-              className="
-                inline-flex
-                items-center
-                gap-2.5
-                px-6
-                py-4
-                rounded-xl
-                bg-[#0d1527]/90
-                hover:bg-[#152038]
-                border-2
-                border-amber-500/40
-                hover:border-amber-400
-                text-amber-300
-                font-extrabold
-                text-sm
-                shadow-xl
-                shadow-amber-500/10
-                hover:scale-105
-                active:scale-95
-                transition-all
-                duration-200
-                cursor-pointer
-              "
-            >
-              <Smartphone className="w-5 h-5 text-amber-400" />
-              <span>Worker Field App (SOS &amp; Log)</span>
             </button>
 
           </div>
