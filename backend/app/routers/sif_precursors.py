@@ -22,10 +22,8 @@ def list_sif_precursors(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Lists potential SIF precursors identified across the organization (or all organizations for Admins)."""
-    query = db.query(SafetyReport).join(AIAnalysis).filter(
-        AIAnalysis.sif_precursor_assessment == "YES"
-    )
+    """Lists all safety reports for the Admin Dashboard (SIF), flagging SIF precursors via isSIF."""
+    query = db.query(SafetyReport).outerjoin(AIAnalysis)
     if not is_admin_user(current_user):
         query = query.filter(SafetyReport.organization_id == current_user.organization_id)
     reports = query.all()
@@ -59,7 +57,7 @@ def list_sif_precursors(
             "title": analysis.identified_hazard if analysis and analysis.identified_hazard else r.description[:70],
             "category": "High-Energy Control",
             "unit": r.location,
-            "isSIF": True,
+            "isSIF": bool(analysis and analysis.sif_precursor_assessment == "YES"),
             "risk_score": score,
             "risk_priority": get_risk_priority(score),
             "score_breakdown": breakdown,
@@ -153,9 +151,7 @@ def review_sif_precursor(
     if not report and clean_id.upper().startswith("PREC-"):
         try:
             idx = int(clean_id.split("-")[1]) - 1
-            q = db.query(SafetyReport).join(AIAnalysis).filter(
-                AIAnalysis.sif_precursor_assessment == "YES"
-            )
+            q = db.query(SafetyReport).outerjoin(AIAnalysis)
             if not admin_access:
                 q = q.filter(SafetyReport.organization_id == current_user.organization_id)
             reports = q.all()
