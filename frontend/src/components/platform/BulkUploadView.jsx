@@ -1,18 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  UploadCloud, 
-  FileSpreadsheet, 
-  CheckCircle2, 
-  AlertCircle, 
-  ShieldAlert, 
-  ShieldCheck, 
-  Play, 
-  Check, 
+import {
+  UploadCloud,
+  FileSpreadsheet,
+  CheckCircle2,
+  AlertCircle,
+  ShieldAlert,
+  ShieldCheck,
+  Play,
+  Check,
   ArrowRight,
-  RefreshCw, 
-  FileText, 
-  FileCheck, 
-  Zap, 
+  RefreshCw,
+  FileText,
+  FileCheck,
+  Zap,
   Clock,
   Eye,
   X,
@@ -34,13 +34,13 @@ import { useAuth } from '../../context/AuthContext';
 import FullAnalysisModal from './FullAnalysisModal';
 import * as XLSX from 'xlsx';
 import { api } from '../../services/api';
-import { 
-  clearAllSafetyData, 
-  ingestBatchReports, 
+import {
+  clearAllSafetyData,
+  ingestBatchReports,
   syncBackendReportsToStore,
-  getTodayDateString, 
-  getStoreState, 
-  subscribeSafetyStore, 
+  getTodayDateString,
+  getStoreState,
+  subscribeSafetyStore,
   evaluateSIFPrecursor,
   extractUnitKey
 } from '../../services/safetyStore';
@@ -75,7 +75,7 @@ const mapRowToSchema = (rawRow, idx, startingNum = 1, todayStr) => {
   const existingRef = getVal('Reference', 'reference', 'ref', 'report_id', 'id', 'Report Reference', 'report_reference');
   // Backend assigns sequential IDs (ID-01, ID-02, ...) on ingestion; do not generate IDs independently in frontend
   const ref = existingRef || 'Auto-Assigned';
-  
+
   let dateRaw = getRawVal('Date', 'date', 'report_date', 'Report Date');
   let dateVal = today;
 
@@ -101,9 +101,10 @@ const mapRowToSchema = (rawRow, idx, startingNum = 1, todayStr) => {
 
   const siteVal = getVal('Site', 'site', 'location', 'Location', 'Unit', 'unit', 'Facility', 'facility') || `Unit ${(idx % 4) + 1}`;
   const typeVal = getVal('Report Type', 'report_type', 'ReportType', 'Type', 'type', 'Classification') || 'Near Miss';
-  const rawDesc = getVal('Description', 'description', 'desc', 'Observation', 'observation', 'statement', 'Incident Description') || '';
+  const rawDesc = getVal('Context', 'context', 'Description', 'description', 'desc', 'Observation', 'observation', 'statement', 'Incident Description') || '';
   const descVal = rawDesc.trim(); // Preserve full description without arbitrary slicing
   const hazardVal = getVal('Hazard', 'hazard', 'Identified Hazard', 'Risk', 'risk', 'Hazard Category') || 'Operational Safety Finding';
+  const submittedByVal = getVal('Submitted By', 'submitted_by', 'User Name', 'user_name', 'Username', 'username', 'User', 'user') || 'Bulk Ingestion System';
 
   return {
     Reference: ref,
@@ -111,16 +112,17 @@ const mapRowToSchema = (rawRow, idx, startingNum = 1, todayStr) => {
     Site: siteVal,
     'Report Type': typeVal,
     Description: descVal,
-    Hazard: hazardVal
+    Hazard: hazardVal,
+    SubmittedBy: submittedByVal
   };
 };
 
 export default function BulkUploadView({ onNavigate }) {
   const { user } = useAuth();
   const isAdmin = Boolean(
-    user?.is_admin || 
-    user?.role === 'ADMINISTRATOR' || 
-    user?.role_name === 'Administrator' || 
+    user?.is_admin ||
+    user?.role === 'ADMINISTRATOR' ||
+    user?.role_name === 'Administrator' ||
     (user?.email && user.email.toLowerCase().includes('admin'))
   );
 
@@ -177,7 +179,7 @@ export default function BulkUploadView({ onNavigate }) {
           ref: r.report_reference || '',
           date: r.report_date || getTodayDateString(),
           submittedAt: `${r.report_date || getTodayDateString()} (Active)`,
-          submittedBy: 'Bulk Ingestion System',
+          submittedBy: matchingParsed.SubmittedBy || 'Bulk Ingestion System',
           submitterRole: 'Safety Auditor (Automated)',
           submissionChannel: '5-Field Bulk CSV Ingestion',
           submissionMode: 'Direct Field Sync',
@@ -228,16 +230,22 @@ export default function BulkUploadView({ onNavigate }) {
 
   // Download official 5-field blank CSV template
   const downloadStandardTemplate = () => {
-    const csvContent = "Date,Site,Report Type,Description,Hazard\n";
+    const today = getTodayDateString();
+    const csvContent = [
+      'Date,Submitted By,Location,Context',
+      `${today},Rajesh Kumar,Unit 1,"Strong hydrocarbon gas smell near pipeline flange while welding is active 20m away"`,
+      `${today},Anita Sharma,Unit 2,"Loose protective cable cover in office corridor with no exposed wiring"`,
+      `${today},Vikram Patel,Unit 3,"High-pressure steam escaping from damaged turbine pipeline with abnormal pressure"`,
+    ].join('\n') + '\n';
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `safety_register_template.csv`);
+    link.setAttribute('download', `safety_sample_report.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast('info', 'Standard 5-field CSV template downloaded.');
+    showToast('info', 'Sample report CSV (Date, Submitted By, Location, Context) downloaded.');
   };
 
   // Helper CSV parser handling commas within quotes
@@ -422,12 +430,28 @@ export default function BulkUploadView({ onNavigate }) {
         };
       });
 
-      setProgress(40);
+      // Process row-by-row sequentially so AI analysis runs for each row one by one
+      const allIngestedReports = [];
+      let newCount = 0;
+      let dupCount = 0;
 
-      // Real asynchronous API call to POST /api/reports/batch
-      const result = await api.batchUploadReports(payload);
+      for (let i = 0; i < payload.length; i++) {
+        const singleRowPayload = [payload[i]];
+        const rowRes = await api.batchUploadReports(singleRowPayload);
+        if (rowRes && rowRes.reports && rowRes.reports.length > 0) {
+          allIngestedReports.push(...rowRes.reports);
+          newCount += rowRes.new_count !== undefined ? rowRes.new_count : rowRes.ingested_count;
+          dupCount += rowRes.duplicate_count || 0;
+        }
+        setProgress(Math.round(((i + 1) / payload.length) * 90) + 5);
+      }
 
-      setProgress(85);
+      const result = {
+        reports: allIngestedReports,
+        ingested_count: allIngestedReports.length,
+        new_count: newCount,
+        duplicate_count: dupCount,
+      };
 
       if (!result || !result.reports || result.reports.length === 0) {
         throw new Error(result?.message || 'No records were ingested by the backend server.');
@@ -445,7 +469,7 @@ export default function BulkUploadView({ onNavigate }) {
           ref: r.report_reference,
           date: r.report_date,
           submittedAt: `${r.report_date} (Ingested)`,
-          submittedBy: 'Bulk Ingestion System',
+          submittedBy: matchingParsed.SubmittedBy || 'Bulk Ingestion System',
           submitterRole: 'Safety Auditor (Automated)',
           submissionChannel: selectedFile?.name || 'Bulk Register Ingestion',
           submissionMode: 'Direct Field Sync',
@@ -467,8 +491,6 @@ export default function BulkUploadView({ onNavigate }) {
         };
       });
 
-      const newCount = result.new_count !== undefined ? result.new_count : result.ingested_count;
-      const dupCount = result.duplicate_count || 0;
       setBatchStats({ newCount, dupCount });
 
       setBatchResults(displayedItems);
@@ -503,17 +525,16 @@ export default function BulkUploadView({ onNavigate }) {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-[1600px] mx-auto text-slate-800 animate-in fade-in duration-200">
-      
+
       {/* Toast Notification */}
       {toastMessage && (
-        <div className={`fixed bottom-6 right-6 z-50 p-4 rounded-2xl shadow-xl flex items-center gap-3 border text-xs font-bold animate-in slide-in-from-bottom-5 duration-300 max-w-md ${
-          toastMessage.type === 'success' ? 'bg-emerald-950 text-emerald-200 border-emerald-700' :
+        <div className={`fixed bottom-6 right-6 z-50 p-4 rounded-2xl shadow-xl flex items-center gap-3 border text-xs font-bold animate-in slide-in-from-bottom-5 duration-300 max-w-md ${toastMessage.type === 'success' ? 'bg-emerald-950 text-emerald-200 border-emerald-700' :
           toastMessage.type === 'error' ? 'bg-rose-950 text-rose-200 border-rose-700' :
-          'bg-slate-900 text-white border-slate-700'
-        }`}>
+            'bg-slate-900 text-white border-slate-700'
+          }`}>
           {toastMessage.type === 'success' ? <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" /> :
-           toastMessage.type === 'error' ? <AlertOctagon className="w-5 h-5 text-rose-400 shrink-0" /> :
-           <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />}
+            toastMessage.type === 'error' ? <AlertOctagon className="w-5 h-5 text-rose-400 shrink-0" /> :
+              <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />}
           <div className="flex-1 leading-snug">{toastMessage.text}</div>
           <button onClick={() => setToastMessage(null)} className="p-1 hover:bg-white/10 rounded-lg">
             <X className="w-4 h-4" />
@@ -521,76 +542,19 @@ export default function BulkUploadView({ onNavigate }) {
         </div>
       )}
 
-      {/* Header with Clear Data & Quick Ingest Actions */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#EAE6E1]">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF1EE] border border-[#FFE0D6] flex items-center justify-center text-[#FF5A36] shadow-xs">
-              <UploadCloud className="w-5 h-5" />
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-heading text-slate-900 tracking-tight">
-              Bulk Safety Ingestion Portal
-            </h2>
-          </div>
-          <p className="text-xs text-slate-500 mt-1 ml-12">
-            Batch ingest incident registers, observation spreadsheets, and contractor safety logs for autonomous SIF classification
-          </p>
-        </div>
-      </div>
-
-      {/* Field Schema & Governance Banner */}
-      <div className="rounded-2xl bg-[#FFF8F5] border-2 border-orange-200 p-5 space-y-3 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-orange-100 text-[#FF5A36] flex items-center justify-center font-bold shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </span>
-            <div>
-              <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 font-heading flex flex-wrap items-center gap-2">
-                <span>ENTERPRISE INGESTION: 5 CORE FIELDS</span>
-                <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 font-mono font-bold">
-                  AUTO-GENERATED REFERENCE ID
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] bg-amber-100 text-amber-900 border border-amber-300 font-mono font-bold">
-                  MULTIPLE ENTRIES PER UNIT ALLOWED
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] bg-orange-100 text-[#FF5A36] border border-orange-300 font-mono font-bold">
-                  AI SIF CLASSIFICATION ON INGESTION
-                </span>
-              </h3>
-              <p className="text-xs text-slate-600 font-medium mt-0.5">
-                The ingestion portal accepts safety registers with <strong>5 core fields</strong> (Date, Site, Report Type, Description, Hazard). Reference IDs (e.g. <code>ID-01</code>) are automatically generated upon ingestion, matching the AI Analyze workflow.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={downloadStandardTemplate}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-orange-300 hover:border-orange-500 text-xs font-mono font-black text-[#FF5A36] shadow-xs cursor-pointer hover:bg-orange-50/50 transition-all shrink-0"
-          >
-            <Download className="w-4 h-4" />
-            <span>Download 5-Field Template (.csv)</span>
-          </button>
-        </div>
-
-        {/* The 5 Required Field Badges + Auto-Generated ID Indicator */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-orange-200/70">
-          <span className="text-[11px] font-mono font-bold text-slate-500 uppercase">Required Columns:</span>
-          {REQUIRED_FIELDS.map((fieldName, i) => (
-            <span 
-              key={i} 
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-black bg-white border border-orange-300 text-slate-800 shadow-2xs"
-            >
-              <span className="w-4 h-4 rounded-full bg-[#FF5A36] text-white text-[10px] flex items-center justify-center font-bold">{i + 1}</span>
-              <span>{fieldName}{fieldName === 'Description' ? ' (Max 100 Chars)' : ''}</span>
-            </span>
-          ))}
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-50 border border-emerald-300 text-emerald-800 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Reference ID: Auto-Generated (ID-01, ID-02...)</span>
-          </span>
-        </div>
+      {/* Header with Bulk Report Upload & Download Report */}
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-xl sm:text-2xl font-bold font-heading text-slate-900 tracking-tight">
+          Bulk Report Upload
+        </h2>
+        <button
+          type="button"
+          onClick={downloadStandardTemplate}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer transition-all shrink-0"
+        >
+          <Download className="w-4 h-4 text-white" />
+          <span>Download Sample Report</span>
+        </button>
       </div>
 
       {/* Upload Zone */}
@@ -606,35 +570,33 @@ export default function BulkUploadView({ onNavigate }) {
             }
           }}
           onClick={() => fileInputRef.current?.click()}
-          className={`border-2 border-dashed rounded-2xl p-8 lg:p-12 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-3 ${
-            dragActive 
-              ? 'border-[#FF5A36] bg-[#FFF8F5]' 
-              : validationError
+          className={`border-2 border-dashed rounded-2xl p-5 sm:p-6 transition-all cursor-pointer flex items-center gap-4 ${dragActive
+            ? 'border-[#FF5A36] bg-[#FFF1EE]'
+            : validationError
               ? 'border-rose-300 bg-rose-50/40 hover:bg-rose-50/70'
               : validationSuccess
-              ? 'border-emerald-300 bg-emerald-50/40 hover:bg-emerald-50/70'
-              : 'border-[#EAE6E1] hover:border-[#FF5A36] bg-[#FAF8F5]'
-          }`}
+                ? 'border-emerald-300 bg-emerald-50/40 hover:bg-emerald-50/70'
+                : 'border-orange-300 hover:border-[#FF5A36] bg-[#FFF8F5]'
+            }`}
         >
-          <input 
-            type="file" 
-            ref={fileInputRef} 
+          <input
+            type="file"
+            ref={fileInputRef}
             onChange={(e) => {
               if (e.target.files && e.target.files[0]) {
                 validateAndSetFile(e.target.files[0]);
               }
             }}
-            accept=".csv,.xlsx,.xls,.json,.txt" 
-            className="hidden" 
+            accept=".csv,.xlsx,.xls,.json,.txt"
+            className="hidden"
           />
 
-          <div className={`p-4 rounded-2xl ${
-            validationError 
-              ? 'bg-rose-100 text-rose-600' 
-              : validationSuccess 
-              ? 'bg-emerald-100 text-emerald-600' 
+          <div className={`p-4 rounded-2xl ${validationError
+            ? 'bg-rose-100 text-rose-600'
+            : validationSuccess
+              ? 'bg-emerald-100 text-emerald-600'
               : 'bg-orange-50 text-[#FF5A36]'
-          }`}>
+            }`}>
             {validationError ? (
               <FileX className="w-7 h-7" />
             ) : validationSuccess ? (
@@ -645,11 +607,11 @@ export default function BulkUploadView({ onNavigate }) {
           </div>
 
           <div>
-            <p className="text-sm sm:text-base font-bold text-slate-800 font-heading">
-              {selectedFile ? selectedFile.name : 'Drop Safety Register or Click to Browse'}
+            <p className="text-sm sm:text-base font-bold text-slate-900 font-heading">
+              {selectedFile ? selectedFile.name : 'Drop bulk report'}
             </p>
             <p className="text-xs text-slate-500 mt-0.5">
-              Accepts .csv, .xlsx, or .json with <strong className="text-slate-700">5 core safety fields</strong> (Date, Site, Report Type, Description, Hazard). Reference IDs are <strong className="text-emerald-700">automatically generated</strong>.
+              Accepts .csv, .xlsx, or .json with <strong className="text-slate-700">5 core safety fields</strong> (Date, Site, Report Type, Description, Submitted By).
             </p>
           </div>
 
@@ -716,20 +678,17 @@ export default function BulkUploadView({ onNavigate }) {
               <span className="text-emerald-700 font-bold flex items-center gap-1.5">
                 <Check className="w-4 h-4" /> Ready to ingest {parsedRows.length > 0 ? `${parsedRows.length} records` : ''} starting today ({getTodayDateString()})
               </span>
-            ) : (
-              <span>Select or drop a safety register file to proceed</span>
-            )}
+            ) : null}
           </div>
 
           <button
             type="button"
             disabled={!selectedFile || Boolean(validationError) || isProcessing}
             onClick={handleExecuteUpload}
-            className={`w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all ${
-              !selectedFile || validationError || isProcessing
-                ? 'bg-stone-200 text-slate-400 cursor-not-allowed'
-                : 'bg-gradient-to-r from-[#FF6B4A] to-[#FF5A36] hover:from-[#ff5934] hover:to-[#e64a27] text-white cursor-pointer shadow-orange-500/20 active:scale-95'
-            }`}
+            className={`w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all ${!selectedFile || validationError || isProcessing
+              ? 'bg-stone-200 text-slate-400 cursor-not-allowed'
+              : 'bg-gradient-to-r from-[#FF6B4A] to-[#FF5A36] hover:from-[#ff5934] hover:to-[#e64a27] text-white cursor-pointer shadow-orange-500/20 active:scale-95'
+              }`}
           >
             {isProcessing ? (
               <>
@@ -756,7 +715,7 @@ export default function BulkUploadView({ onNavigate }) {
               <span className="font-mono font-bold text-[#FF5A36]">{progress}%</span>
             </div>
             <div className="w-full h-2 rounded-full bg-[#EAE6E1] overflow-hidden">
-              <div 
+              <div
                 className="h-full bg-gradient-to-r from-[#FF5A36] to-[#FFA133] transition-all duration-300 rounded-full"
                 style={{ width: `${progress}%` }}
               />
@@ -770,8 +729,8 @@ export default function BulkUploadView({ onNavigate }) {
             <div className="flex items-center gap-2.5 text-emerald-700 font-bold">
               <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
               <span>
-                Batch Ingestion Completed: {batchStats 
-                  ? `${batchStats.newCount} New Report(s) Saved${batchStats.dupCount > 0 ? `, ${batchStats.dupCount} Duplicate(s) Skipped` : ''}` 
+                Batch Ingestion Completed: {batchStats
+                  ? `${batchStats.newCount} New Report(s) Saved${batchStats.dupCount > 0 ? `, ${batchStats.dupCount} Duplicate(s) Skipped` : ''}`
                   : `${batchResults.length} Safety Records Analyzed Starting Today`}
               </span>
             </div>
@@ -797,15 +756,9 @@ export default function BulkUploadView({ onNavigate }) {
 
       {/* Batch Processing Output Cards */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between pb-1">
-          <div>
-            <h3 className="text-base font-bold text-slate-900 font-heading">Ingested Batch Telemetry</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Verified submission records analyzed starting from today ({getTodayDateString()})
-            </p>
-          </div>
+        <div className="flex items-center justify-end pb-1">
           <span className="text-xs font-mono text-[#FF5A36] font-bold bg-[#FFF1EE] px-2.5 py-1 rounded-full border border-[#FFE0D6]">
-            {batchResults.length} Verified Records
+            Total Records: {batchResults.length}
           </span>
         </div>
 
@@ -822,7 +775,7 @@ export default function BulkUploadView({ onNavigate }) {
         ) : (
           <div className="space-y-4">
             {batchResults.map((item) => (
-              <div 
+              <div
                 key={item.id}
                 className="rounded-2xl bg-white border border-[#EAE6E1] hover:border-orange-300 p-4 sm:p-5 shadow-sm transition-all duration-300 text-slate-800"
               >
@@ -836,7 +789,7 @@ export default function BulkUploadView({ onNavigate }) {
                     onClick={() => setSelectedRecord(item)}
                     className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#FF6B4A] to-[#FF5A36] hover:from-[#ff5934] hover:to-[#e64a27] text-white font-bold text-xs shadow-md shadow-orange-500/20 shrink-0 cursor-pointer flex items-center gap-1.5 transition-all self-start sm:self-auto"
                   >
-                    <span>View Details</span>
+                    <span>View Records</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
