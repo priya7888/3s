@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api';
 import FullAnalysisModal from './FullAnalysisModal';
+import ReportAnalysisCard, { extractConciseRootCause } from './ReportAnalysisCard';
 import IncidentLocationModal from './maps/IncidentLocationModal';
 import { reverseGeocode } from './maps/mapUtils';
 import IncidentPostAnalysisMap from './maps/IncidentPostAnalysisMap';
@@ -1525,9 +1526,9 @@ export default function AIAnalysisView() {
   return (
     <div className="relative min-h-[calc(100vh-4rem)] w-full overflow-hidden ai-page-bg">
       {/* Subtle Page Dot Grid & Ambient Glows */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 ai-page-grid opacity-70 z-0" />
-      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-orange-400/15 blur-3xl z-0" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 w-[28rem] h-[28rem] rounded-full bg-sky-400/15 blur-3xl z-0" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 ai-page-grid opacity-85 z-0" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-orange-400/25 blur-3xl z-0" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 w-[32rem] h-[32rem] rounded-full bg-sky-400/25 blur-3xl z-0" />
 
       <div className="relative z-10 p-3 sm:p-5 lg:p-6 space-y-5 w-full mx-auto text-slate-800 animate-in fade-in duration-200 select-none">
 
@@ -2070,196 +2071,43 @@ export default function AIAnalysisView() {
                 </div>
               </div>
             ) : (
-              /* AI SIF Analysis Result Report in Sequential Lines */
-              <div className="h-full rounded-2xl bg-white border-2 border-[#EAE6E1] p-5 sm:p-6 flex flex-col justify-between shadow-xs space-y-4 text-slate-800 animate-in fade-in duration-300">
-                <div className="space-y-4">
-                  
-                  {/* Section 1: Report Details, Category & SIF Determination */}
-                  <div className={`rounded-2xl border-2 p-4 sm:p-5 shadow-xs ${
-                    analysisResult.sif_precursor === 'YES' || analysisResult.sif_precursor === 'SIF'
-                      ? 'bg-rose-50/60 border-rose-200' 
-                      : analysisResult.sif_precursor === 'INSUFFICIENT_INFORMATION'
-                      ? 'bg-amber-50/60 border-amber-200'
-                      : 'bg-emerald-50/60 border-emerald-200'
-                  }`}>
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                      <div className="flex items-start gap-3.5">
-                        {analysisResult.sif_precursor === 'YES' || analysisResult.sif_precursor === 'SIF' ? (
-                          <div className="w-13 h-13 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md animate-pulse">
-                            <ShieldAlert className="w-7 h-7" />
-                          </div>
-                        ) : analysisResult.sif_precursor === 'INSUFFICIENT_INFORMATION' ? (
-                          <div className="w-13 h-13 rounded-2xl bg-amber-600 text-white flex items-center justify-center shrink-0 shadow-md">
-                            <AlertCircle className="w-7 h-7" />
-                          </div>
-                        ) : (
-                          <div className="w-13 h-13 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md">
-                            <ShieldCheck className="w-7 h-7" />
-                          </div>
-                        )}
-                        <div>
-                          {/* Report Name */}
-                          <div className="text-base sm:text-lg font-black text-slate-900 font-heading leading-tight">
-                            {analysisResult.report_name}
-                          </div>
+              /* Interactive Structured AI Safety Analysis Output Card */
+              (() => {
+                const primaryHazard =
+                  analysisResult.hazard && analysisResult.hazard !== 'Insufficient Information'
+                    ? analysisResult.hazard
+                    : (analysisResult.detected_hazards?.[0] || 'No specific hazard identified');
+                const actionItems =
+                  Array.isArray(analysisResult.recommended_controls) && analysisResult.recommended_controls.length > 0
+                    ? analysisResult.recommended_controls
+                    : (analysisResult.corrective_actions || []);
+                const displayLocation =
+                  analysisResult.incident_address ||
+                  analysisResult.incident_location_name ||
+                  analysisResult.incidentLocation?.address ||
+                  analysisResult.incidentLocation?.name ||
+                  location ||
+                  'Unit 1';
+                const conciseRootCause = extractConciseRootCause({
+                  statement: analysisResult.description || description || '',
+                  reasoning: analysisResult.explainable_reasoning || '',
+                  barrierStatus: analysisResult.barrier_status || '',
+                  primaryHazard
+                });
 
-                          {/* Type, SIF status, Reference, Duplicate, and Confidence */}
-                          <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                            {/* Report Reference Badge */}
-                            {analysisResult.report_reference && (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black font-mono tracking-wide uppercase bg-blue-700 text-white shadow-xs">
-                                REF: {analysisResult.report_reference}
-                              </span>
-                            )}
-
-                            {/* Reused Duplicate Badge */}
-                            {analysisResult.is_duplicate && (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black font-mono tracking-wide uppercase bg-purple-700 text-white shadow-xs">
-                                REUSED DUPLICATE
-                              </span>
-                            )}
-
-                            {/* Report Type Badge */}
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black font-mono tracking-wide uppercase bg-slate-800 text-white shadow-xs">
-                              TYPE: {analysisResult.classification.replace('_', ' ')}
-                            </span>
-
-                            {/* SIF Determination */}
-                            <span className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-lg text-xs font-black font-mono tracking-wide uppercase shadow-xs ${
-                              analysisResult.sif_precursor === 'YES' || analysisResult.sif_precursor === 'SIF'
-                                ? 'bg-rose-600 text-white'
-                                : analysisResult.sif_precursor === 'INSUFFICIENT_INFORMATION'
-                                ? 'bg-amber-600 text-white'
-                                : 'bg-emerald-600 text-white'
-                            }`}>
-                              {analysisResult.sif_precursor === 'YES' || analysisResult.sif_precursor === 'SIF'
-                                ? 'CONFIRMED SIF PRECURSOR'
-                                : analysisResult.sif_precursor === 'INSUFFICIENT_INFORMATION'
-                                ? 'INSUFFICIENT INFORMATION'
-                                : 'NON-SIF'}
-                            </span>
-
-                            {/* Dynamic AI Confidence Badge */}
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black font-mono tracking-wide uppercase bg-slate-100 text-slate-700 border border-slate-300 shadow-xs">
-                              CONFIDENCE: {typeof analysisResult.confidence === 'number' ? `${analysisResult.confidence}%` : (analysisResult.confidence || 'Not Available')}
-                            </span>
-                          </div>
-
-                          {/* Dynamic AI Explanation */}
-                          {analysisResult.explainable_reasoning && (
-                            <p className="text-xs font-semibold text-slate-600 mt-2 leading-relaxed">
-                              <span className="font-black text-slate-800 uppercase font-mono tracking-wide">AI EXPLANATION:</span> {analysisResult.explainable_reasoning}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Risk Score */}
-                      <div className="flex items-center gap-3 shrink-0 bg-white/95 px-4 py-2 rounded-xl border border-stone-200 shadow-xs self-end sm:self-center">
-                        <div className="text-right">
-                          <div className="text-[10px] text-slate-400 uppercase font-mono font-bold">RISK SCORE</div>
-                          <div className={`text-xl sm:text-2xl font-black font-mono ${
-                            analysisResult.risk_score >= 80 ? 'text-rose-600' : 'text-emerald-700'
-                          }`}>
-                            {analysisResult.risk_score} <span className="text-[11px] text-slate-400 font-normal">/100</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Incident Location Map with Risk-Colored Marker & Admin Navigation (Requirement 7 & 8) */}
-                  <IncidentPostAnalysisMap
-                    incidentLocation={analysisResult.incidentLocation || selectedIncidentLocation || {
-                      latitude: analysisResult.incident_latitude || 12.9716,
-                      longitude: analysisResult.incident_longitude || 77.5946,
-                      name: analysisResult.incident_location_name || analysisResult.location || location || 'Unit 1',
-                      address: analysisResult.incident_address || analysisResult.incident_location_name || analysisResult.location || location || 'Unit 1'
-                    }}
+                return (
+                  <ReportAnalysisCard
                     riskScore={analysisResult.risk_score}
-                    riskLevel={
-                      analysisResult.risk_score > 66 ? 'High Risk' :
-                      analysisResult.risk_score >= 33 ? 'Medium Risk' : 'Low Risk'
-                    }
-                    incidentType={analysisResult.classification || reportType}
-                    reportName={analysisResult.report_name}
-                    onNavigate={isAdmin ? () => setShowAdminNavModal(true) : undefined}
+                    primaryHazard={primaryHazard}
+                    detectedHazards={analysisResult.detected_hazards}
+                    rootCause={conciseRootCause}
+                    correctiveActions={actionItems}
+                    location={displayLocation}
                     isAdmin={isAdmin}
+                    onOpenMap={() => setShowAdminNavModal(true)}
                   />
-
-                  {/* Section 2: Detected Hazards & Energy Vectors */}
-                  <div className="rounded-2xl border-2 border-stone-200 p-4 shadow-xs bg-white">
-                    <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE6E1] space-y-2.5">
-                      <div>
-                        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-orange-100/80 border border-orange-300 text-[#FF5A36] text-xs font-black uppercase tracking-wider font-mono shadow-xs">
-                          <Flame className="w-4 h-4 text-[#FF5A36]" />
-                          DETECTED HAZARDS &amp; ENERGY VECTORS
-                        </span>
-                      </div>
-                      <ul className="space-y-1.5 pt-1">
-                        {analysisResult.detected_hazards.map((hz, i) => (
-                          <li key={i} className="text-xs sm:text-sm font-bold text-slate-800 flex items-start gap-2">
-                            <span className="w-2 h-2 rounded-full bg-rose-500 mt-1.5 shrink-0" />
-                            <span className="leading-snug">{hz}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  {/* Section 3: How to Overcome */}
-                  <div className="rounded-2xl border-2 border-stone-200 p-4 shadow-xs bg-white">
-                    <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE6E1] space-y-2.5">
-                      <div>
-                        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-100/80 border border-emerald-300 text-emerald-900 text-xs font-black uppercase tracking-wider font-mono shadow-xs">
-                          <CheckCircle className="w-4 h-4 text-emerald-600" />
-                          HOW TO OVERCOME: CRITICAL CONTROLS
-                        </span>
-                      </div>
-                      <ul className="space-y-1.5 pt-1">
-                        {analysisResult.recommended_controls.map((ctrl, i) => (
-                          <li key={i} className="text-xs sm:text-sm text-slate-800 font-semibold flex items-start gap-2">
-                            <span className="text-emerald-600 font-black mt-0.5 text-base">&bull;</span>
-                            <span className="leading-snug">{ctrl}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                </div>
-
-                {/* Action Buttons: Weak Signals Surveillance Section */}
-                <div className="pt-3 border-t border-stone-200">
-                  {detectedWeakSignals.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={openWeakSignalsModal}
-                      className="w-full py-3.5 px-4 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer bg-gradient-to-r from-orange-500 via-[#FF5A36] to-amber-500 hover:opacity-95 text-white shadow-md hover:scale-[1.005]"
-                    >
-                      <Radio className="w-4 h-4 text-amber-200 animate-pulse" />
-                      <span>VIEW WEAK SIGNALS ({detectedWeakSignals.length} DETECTED IN THIS OBSERVATION)</span>
-                    </button>
-                  ) : (
-                    <div className="w-full p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center gap-3 text-xs shadow-2xs">
-                      <span className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                        <CheckCircle2 className="w-4 h-4" />
-                      </span>
-                      <div>
-                        <div className="font-bold text-emerald-950 text-xs uppercase tracking-wide flex items-center gap-2">
-                          <span>NO WEAK SIGNALS DETECTED</span>
-                          <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-200 text-emerald-800 font-mono font-bold">
-                            ISOLATED EVENT
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-emerald-700 mt-0.5">
-                          No recurring pattern related to this observation was identified.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
+                );
+              })()
             )
           ) : (
             /* Photo Card on the Remaining Half when idle */

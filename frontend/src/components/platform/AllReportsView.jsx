@@ -12,11 +12,9 @@ import {
   Sparkles,
   Eye,
   AlertTriangle,
-  Calendar,
   X,
   ArrowRight,
-  UploadCloud,
-  Building2
+  UploadCloud
 } from 'lucide-react';
 import FullAnalysisModal from './FullAnalysisModal';
 import { getStoreState, subscribeSafetyStore, syncBackendReportsToStore } from '../../services/safetyStore';
@@ -227,35 +225,8 @@ export default function AllReportsView({ onNavigate }) {
           filteredReports.map((report) => (
             <div 
               key={report.id || report.report_reference}
-              className="rounded-2xl bg-white border border-[#EAE6E1] hover:border-orange-300 p-6 shadow-sm space-y-4 transition-all duration-300 text-slate-800"
+              className="rounded-2xl bg-white border border-[#EAE6E1] hover:border-orange-300 p-4 sm:p-5 shadow-sm transition-all duration-300 text-slate-800"
             >
-              {/* Header Badges */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-lg">
-                    {report.report_reference}
-                  </span>
-                  <span className="text-xs font-bold text-slate-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg flex items-center gap-1">
-                    <Building2 className="w-3 h-3 text-amber-600" />
-                    {report.location}
-                  </span>
-                  <span className="text-xs font-medium text-slate-500 bg-stone-50 border border-stone-200 px-2.5 py-0.5 rounded-lg flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-slate-400" />
-                    {report.report_date}
-                  </span>
-                  {report.sif_precursor_assessment === 'YES' ? (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse" />
-                      SIF Precursor (Risk Score: {report.ai_score || 85}/100)
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      Routine Observation (Risk Score: {report.ai_score || 25}/100)
-                    </span>
-                  )}
-                </div>
-              </div>
-
               {/* Headline & Action */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
@@ -270,11 +241,6 @@ export default function AllReportsView({ onNavigate }) {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
-
-              {/* Description */}
-              <p className="text-xs text-slate-600 leading-relaxed">
-                {report.description}
-              </p>
             </div>
           ))
         )}
