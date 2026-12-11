@@ -109,6 +109,7 @@ export default function SIFPrecursorsView({ onNavigate }) {
 
   // Toast feedback state
   const [toastMessage, setToastMessage] = useState(null);
+  const [updatingPrecursorIds, setUpdatingPrecursorIds] = useState(() => new Set());
 
   // Load precursors from safetyStore / backend
   const loadPrecursors = async () => {
@@ -150,6 +151,11 @@ export default function SIFPrecursorsView({ onNavigate }) {
       } else if (newState.precursors) {
         setPrecursors(newState.precursors);
       }
+      api.getDashboardData()
+        .then(data => {
+          if (data) setDashboardMetrics(data);
+        })
+        .catch(() => {});
     });
     return unsubscribe;
   }, []);
@@ -163,7 +169,7 @@ export default function SIFPrecursorsView({ onNavigate }) {
   // Quick Status Toggle (Complete, Incomplete, Under Review)
   // RULE ENFORCEMENT:
   // "underview is changed to complete and complte cant be changes to nott completerd or under review"
-  const handleQuickStatusChange = (precursorId, newStatus) => {
+  const handleQuickStatusChange = async (precursorId, newStatus) => {
     // STRICT ROLE PERMISSION: Only Administrators can update precursor review status
     if (!isAdmin) {
       setToastMessage({
@@ -174,11 +180,15 @@ export default function SIFPrecursorsView({ onNavigate }) {
       return;
     }
 
+    if (updatingPrecursorIds.has(precursorId)) {
+      return;
+    }
+
     const target = precursors.find(p => p.id === precursorId || p.precursor_id === precursorId);
     if (!target) return;
 
     // STRICT LOCK: If already Complete, cannot be changed back to Incomplete or Under Review!
-    if (target.status === 'Complete') {
+    if (target.status === 'Complete' || target.status === 'Completed') {
       setToastMessage({
         type: 'error',
         text: 'Action Locked: Completed records are finalized and cannot be changed back to Incomplete or Under Review.'
@@ -187,8 +197,16 @@ export default function SIFPrecursorsView({ onNavigate }) {
       return;
     }
 
+    setUpdatingPrecursorIds(prev => {
+      const next = new Set(prev);
+      next.add(precursorId);
+      return next;
+    });
+
     try {
-      storeUpdatePrecursorStatus(precursorId, newStatus);
+      const backendId = target.id || target.precursor_id || precursorId;
+      await api.submitSIFPrecursorReview(backendId, newStatus, target.reviewer_notes);
+
       const updated = precursors.map((p) => {
         if (p.id === precursorId || p.precursor_id === precursorId) {
           return {
@@ -200,17 +218,35 @@ export default function SIFPrecursorsView({ onNavigate }) {
         return p;
       });
       updatePrecursorsList(updated);
+
+      try {
+        storeUpdatePrecursorStatus(precursorId, newStatus);
+      } catch {
+        // Store may not contain backend-loaded precursors; dashboard refresh below still syncs metrics
+      }
+
+      const freshMetrics = await api.getDashboardData().catch(() => null);
+      if (freshMetrics) {
+        setDashboardMetrics(freshMetrics);
+      }
+
       setToastMessage({
         type: 'success',
-        text: `Record status successfully updated to "${newStatus}". Synced to audit log.`
+        text: `Record status successfully updated to "${newStatus}". Synced to database & dashboard.`
       });
     } catch (err) {
       setToastMessage({
         type: 'error',
         text: err.message || 'Status transition blocked.'
       });
+    } finally {
+      setUpdatingPrecursorIds(prev => {
+        const next = new Set(prev);
+        next.delete(precursorId);
+        return next;
+      });
+      setTimeout(() => setToastMessage(null), 3500);
     }
-    setTimeout(() => setToastMessage(null), 3500);
   };
 
   // Open Edit Modal for a Precursor
@@ -794,7 +830,7 @@ export default function SIFPrecursorsView({ onNavigate }) {
                       <button
                         type="button"
                         onClick={() => !isComplete && handleQuickStatusChange(p.id, 'Complete')}
-                        disabled={isComplete}
+                        disabled={isComplete || updatingPrecursorIds.has(p.id)}
                         className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
                           isComplete
                             ? 'bg-emerald-600 text-white shadow-xs cursor-default'

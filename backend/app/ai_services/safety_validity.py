@@ -99,8 +99,8 @@ SAFETY_OBSERVATION_PATTERNS = [
     # 2. Worker Injury, Harm & Medical
     (r'\b(injur\w*|injured|injury|hurt|wound\w*|burn\w*|casualty|first aid|hospital|bleeding|pain|fracture|struck by|hit by|caught in|crushed|worker fell|worker slipped|worker injured|man is injured|worker was injured|person injured)\b', "Worker Injury / Incident"),
 
-    # 3. Thermal & Heat Exposure
-    (r'\b(heat\b|thermal|high temperature|excessive heat|heat stress|heatstroke|hot surface|burn hazard|fire|flame|sparks|burning|combustible|flammable|welding without screen|smoking in area|explouser|exposure|exposed to heat|hot work)\b', "Thermal / Heat Exposure"),
+    # 3. Fire, Explosion, Thermal & Overheating
+    (r'\b(heat\b|thermal|high temperature|excessive heat|heat stress|heatstroke|hot surface|burn hazard|fire\w*|flame\w*|erupted|outbreak|explo(?:sion|sions|sive|ded)|blast|sparks?|burning|smoldering|overheat\w*|combustible|flammable|welding|hot work|explouser|exposure)\b', "Fire / Explosion / Thermal"),
 
     # 4. PPE & Protective Equipment
     (r'\b(ppe|personal protective equipment|helmet|hard hat|safety shoes|steel toe|goggles|safety glasses|face shield|earplugs|harness|lanyard|high-vis|vest|respirator|mask|without ppe|no ppe|not wearing|no helmet|no harness|no gloves|without gloves|gloves|eye protection)\b', "PPE / Protective Equipment"),
@@ -115,13 +115,13 @@ SAFETY_OBSERVATION_PATTERNS = [
     (r'\b(lighting|poor lighting|dim light|dark walkway|dark corridor|bulb burnt|no light|insufficient lighting|glare|blind spot|visibility poor)\b', "Lighting / Visibility"),
 
     # 8. Electrical & Wiring
-    (r'\b(electrical|electric|wire|cable|cord|loose cable|frayed|bare wire|exposed conductor|conduit|outlet|plug|socket|switchboard|switchgear|panel|breaker|arc flash|spark|energized|shock|damaged cable|cable is damaged|wire is exposed|electrical wire)\b', "Electrical"),
+    (r'\b(electrical|electric|wire|wiring|cable(?:\s+cover)?|cord|loose cable|frayed|bare wire|exposed conductor|conduit|outlet|plug|socket|switchboard|switchgear|panel|breaker|arc flash|spark\w*|energized|shock|damaged cable|cable is damaged|wire is exposed|electrical wire)\b', "Electrical"),
 
-    # 9. Leakage, Fluid Release & Spills
-    (r'\b(leak\w*|water leaking|oil leaking|pipe leaking|hose leaking|dripping|seepage|puddle forming|steam leaking|flange leak|valve dripping|weeping|water is leaking|oil spilled|spill\w*|spilled|fluid release)\b', "Leakage / Fluid Release"),
+    # 9. Leakage, Fluid Release, Steam & Spills
+    (r'\b(leak\w*|escaping|steam|water leaking|oil leaking|pipe leaking|hose leaking|dripping|seepage|puddle forming|steam leaking|flange leak|valve dripping|weeping|water is leaking|oil spilled|spill\w*|spilled|fluid release|high[- ]pressure|pressurized|pipeline|storage tank|valve)\b', "Leakage / Fluid Release"),
 
-    # 10. Gas & Atmosphere
-    (r'\b(gas leak|gas odor|smell of gas|gas smell|gas is leaking|h2s|toxic gas|fumes|vapor|smoke|hissing sound|air quality|ventilation|oxygen|flammable atmosphere|atmospheric monitoring|atmospheric test\w*|gas test\w*|gas monitor\w*|air monitor\w*|multi-gas|lel detector)\b', "Gas / Atmospheric Hazard"),
+    # 10. Gas, Chemical & Atmosphere
+    (r'\b(gas|gas leak\w*|gas odor|smell of gas|gas smell|gas is leaking|hydrocarbon|methane|h2s|toxic gas|chemical\w*|acid|caustic|solvent|corrosive|corrosion|fumes|vapou?r\w*|smoke|hissing sound|air quality|ventilation|oxygen|flammable atmosphere|atmospheric monitoring|atmospheric test\w*|gas test\w*|gas monitor\w*|air monitor\w*|multi-gas|lel detector)\b', "Gas / Atmospheric Hazard"),
     # 19. Unexpected Equipment Start / Operation (compound phrases only to avoid false positives on generic words)
     (r'(?:(?:machine|equipment|motor|pump|compressor|conveyor|engine|generator|turbine|mixer|agitator|fan|blower)\s+(?:started|came on|running|operating|activated|restarted|turned on))|(?:(?:started|came on|restarted|turned on|activated)\s+(?:suddenly|unexpectedly|without warning|during (?:maintenance|inspection|repair|shutdown|work)))|(?:\b(?:unexpected(?:ly)?)\s+(?:start|activation|movement|operation))', "Unexpected Equipment Operation"),
     # 20. Abnormal Noise / Sound
@@ -298,8 +298,8 @@ def classify_safety_observation_validity(text: str) -> Dict[str, Any]:
 
     # Step 4: Fallback check: Does text contain action verbs or physical condition adjectives?
     # e.g. "Boxes were tilted", "Pipe was hot", "Floor is wet", "Water on floor", "Worker fell"
-    condition_verbs = re.search(r'\b(was|is|were|are|found|observed|noticed|left|fell|hanging|leaking|loose|blocked|broken|damaged|hot|cold|smells?|wet|dark|sharp|slippery|injured|exposed|vibrating|spilled|dropped|overheating|getting)\b', lower_cleaned)
-    noun_indicators = re.search(r'\b(floor|door|walkway|wall|pipe|machine|motor|pump|compressor|conveyor|engine|generator|turbine|valve|equipment|crane|hoist|scaffold|ladder|vessel|stair|tool|box|panel|wire|room|yard|deck|ground|air|water|tank|worker|man|person|crew|operator|cable|gas|oil|heat|temperature|lighting|light|exit|entrance)\b', lower_cleaned)
+    condition_verbs = re.search(r'\b(was|is|were|are|found|observed|noticed|left|fell|hanging|leaking|escaping|erupted|spread\w*|loose|blocked|broken|damaged|hot|cold|smells?|wet|dark|sharp|slippery|injured|exposed|vibrating|spilled|dropped|overheating|getting|almost)\b', lower_cleaned)
+    noun_indicators = re.search(r'\b(floor|door|walkway|wall|pipe|pipeline|machine|motor|pump|compressor|conveyor|engine|generator|turbine|valve|equipment|crane|hoist|scaffold|ladder|vessel|stair|tool|box|panel|wire|room|yard|deck|ground|air|water|steam|tank|worker|man|person|crew|operator|cable|gas|chemical|fire|explosion|lift|elevator|oil|heat|temperature|lighting|light|exit|entrance)\b', lower_cleaned)
     if condition_verbs and noun_indicators:
         result = {
             "is_valid_safety_observation": True,

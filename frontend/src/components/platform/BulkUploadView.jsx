@@ -75,8 +75,8 @@ const mapRowToSchema = (rawRow, idx, startingNum = 1, todayStr) => {
 
   const today = todayStr || getTodayDateString();
   const existingRef = getVal('Reference', 'reference', 'ref', 'report_id', 'id', 'Report Reference', 'report_reference');
-  // Auto-generate reference matching the exact Analyze workflow format (REP-ID001-XXXX)
-  const ref = existingRef || `REP-ID001-${String(startingNum + idx).padStart(4, '0')}`;
+  // Backend assigns sequential IDs (ID-01, ID-02, ...) on ingestion; do not generate IDs independently in frontend
+  const ref = existingRef || 'Auto-Assigned';
   
   let dateRaw = getRawVal('Date', 'date', 'report_date', 'Report Date');
   let dateVal = today;
@@ -148,7 +148,7 @@ export default function BulkUploadView({ onNavigate }) {
     } else if (storeState.reports && storeState.reports.length > 0) {
       setBatchResults(storeState.reports.map((r, i) => ({
         id: r.id || Date.now() + i,
-        ref: r.report_reference || `REP-ID001-${String(i + 1).padStart(4, '0')}`,
+        ref: r.report_reference || '',
         date: r.report_date || getTodayDateString(),
         submittedAt: `${r.report_date || getTodayDateString()} (Active)`,
         submittedBy: 'Bulk Ingestion System',
@@ -176,7 +176,7 @@ export default function BulkUploadView({ onNavigate }) {
       } else if (newState.reports && newState.reports.length > 0) {
         setBatchResults(newState.reports.map((r, i) => ({
           id: r.id || Date.now() + i,
-          ref: r.report_reference || `REP-ID001-${String(i + 1).padStart(4, '0')}`,
+          ref: r.report_reference || '',
           date: r.report_date || getTodayDateString(),
           submittedAt: `${r.report_date || getTodayDateString()} (Active)`,
           submittedBy: 'Bulk Ingestion System',
@@ -323,7 +323,7 @@ export default function BulkUploadView({ onNavigate }) {
         title: `SCHEMA VALIDATED: ${normalizedRows.length} RECORDS READY FOR INGESTION`,
         message: intraFileDups > 0
           ? `File verified: ${normalizedRows.length} observation row(s) processed (${intraFileDups} duplicate row(s) within this file will be skipped automatically). Ready for backend AI ingestion.`
-          : `File verified: ${normalizedRows.length} observation row(s) successfully processed with 5 core safety fields. Sequential Reference IDs (REP-ID001-XXXX) assigned. Ready for backend AI ingestion.`,
+          : `File verified: ${normalizedRows.length} observation row(s) successfully processed with 5 core safety fields. Sequential Reference IDs (ID-01, ID-02...) will be assigned by the database upon ingestion.`,
         count: detectedHeaders.length,
         headers: detectedHeaders
       });
@@ -457,6 +457,11 @@ export default function BulkUploadView({ onNavigate }) {
           statement: r.description,
           immediateAction: isSIF ? 'Immediate physical barrier enforcement and audit.' : 'Routine housekeeping and shift review.',
           isSIF: isSIF,
+          ai_score: r.ai_score ?? r.risk_score ?? null,
+          risk_score: r.risk_score ?? r.ai_score ?? null,
+          risk_priority: r.risk_priority || null,
+          score_breakdown: r.score_breakdown || null,
+          potential_consequence: r.potential_consequence || null,
           hazard: r.identified_hazard || matchingParsed.Hazard || 'Operational Safety Observation',
           energySource: isSIF ? 'High Energy Vector' : 'Low Mechanical Kinetic',
           barrierStatus: isSIF ? 'CRITICAL BARRIER FAILED' : 'BARRIER ADEQUATE',
@@ -556,7 +561,7 @@ export default function BulkUploadView({ onNavigate }) {
                 </span>
               </h3>
               <p className="text-xs text-slate-600 font-medium mt-0.5">
-                The ingestion portal accepts safety registers with <strong>5 core fields</strong> (Date, Site, Report Type, Description, Hazard). Reference IDs (e.g. <code>REP-ID001-0001</code>) are automatically generated upon ingestion, matching the AI Analyze workflow.
+                The ingestion portal accepts safety registers with <strong>5 core fields</strong> (Date, Site, Report Type, Description, Hazard). Reference IDs (e.g. <code>ID-01</code>) are automatically generated upon ingestion, matching the AI Analyze workflow.
               </p>
             </div>
           </div>
@@ -585,7 +590,7 @@ export default function BulkUploadView({ onNavigate }) {
           ))}
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-50 border border-emerald-300 text-emerald-800 shadow-2xs">
             <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Reference ID: Auto-Generated (REP-ID001-XXXX)</span>
+            <span>Reference ID: Auto-Generated (ID-01, ID-02...)</span>
           </span>
         </div>
       </div>

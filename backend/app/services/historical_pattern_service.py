@@ -408,8 +408,18 @@ def detect_and_update_weak_signals(
     ).first()
 
     all_related_ids = [r.id for r in matching_report_models] + [current_report.id]
-    base_risk_score = 82 if recurrence_count == 2 else min(96, 82 + (recurrence_count - 2) * 5)
-    risk_level = "High" if base_risk_score >= 90 else "Medium"
+    from ..ai_services.sif_assessment import compute_maut_risk_score
+    from ..ai_services.risk_scoring import get_risk_priority
+    report_score = compute_maut_risk_score(
+        hazard=raw_nlp_result.get("identified_hazard"),
+        energy_source=current_energy,
+        exposure=None,
+        barrier_status=current_barrier,
+        text=current_report.description or ""
+    )
+    recurrence_escalation = min(10, max(0, (recurrence_count - 1) * 4))
+    base_risk_score = min(100, report_score + recurrence_escalation)
+    risk_level = get_risk_priority(base_risk_score)
 
     if existing_signal:
         # UPDATE existing weak signal (prevent duplicate WS-001, WS-002)

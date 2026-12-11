@@ -22,8 +22,10 @@ HAZARD_SEVERITY_WEIGHTS: Dict[str, int] = {
     "Work at Height & Fall Hazard": 26,
     "Excavation & Trench Collapse Hazard": 26,
     "Mobile Equipment & Pedestrian Near Miss": 22,
-    "Hazardous Chemical Exposure Hazard": 22,
+    "Hazardous Chemical Exposure Hazard": 24,
     "Gas Leakage & Flammable Atmosphere": 28,
+    "Equipment Overheating & Thermal Degradation": 26,
+    "Emergency System & Control Failure": 26,
     "Mechanical Safeguard & Barrier Deficiency": 20,
     "Procedural Non-Compliance & Operational Control Deficit": 20,
     "Fall Protection / Safety Harness Non-Compliance": 24,
@@ -47,6 +49,11 @@ def detect_all_hazards(text: str) -> List[str]:
         return []
 
     lower_text = text.lower()
+    check_text = re.sub(
+        r'\bno\s+(?:exposed\s+wiring|electrical\s+malfunction|fire\s+or\s+electrical(?:\s+hazard)?|fire|smoke|flames|malfunction|leaks?|structural\s+stress|hot\s+work(?:\s+or\s+ignition\s+source)?|ignition\s+source|sparks)\b',
+        ' ',
+        lower_text
+    )
     detected = []
 
     # 1. Lockout / Tagout (LOTO) Non-Compliance (Critical SIF Precursor)
@@ -57,8 +64,9 @@ def detect_all_hazards(text: str) -> List[str]:
     if re.search(r'\b(line of fire|line-of-fire|in the line of fire|stood in the line of fire|standing in line of fire|drop zone|fall path|under load|standing under suspended load|under suspended load|struck-by|struck by|pinch point|in line of fire)\b', lower_text):
         detected.append("Line-of-Fire Hazard")
 
-    # 3. High-Pressure Line & Stored Energy Hazard (Critical SIF Precursor)
-    if re.search(r'\b(high[- ]pressure|high pressure|pressurized|hydraulic|pneumatic|pressure release|line break|pipe burst|blowout|hydrotest|steam line|stored pressure|ruptured hose|psi|bar|choke manifold)\b', lower_text):
+    # 3. High-Pressure Line & Stored Energy Hazard (exclude minor contained fitting drip into drip tray)
+    is_minor_drip = bool(re.search(r'\b(small\s+(?:oil|caustic|water)?\s*drip|minor\s+(?:fitting\s+)?weep)\b', lower_text)) and bool(re.search(r'\b(intact\s+drip\s+tray|absorbent\s+pad)\b', lower_text))
+    if not is_minor_drip and re.search(r'\b(high[- ]pressure|high pressure|pressurized|hydraulic|pneumatic|pressure release|line break|pipe burst|blowout|hydrotest|steam line|steam escaping|abnormal fluctuations|stored pressure|ruptured hose|psi|bar|choke manifold)\b', check_text):
         detected.append("High-Pressure Line & Stored Energy Hazard")
 
     # 4. Confined Space & Atmospheric Hazard (Critical SIF Precursor)
@@ -70,10 +78,11 @@ def detect_all_hazards(text: str) -> List[str]:
         detected.append("Suspended Load & Dropped Object Hazard")
 
     # 6. Electrical Arc Flash & Shock Hazard
-    if re.search(r'\b(electrical|live wire|high voltage|voltage|switchboard|switchgear|arc flash|energized|shock|breaker|exposed wiring|11kv|415v)\b', lower_text):
-        if ("water" in lower_text or "leak" in lower_text) and any(k in lower_text for k in ["panel", "switch", "wire", "cable", "breaker"]):
+    is_minor_non_electrical = bool(re.search(r'\b(cable\s+cover|door\s+hinge|storage\s+room\s+cabinet)\b', lower_text)) and bool(re.search(r'\bno\s+(?:exposed\s+wiring|fire\s+or\s+electrical)\b', lower_text))
+    if not is_minor_non_electrical and re.search(r'\b(electrical|live wire|high voltage|voltage|switchboard|switchgear|arc flash|energized|shock|breaker|exposed wiring|11kv|415v)\b', check_text):
+        if ("water" in check_text or "leak" in check_text) and any(k in check_text for k in ["panel", "switch", "wire", "cable", "breaker"]):
             detected.append("Water Leakage & Electrical Hazard")
-        elif any(k in lower_text for k in ["walkway", "aisle", "floor", "ground", "trip", "loose"]):
+        elif any(k in check_text for k in ["walkway", "aisle", "floor", "ground", "trip", "loose"]):
             detected.append("Electrical & Trip Hazard")
         else:
             detected.append("Electrical Arc Flash & Shock Hazard")
@@ -83,17 +92,25 @@ def detect_all_hazards(text: str) -> List[str]:
         detected.append("Work at Height & Fall Hazard")
 
     # 8. Gas & Hydrocarbon Leakage / Flammable Atmosphere
-    if re.search(r'\b(hydrocarbon|gas is leaking|gas leak|gas leakage|gas odor|smell of gas|flammable gas|hissing)\b', lower_text):
+    if re.search(r'\b(hydrocarbon|lpg|propane|butane|lng|cng|natural gas|gas is leaking|gas leak\w*|continuous.*leak|gas odor|gas smell|smell of gas|flammable gas|hissing|gas detector|gas detection|activated an alarm|vapour formation|vapor formation|vapour accumulation|vapor accumulation|fuel vapour|fuel vapor)\b', check_text):
         if "Atmospheric & Confined Space Hazard" not in detected:
             detected.append("Gas Leakage & Flammable Atmosphere")
 
-    # 9. Fire & Thermal / Explosion Hazard (exclude 'line of fire')
-    fire_text = re.sub(r'\bline[- ]of[- ]fire\b', '', lower_text)
-    if re.search(r'\b(fire|hot work|welding|sparks|combustible|flammable liquid|flash fire|burn|heat exposure|thermal|explosion)\b', fire_text):
+    # 9. Fire & Thermal / Explosion Hazard (exclude 'line of fire' and negated fire)
+    fire_text = re.sub(r'\bline[- ]of[- ]fire\b', '', check_text)
+    if re.search(r'\b(fire|flames|erupted|fire outbreak|heavy fire|smoke|hot work|welding|sparks|combustible|flammable liquid|flash fire|burn|heat exposure|thermal|explosion|smoldering)\b', fire_text):
         detected.append("Fire & Thermal Ignition Hazard")
 
+    # 9b. Equipment Overheating & Mechanical Degradation
+    if re.search(r'\b(overheating|overheat|burning smell|burning odor|unusual vibration|abnormal vibration|grinding noise|motor assembly|bearing temperature|thermal trip)\b', lower_text):
+        detected.append("Equipment Overheating & Thermal Degradation")
+
+    # 9c. Emergency System & Safety Control Failure
+    if re.search(r'\b(emergency shutdown|esd|pull-cord|ventilation system.*not functioning|detector.*fluctuating|eyewash.*zero|safety shower.*inoperable|not been inspected|overdue inspection)\b', lower_text):
+        detected.append("Emergency System & Control Failure")
+
     # 10. Hazardous Chemical Exposure
-    if re.search(r'\b(chemical|acid|caustic|solvent|corrosive|toxic spill|chemical drum|chemical spill)\b', lower_text):
+    if re.search(r'\b(chemical|acid|caustic|solvent|corrosive|corrosion|toxic spill|chemical drum|chemical spill|outlet valve.*leak|storage tank.*leak)\b', lower_text):
         detected.append("Hazardous Chemical Exposure Hazard")
 
     # 11. Mobile Equipment / Pedestrian Near Miss

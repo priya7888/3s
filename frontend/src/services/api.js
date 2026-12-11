@@ -303,6 +303,23 @@ export const api = {
     return res.json();
   },
 
+  updateReportStatus: async (reportId, status, recommendedAction = null) => {
+    const payload = { status };
+    if (recommendedAction !== null) {
+      payload.recommended_action = recommendedAction;
+    }
+    const res = await fetch(`${API_BASE}/reports/${reportId}/status`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Failed to update report status');
+    }
+    return res.json();
+  },
+
   triggerAnalysis: async (reportId) => {
     const res = await fetch(`${API_BASE}/reports/${reportId}/analyze`, {
       method: 'POST',

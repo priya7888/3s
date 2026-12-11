@@ -382,7 +382,7 @@ function deriveReportName(text, type, loc, checklist = []) {
   }
   if (!text) return `Safety Observation (${loc})`;
 
-  if (isUnrelatedIssue(text, checklist)) return 'Enter Correct Issue';
+  if (isUnrelatedIssue(text, checklist)) return 'Needs Safety Details';
   const matched = AVAILABLE_UPLOADED_REPORTS.find(r => r.text.trim() === text.trim());
   if (matched && matched.name) return matched.name;
 
@@ -1138,11 +1138,12 @@ export default function AIAnalysisView() {
       setTimeout(() => {
         setIsAnalyzing(false);
         setAnalysisStep('');
-        setValidationError('Enter Correct Issue: Please describe an active operational safety observation, equipment condition, or hazard.');
+        setValidationError('Please describe the workplace safety hazard, equipment condition, or location so we can analyze it.');
 
         const finalResult = {
           is_unrelated: true,
-          report_name: 'Enter Correct Issue',
+          description: processedText,
+          report_name: 'Needs Safety Details',
           sif_precursor: 'NO',
           confidence: 0,
           risk_score: 0,
@@ -1194,11 +1195,16 @@ export default function AIAnalysisView() {
           setIsAnalyzing(false);
           setAnalysisStep('');
 
-          if (backendResult.is_unrelated) {
-            setValidationError('Enter Correct Issue: Please describe an active operational safety observation, equipment condition, or hazard.');
+          if (backendResult.is_unrelated || backendResult.is_insufficient_information) {
+            setValidationError(
+              backendResult.explainable_reasoning ||
+              'Please provide additional details about the hazard, equipment, or unsafe condition.'
+            );
             setAnalysisResult({
-              is_unrelated: true,
-              report_name: 'Enter Correct Issue',
+              is_unrelated: Boolean(backendResult.is_unrelated),
+              is_insufficient_information: Boolean(backendResult.is_insufficient_information),
+              description: processedText,
+              report_name: backendResult.report_name || 'Additional Details Requested',
               sif_precursor: 'NO',
               confidence: 0,
               risk_score: 0,
@@ -1462,7 +1468,7 @@ export default function AIAnalysisView() {
   };
 
   const isUnrelated = isUnrelatedIssue(description, selectedChecklist);
-  const isNonSafety = isUnrelated || analysisResult?.is_unrelated || analysisResult?.risk_score === 0 || analysisResult?.report_name?.includes('Non-Safety') || analysisResult?.report_name?.includes('Enter Correct Issue');
+  const isNonSafety = isUnrelated || analysisResult?.is_unrelated || analysisResult?.is_insufficient_information;
 
   // Dynamic Weak Signals from Backend DB (enforces >= 2 observations, strictly 0 for isolated/first event)
   const backendWeakSignals = (analysisResult?.weak_signals || []).map(ws => {

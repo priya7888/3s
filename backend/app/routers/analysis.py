@@ -1,7 +1,10 @@
+import logging
 import re
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, status
+
+logger = logging.getLogger(__name__)
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models.user import User
@@ -139,42 +142,71 @@ def handle_live_analysis(payload: LiveAnalysisRequest) -> Dict[str, Any]:
             text = trans_res["translated_text"]
             payload.report_text = text
 
-    # Multi-Stage Step 1: Safety Observation Validity Layer
+    # Multi-Stage Step 1: Input Validation & Step 2: Hazard Identification
     validity = classify_safety_observation_validity(text)
 
     if validity["is_unrelated"]:
+        logger.info("Input classified as unrelated non-safety text (length=%d)", len(text))
         return {
             "is_unrelated": True,
-            "report_name": "Unrelated Input",
+            "is_insufficient_information": False,
+            "description": raw_text,
+            "report_name": "Needs Safety Observation Details",
             "determination_status": "UNRELATED INPUT",
             "sif_precursor": "NO",
             "sif_potential_score": 0,
             "confidence": 0,
             "detected_hazards": [
-                "Observation does not contain a recognized workplace safety hazard or condition"
+                "No specific workplace hazard or unsafe condition was identified in the text"
             ],
             "energy_vector": "None Identified",
             "worker_exposure": "Not Applicable",
-            "barrier_status": "Not Applicable (Unrelated Input)",
+            "barrier_status": "Not Applicable",
             "life_saving_rule": "Not Applicable",
             "recommendations": [
-                "Please describe a safety hazard, unsafe condition, unsafe act, or near-miss observation."
+                "Please add details about the equipment, location, or unsafe condition observed."
             ],
-            "corrective_actions": [
-                "Enter an operational safety observation with details of conditions or hazards."
-            ],
-            "explanation": validity["explanation"],
-            "why_identified": {"summary": validity["explanation"]},
-            "identified_classification": cat_info
+            "explainable_reasoning": "Could not identify a specific workplace safety hazard from the text provided. Please include the equipment, location, or hazardous condition observed."
         }
 
-    # Run Multi-Stage AI NLP Pipeline
-    raw_result = analyze_safety_report(
-        report_type=r_type,
-        description=text,
-        additional_context=f"Location: {payload.location or 'Not Specified'}",
-        legacy_scoring=payload.legacy_scoring or False
-    )
+    if validity.get("is_insufficient_information"):
+        logger.info("Input needs additional operational details (length=%d)", len(text))
+        return {
+            "is_unrelated": False,
+            "is_insufficient_information": True,
+            "description": raw_text,
+            "report_name": "Additional Details Requested",
+            "determination_status": "INSUFFICIENT INFORMATION",
+            "sif_precursor": "NO",
+            "sif_potential_score": 0,
+            "confidence": 20,
+            "detected_hazards": [
+                "Additional operational details needed to identify the specific hazard"
+            ],
+            "energy_vector": "Not Specified",
+            "worker_exposure": "Unknown",
+            "barrier_status": "Not Specified",
+            "life_saving_rule": "Not Applicable",
+            "recommendations": [
+                "Please specify the equipment, location, substance, or unsafe condition involved."
+            ],
+            "explainable_reasoning": validity.get("explanation") or "Please provide additional operational details so the hazard can be assessed accurately."
+        }
+
+    # Multi-Stage Step 3: Risk Assessment (AI NLP + Centralized Hybrid Engine)
+    try:
+        raw_result = analyze_safety_report(
+            report_type=r_type,
+            description=text,
+            additional_context=f"Location: {payload.location or 'Not Specified'}",
+            legacy_scoring=payload.legacy_scoring or False
+        )
+    except Exception as exc:
+        logger.exception("AI analysis pipeline failed: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="AI safety analysis service encountered an internal error. Please try again."
+        )
 
     hazard = raw_result.get("identified_hazard") or validity.get("primary_category") or "Insufficient Information"
     energy = raw_result.get("energy_source") or "Not identified / Insufficient Information"

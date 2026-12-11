@@ -36,6 +36,8 @@ except (ImportError, ValueError):
     except ImportError:
         predict_sif_potential = None
 
+from .risk_scoring import compute_structured_risk_assessment, get_risk_priority, _strip_negated_hazards
+
 try:
     from .hazard_detection import detect_all_hazards, HAZARD_SEVERITY_WEIGHTS
 except (ImportError, ValueError):
@@ -431,17 +433,8 @@ def map_likelihood_to_score(likelihood: float) -> float:
 
 
 def get_risk_tier(score: int) -> str:
-    """Returns standard industrial safety tier label."""
-    if score >= 81:
-        return "Critical"
-    elif score >= 61:
-        return "Very High"
-    elif score >= 41:
-        return "High"
-    elif score >= 21:
-        return "Moderate"
-    else:
-        return "Low"
+    """Returns configurable industrial safety priority band (Low, Medium, High, Critical)."""
+    return get_risk_priority(score)
 
 
 # Explicit, Named Safety-Critical Floor Overrides
@@ -581,39 +574,21 @@ def compute_gated_monotonic_risk_score(
     if ex_u <= 0.01 or b_fail <= 0.01:
         continuous_score = min(continuous_score, 10.0)
 
-    # Floor override evaluation
-    override_floor, primary_override, triggered_overrides = evaluate_override_rules(
-        text, e_u, ex_u, b_eff
+    # Centralized Hybrid AI + Rule-Based Matrix Risk Assessment
+    from ..services.risk_assessment_service import assess_safety_report_hybrid
+    hybrid = assess_safety_report_hybrid(
+        text=text,
+        hazard=hazard,
+        energy_source=energy_source,
+        exposure=exposure,
+        barrier_status=barrier_status,
+        all_hazards=all_hazards,
     )
 
-    final_score = int(round(max(continuous_score, float(override_floor))))
-    final_score = max(0, min(100, final_score))
-    risk_tier = get_risk_tier(final_score)
-
-    # Plain-language driver explanation
-    drivers = []
-    if e_u >= 0.85:
-        drivers.append(f"high-energy magnitude ({e_u:.2f})")
-    elif e_u <= 0.20:
-        drivers.append(f"low energy severity ({e_u:.2f})")
-
-    if ex_u >= 0.85:
-        drivers.append(f"direct personnel line-of-fire exposure ({ex_u:.2f})")
-    elif ex_u <= 0.05:
-        drivers.append("isolated/zero worker exposure")
-
-    if b_eff <= 0.15:
-        drivers.append(f"severe barrier breach/absence ({b_fail:.2f} failure rate)")
-    elif b_eff >= 0.85:
-        drivers.append(f"active functional defense barrier ({b_eff:.2f} effectiveness)")
-
-    if primary_override:
-        drivers.append(f"safety-critical override: '{primary_override}'")
-
-    if drivers:
-        explanation = f"{risk_tier} SIF potential ({final_score}/100) driven by " + ", ".join(drivers) + "."
-    else:
-        explanation = f"{risk_tier} SIF potential ({final_score}/100) evaluated across energy, exposure, and barrier state."
+    final_score = int(hybrid["risk_score"])
+    risk_tier = hybrid["risk_priority"]
+    reasons = list(hybrid.get("score_reasons", []))
+    explanation = f"{risk_tier} risk ({final_score}/100): " + "; ".join(reasons) + "."
 
     breakdown = {
         "energy_utility": round(e_u, 3),
@@ -624,13 +599,40 @@ def compute_gated_monotonic_risk_score(
         "hazard_modifier": round(h_mod, 3),
         "modified_likelihood": round(modified_likelihood, 3),
         "continuous_score": round(continuous_score, 1),
-        "override_floor": override_floor,
+        "matrix_base_score": hybrid.get("matrix_base_score"),
+        "adjustments": hybrid.get("adjustments"),
+        "severity_level": hybrid.get("severity_level"),
+        "likelihood_level": hybrid.get("likelihood_level"),
         "final_score": final_score,
         "risk_tier": risk_tier,
-        "override_rule_applied": primary_override,
-        "triggered_override_rules": triggered_overrides,
+        "risk_priority": risk_tier,
+        "risk_classification": risk_tier,
+        "risk_level": hybrid.get("risk_level"),
+        "emergency_priority": hybrid.get("emergency_priority", False),
+        "emergency_review_required": hybrid.get("emergency_review_required", False),
+        "emergency_classification": hybrid.get("emergency_classification", "STANDARD_SAFETY_WORKFLOW"),
+        "critical_hazard_notification": hybrid.get("critical_hazard_notification", False),
+        "emergency_escalation_actions": hybrid.get("emergency_escalation_actions", []),
+        "severity": hybrid.get("severity"),
+        "likelihood": hybrid.get("likelihood"),
+        "exposed_workers": hybrid.get("exposed_workers"),
+        "equipment_condition": hybrid.get("equipment_condition"),
+        "escalation_indicators": hybrid.get("escalation_indicators", []),
+        "requires_immediate_human_review": hybrid.get("requires_immediate_human_review", final_score >= 60),
+        "extracted_evidence": hybrid.get("extracted_evidence", []),
+        "missing_information_and_uncertainty": hybrid.get("missing_information_and_uncertainty", []),
+        "override_rule_applied": None,
+        "triggered_override_rules": [],
+        "score_reasons": reasons,
+        "contributing_factors": hybrid.get("adjustments", {}),
+        "missing_or_failed_controls": hybrid.get("missing_or_failed_controls", []),
+        "identified_hazards": hybrid.get("identified_hazards", []),
+        "nlp_hazard_category": hybrid.get("nlp_hazard_category"),
+        "nlp_hazard_confidence": hybrid.get("nlp_hazard_confidence", 0.0),
+        "near_miss_classification": "NEAR_MISS" if final_score >= 60 else "OPERATIONAL_OBSERVATION",
+        "sif_potential": hybrid.get("sif_potential", "NO"),
         "main_drivers_explanation": explanation,
-        "scoring_model": "gated_monotonic_v1"
+        "scoring_model": hybrid.get("scoring_model", "hybrid_ai_matrix_v3"),
     }
 
     return final_score, breakdown
@@ -777,7 +779,7 @@ def assess_sif_precursor(
             "Electrical", "Pneumatic / High Pressure", "Chemical", "Thermal", "Gravity"
         ] or
         len(detected_sources) > 0 or
-        any(k in h_low or k in e_low or k in t_low for k in [
+        any(k in h_low or k in e_low or k in _strip_negated_hazards(t_low) for k in [
             "suspended load", "dropped object", "fall from height", "work at height",
             "arc flash", "electrical", "confined space", "atmospheric", "high pressure",
             "high-pressure", "pressurized", "gas leak", "blowout", "toxic gas", "vehicle",
@@ -824,7 +826,7 @@ def assess_sif_precursor(
         final_decision = "NON-SIF OBSERVATION"
         ai_class = "Non-SIF-potential"
 
-    # 5. Multi-Hazard Risk Score (Gated Monotonic by default, or Legacy MAUT)
+    # 5. Multi-Hazard Risk Score (Calibrated Hybrid Structured + ML Model)
     risk_score, score_breakdown = compute_maut_risk_score(
         hazard=hazard,
         energy_source=energy_source,
@@ -836,6 +838,21 @@ def assess_sif_precursor(
         legacy_scoring=legacy_scoring,
         return_breakdown=True
     )
+
+    # Escalate SIF decision if calibrated model + structured risk score indicates SIF precursor
+    cal_sif_prob = score_breakdown.get("ml_sif_probability") or 0.0
+    if final_decision == "NON-SIF OBSERVATION" and (risk_score >= 65 or (risk_score >= 45 and cal_sif_prob >= 0.75)):
+        final_decision = "CONFIRMED SIF PRECURSOR"
+        ai_class = "SIF-potential"
+        rule_reason = "High-risk operational precursor with multiple hazard indicators and missing or failed safety controls."
+    elif final_decision == "CONFIRMED SIF PRECURSOR" and risk_score < 30 and not has_high_energy_source:
+        final_decision = "NON-SIF OBSERVATION"
+        ai_class = "Non-SIF-potential"
+        rule_reason = "Low-severity maintenance or housekeeping observation without high-energy exposure."
+    elif final_decision == "CONFIRMED SIF PRECURSOR" and risk_score < 25 and energy_source == "UNKNOWN":
+        final_decision = "NON-SIF OBSERVATION"
+        ai_class = "Non-SIF-potential"
+        rule_reason = "Low-severity observation with no active high-energy release or electrical exposure."
 
     # Dynamic AI Confidence represents model/evidence certainty (distinct from risk score)
     conf_base = 82.0
@@ -874,6 +891,8 @@ def assess_sif_precursor(
         potential_consequence = "Potential severe blunt force trauma, crush injury, or fatality from falling mass or fall from height."
     elif has_high_energy_source and any(k in e_low or k in t_low for k in ["toxic", "atmospheric"]):
         potential_consequence = "Potential acute toxic gas asphyxiation or oxygen deficiency in confined space."
+    elif has_high_energy_source and any(k in e_low or k in t_low for k in ["lpg", "propane", "butane", "hydrocarbon", "flammable gas", "gas leak", "gas smell", "vapour", "vapor", "gas detection"]):
+        potential_consequence = "Potential flammable gas/vapour accumulation, flash fire, or catastrophic explosion hazard with severe burn and blast-injury risk."
     elif has_high_energy_source and any(k in e_low or k in t_low for k in ["chemical"]):
         potential_consequence = "Potential hazardous chemical contamination or chemical burns."
     elif has_high_energy_source and any(k in e_low or k in t_low for k in ["thermal", "fire"]):

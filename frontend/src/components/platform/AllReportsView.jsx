@@ -102,6 +102,12 @@ export default function AllReportsView({ onNavigate }) {
     }
 
     return true;
+  }).sort((a, b) => {
+    const rank = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+    const pA = rank[a.risk_priority || a.risk_level] || 0;
+    const pB = rank[b.risk_priority || b.risk_level] || 0;
+    if (pB !== pA) return pB - pA;
+    return (b.ai_score ?? b.risk_score ?? 0) - (a.ai_score ?? a.risk_score ?? 0);
   });
 
   return (

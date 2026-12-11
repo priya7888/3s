@@ -35,9 +35,11 @@ class SafetyReportListItem(BaseModel):
     incident_address: Optional[str] = None
     incident_location_name: Optional[str] = None
     analysis_status: str
+    status: Optional[str] = "Under Review"
     sif_precursor_assessment: Optional[str] = None
     identified_hazard: Optional[str] = None
     ai_score: Optional[int] = None
+    risk_priority: Optional[str] = None
     sif_confidence: Optional[float] = None
     created_at: datetime
 
@@ -65,6 +67,7 @@ class SafetyReportDetail(BaseModel):
     incident_address: Optional[str] = None
     incident_location_name: Optional[str] = None
     analysis_status: str
+    status: Optional[str] = "Under Review"
     created_at: datetime
     updated_at: Optional[datetime] = None
     ai_analysis: Optional[AIAnalysisResponse] = None
