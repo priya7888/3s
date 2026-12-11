@@ -523,76 +523,16 @@ export default function BulkUploadView({ onNavigate }) {
         </div>
       )}
 
-      {/* Header with Clear Data & Quick Ingest Actions */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#EAE6E1]">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF1EE] border border-[#FFE0D6] flex items-center justify-center text-[#FF5A36] shadow-xs">
-              <UploadCloud className="w-5 h-5" />
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-heading text-slate-900 tracking-tight">
-              Bulk Safety Ingestion Portal
-            </h2>
-          </div>
-          <p className="text-xs text-slate-500 mt-1 ml-12">
-            Batch ingest incident registers, observation spreadsheets, and contractor safety logs for autonomous SIF classification
-          </p>
-        </div>
-      </div>
-
-      {/* Field Schema & Governance Banner */}
-      <div className="rounded-2xl bg-[#FFF8F5] border-2 border-orange-200 p-5 space-y-3 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-orange-100 text-[#FF5A36] flex items-center justify-center font-bold shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </span>
-            <div>
-              <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 font-heading flex flex-wrap items-center gap-2">
-                <span>ENTERPRISE INGESTION: 5 CORE FIELDS</span>
-                <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 font-mono font-bold">
-                  AUTO-GENERATED REFERENCE ID
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] bg-amber-100 text-amber-900 border border-amber-300 font-mono font-bold">
-                  MULTIPLE ENTRIES PER UNIT ALLOWED
-                </span>
-                <span className="px-2 py-0.5 rounded text-[10px] bg-orange-100 text-[#FF5A36] border border-orange-300 font-mono font-bold">
-                  AI SIF CLASSIFICATION ON INGESTION
-                </span>
-              </h3>
-              <p className="text-xs text-slate-600 font-medium mt-0.5">
-                The ingestion portal accepts safety registers with <strong>5 core fields</strong> (Date, Site, Report Type, Description, Hazard). Reference IDs (e.g. <code>ID-01</code>) are automatically generated upon ingestion, matching the AI Analyze workflow.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={downloadStandardTemplate}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-orange-300 hover:border-orange-500 text-xs font-mono font-black text-[#FF5A36] shadow-xs cursor-pointer hover:bg-orange-50/50 transition-all shrink-0"
-          >
-            <Download className="w-4 h-4" />
-            <span>Download 5-Field Template (.csv)</span>
-          </button>
-        </div>
-
-        {/* The 5 Required Field Badges + Auto-Generated ID Indicator */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-orange-200/70">
-          <span className="text-[11px] font-mono font-bold text-slate-500 uppercase">Required Columns:</span>
-          {REQUIRED_FIELDS.map((fieldName, i) => (
-            <span 
-              key={i} 
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-black bg-white border border-orange-300 text-slate-800 shadow-2xs"
-            >
-              <span className="w-4 h-4 rounded-full bg-[#FF5A36] text-white text-[10px] flex items-center justify-center font-bold">{i + 1}</span>
-              <span>{fieldName}{fieldName === 'Description' ? ' (Max 100 Chars)' : ''}</span>
-            </span>
-          ))}
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-50 border border-emerald-300 text-emerald-800 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Reference ID: Auto-Generated (ID-01, ID-02...)</span>
-          </span>
-        </div>
+      {/* Download Report */}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={downloadStandardTemplate}
+          className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border-2 border-slate-950 text-white text-sm font-mono font-black tracking-wider uppercase shadow-md cursor-pointer transition-all"
+        >
+          <Download className="w-4 h-4 text-white" />
+          <span>Download Report</span>
+        </button>
       </div>
 
       {/* Upload Zone */}
@@ -615,7 +555,7 @@ export default function BulkUploadView({ onNavigate }) {
               ? 'border-rose-300 bg-rose-50/40 hover:bg-rose-50/70'
               : validationSuccess
               ? 'border-emerald-300 bg-emerald-50/40 hover:bg-emerald-50/70'
-              : 'border-[#EAE6E1] hover:border-[#FF5A36] bg-[#FAF8F5]'
+              : 'border-[#FF5A36] bg-[#FFF8F5] hover:bg-[#FFF1EE] shadow-sm'
           }`}
         >
           <input 
@@ -648,7 +588,7 @@ export default function BulkUploadView({ onNavigate }) {
 
           <div>
             <p className="text-sm sm:text-base font-bold text-slate-800 font-heading">
-              {selectedFile ? selectedFile.name : 'Drop Safety Register or Click to Browse'}
+              {selectedFile ? selectedFile.name : 'Drop Bulk Upload Report or Click to Browse'}
             </p>
             <p className="text-xs text-slate-500 mt-0.5">
               Accepts .csv, .xlsx, or .json with <strong className="text-slate-700">5 core safety fields</strong> (Date, Site, Report Type, Description, Hazard). Reference IDs are <strong className="text-emerald-700">automatically generated</strong>.

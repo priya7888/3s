@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 const ROUTE_TITLES = {
   '/dashboard': { title: '', subtitle: "Here's the safety intelligence overview." },
   '/ai-analysis': { title: 'AI Safety Intelligence', subtitle: 'Explainable neural analysis of safety observations & energy vectors.' },
-  '/bulk-upload': { title: 'Bulk Safety Ingestion', subtitle: 'Batch upload incident logs, field sheets, and inspection reports.' },
+  '/bulk-upload': { title: 'Bulk Report Upload', subtitle: '' },
   '/reports': { title: 'All Safety Reports', subtitle: 'Comprehensive database of field observations, near-misses, and unsafe acts.' },
   '/week-signals': { title: 'Weak Signals Intelligence', subtitle: 'Detect emerging weak signals from submitted safety reports and show how multiple minor observations may contribute to a potential SIF precursor.' },
   '/strong-report': { title: 'High-Consequence Reports', subtitle: 'Prioritized critical reports with severe SIF potential.' },
