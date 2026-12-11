@@ -218,13 +218,10 @@ export default function VoiceReportingModal({
               <Mic className="w-5 h-5 text-orange-400" />
             </div>
             <div>
-              <div className="text-xs font-mono font-bold text-orange-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>AI VOICE HAZARD REPORTING</span>
+              <div className="text-sm sm:text-base font-mono font-bold text-orange-400 uppercase tracking-wider flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4" />
+                <span>VOXORA</span>
               </div>
-              <h3 className="text-lg sm:text-xl font-black font-heading tracking-wide">
-                Target Speaker Isolated Voice Dictation
-              </h3>
             </div>
           </div>
 
@@ -235,29 +232,6 @@ export default function VoiceReportingModal({
           >
             <X className="w-5 h-5" />
           </button>
-        </div>
-
-        {/* 4-Step Process Breadcrumb */}
-        <div className="bg-[#FAF8F5] border-b border-stone-200 p-3 sm:px-6 flex items-center justify-between text-xs font-mono">
-          {[
-            { num: 1, title: 'Voice Input', sub: 'Telugu / Hindi / English' },
-            { num: 2, title: 'Speaker Isolation', sub: 'Filters machinery noise' },
-            { num: 3, title: 'Speech-to-Text', sub: 'Auto English translate' },
-            { num: 4, title: 'Safety Pipeline', sub: 'Precursor & weak signals' }
-          ].map((st, i) => (
-            <div 
-              key={st.num} 
-              className={`flex items-center gap-2 ${stepStatus >= st.num ? 'text-orange-950 font-bold' : 'text-slate-400 font-medium'}`}
-            >
-              <span className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-black ${
-                stepStatus >= st.num ? 'bg-[#FF5A36] text-white shadow-xs' : 'bg-stone-200 text-slate-500'
-              }`}>
-                {st.num}
-              </span>
-              <span className="hidden sm:inline text-[11px]">{st.title}</span>
-              {i < 3 && <span className="text-stone-300 hidden md:inline">&rarr;</span>}
-            </div>
-          ))}
         </div>
 
         {/* Modal Body */}
@@ -321,21 +295,8 @@ export default function VoiceReportingModal({
             </div>
           </div>
 
-          {/* STEP 2: Target Speaker Isolation & Mic Action */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 text-white space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-850">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-xs font-mono font-bold text-emerald-400">
-                  🎯 AI TARGET SPEAKER ISOLATION ACTIVE
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono text-emerald-300 bg-emerald-950/80 border border-emerald-800 px-2 py-0.5 rounded">
-                  85Hz–3.4kHz Vocal Bandpass (-18dB Noise Cut)
-                </span>
-              </div>
-            </div>
+          {/* Mic Action */}
+          <div className="p-4 sm:p-5 rounded-2xl border border-stone-200 bg-[#FAF8F5] space-y-4">
 
             {/* Central Microphone Button & Pulsing Visualizer */}
             <div className="flex flex-col items-center justify-center py-4 space-y-3">
@@ -362,12 +323,14 @@ export default function VoiceReportingModal({
               </button>
 
               <div className="text-center">
-                <div className="text-sm font-black text-white">
+                <div className="text-sm font-black text-slate-900">
                   {isListening ? 'Listening & Isolating Your Voice...' : 'Tap to Start Speaking'}
                 </div>
-                <div className="text-xs text-slate-400 font-mono mt-0.5">
-                  {isListening ? 'Speak freely in Telugu, Hindi, or English' : 'AI prioritizes your voice over nearby background noise'}
-                </div>
+                {isListening && (
+                  <div className="text-xs text-slate-500 font-mono mt-0.5">
+                    Speak freely in Telugu, Hindi, or English
+                  </div>
+                )}
               </div>
 
               {/* Live Audio Spectrum Bar */}
