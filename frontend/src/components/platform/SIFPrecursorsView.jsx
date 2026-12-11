@@ -950,21 +950,11 @@ export default function SIFPrecursorsView({ onNavigate }) {
               </div>
 
               {/* Status Selector: Complete, Incomplete, Under Review */}
-              <div className="space-y-1.5">
-                <label className="font-bold text-slate-800 block uppercase tracking-wider text-[11px]">
-                  Audit Status
-                </label>
-                {editingPrecursor.status === 'Complete' ? (
-                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-800 flex items-center gap-2.5">
-                    <Lock className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <div>
-                      <span className="font-bold block">Status: Complete (Finalized & Locked)</span>
-                      <p className="text-[11px] text-emerald-700 mt-0.5">
-                        This record has been signed off as Complete. Per audit governance, finalized findings cannot be moved back to Incomplete or Under Review.
-                      </p>
-                    </div>
-                  </div>
-                ) : (
+              {editingPrecursor.status !== 'Complete' && (
+                <div className="space-y-1.5">
+                  <label className="font-bold text-slate-800 block uppercase tracking-wider text-[11px]">
+                    Audit Status
+                  </label>
                   <div className="grid grid-cols-3 gap-2">
                     {['Complete', 'Incomplete', 'Under Review'].map((status) => (
                       <button
@@ -983,8 +973,8 @@ export default function SIFPrecursorsView({ onNavigate }) {
                       </button>
                     ))}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* Category & Operating Unit */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
