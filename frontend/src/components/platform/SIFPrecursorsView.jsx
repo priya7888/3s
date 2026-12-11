@@ -712,53 +712,50 @@ export default function SIFPrecursorsView({ onNavigate }) {
             return (
               <div
                 key={p.precursor_id || p.id}
-                className="rounded-2xl bg-white border border-[#EAE6E1] hover:border-orange-300 p-6 shadow-sm space-y-4 transition-all duration-300 text-slate-800"
+                className="rounded-xl bg-white border border-[#EAE6E1] hover:border-orange-300 px-5 py-3.5 shadow-sm space-y-2.5 transition-all duration-300 text-slate-800"
               >
-                {/* Header Row: Controls */}
-                {isAdmin && (
-                  <div className="flex items-center justify-end gap-3">
-                    {/* Top Right: Edit Precursor button (Admin Only) */}
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(p)}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer"
-                    >
-                      <Edit3 className="w-3.5 h-3.5 text-[#FF5A36]" />
-                      <span>Edit Record</span>
-                    </button>
-                  </div>
-                )}
-
-                {/* Headline Title & Action Button (Exact Weak Signals Format) */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug">
+                {/* Headline Title & Action Buttons */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-snug">
                     {p.title}
                   </h3>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDossierReport({
-                      id: p.id,
-                      report_reference: p.precursor_id,
-                      identified_hazard: p.title,
-                      statement: p.short_description,
-                      recommended_action: p.engineering_mandate,
-                      energy_source: p.category,
-                      sif_precursor_assessment: p.isSIF ? 'YES' : 'NO',
-                      isSIF: Boolean(p.isSIF),
-                      risk_level: p.risk_score >= 80 ? 'Critical' : 'High',
-                      location: p.unit || 'Operating Unit',
-                      report_type: 'SIF Precursor Record',
-                      report_date: p.detection_date || '2026-09-08'
-                    })}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#FF6B4A] to-[#FF5A36] hover:from-[#ff5934] hover:to-[#e64a27] text-white font-bold text-xs shadow-md shadow-orange-500/20 shrink-0 cursor-pointer flex items-center gap-1.5 transition-all self-start sm:self-auto"
-                  >
-                    <span>View Details</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(p)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5 text-[#FF5A36]" />
+                        <span>Edit Record</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDossierReport({
+                        id: p.id,
+                        report_reference: p.precursor_id,
+                        identified_hazard: p.title,
+                        statement: p.short_description,
+                        recommended_action: p.engineering_mandate,
+                        energy_source: p.category,
+                        sif_precursor_assessment: p.isSIF ? 'YES' : 'NO',
+                        isSIF: Boolean(p.isSIF),
+                        risk_level: p.risk_score >= 80 ? 'Critical' : 'High',
+                        location: p.unit || 'Operating Unit',
+                        report_type: 'SIF Precursor Record',
+                        report_date: p.detection_date || '2026-09-08'
+                      })}
+                      className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6B4A] to-[#FF5A36] hover:from-[#ff5934] hover:to-[#e64a27] text-white font-bold text-xs shadow-md shadow-orange-500/20 shrink-0 cursor-pointer flex items-center gap-1.5 transition-all"
+                    >
+                      <span>View Details</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Quick Status Change Controls */}
-                <div className="pt-3 border-t border-stone-100 flex items-center justify-end">
+                <div className="pt-2.5 border-t border-stone-100 flex items-center justify-end">
                   {/* 1-Click Status Toggles: Admin Only. Read-Only Locked Status for Normal Users */}
                   {isAdmin ? (
                     <div className="flex items-center gap-1.5 shrink-0">
