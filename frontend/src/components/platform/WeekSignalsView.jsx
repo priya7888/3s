@@ -1352,7 +1352,7 @@ export default function WeekSignalsView({ onNavigate }) {
                       {(currentStatus === 'Completed' || currentStatus === 'Complete') ? (
                         <>
                           <Lock className="w-3.5 h-3.5 text-emerald-700" />
-                          <span>Complete (Locked)</span>
+                          <span>Complete</span>
                         </>
                       ) : (currentStatus === 'Under Review' || currentStatus === 'Under-Review') ? (
                         <>

@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from ..models.safety_report import SafetyReport, AnalysisStatusEnum
 from ..models.ai_analysis import AIAnalysis
 from ..models.user import User
+from ..dependencies import is_admin_user
 from ..ai_services.ai_service import analyze_safety_report
 from ..schemas.ai_analysis import AIAnalysisResponse, AIAnalysisRequest, AIAnalysisExecuteResponse
 from ..schemas.safety_report import SafetyReportCreate
@@ -123,8 +124,10 @@ def execute_ai_analysis(db: Session, report: SafetyReport) -> AIAnalysis:
         db.commit()
         raise e
 
-def get_organization_analyses(db: Session, org_id: str):
-    """Retrieves all completed AI analyses for the organization."""
+def get_organization_analyses(db: Session, org_id: Optional[str]):
+    """Retrieves all completed AI analyses (across all organizations when org_id is None)."""
+    if org_id is None:
+        return db.query(AIAnalysis).all()
     return db.query(AIAnalysis).filter(AIAnalysis.organization_id == org_id).all()
 
 def execute_direct_analysis(
@@ -392,7 +395,8 @@ def execute_direct_analysis(
     )
 
 
-    duplicate = find_duplicate_report(db, current_user.organization_id, report_create)
+    dup_org_id = None if is_admin_user(current_user) else current_user.organization_id
+    duplicate = find_duplicate_report(db, dup_org_id, report_create)
     is_duplicate = False
     if duplicate:
         report = duplicate

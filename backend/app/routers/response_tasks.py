@@ -4,7 +4,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from ..database import get_db
-from ..dependencies import get_current_user
+from ..dependencies import get_current_user, is_admin_user
 from ..models.user import User
 from ..models.safety_report import SafetyReport
 from ..models.ai_analysis import AIAnalysis
@@ -143,8 +143,10 @@ def get_response_tasks(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Fetches all response tasks filtered by user organization, department, and status."""
-    query = db.query(ResponseTask).filter(ResponseTask.organization_id == current_user.organization_id)
+    """Fetches all response tasks filtered by user organization (or all organizations for Admins), department, and status."""
+    query = db.query(ResponseTask)
+    if not is_admin_user(current_user):
+        query = query.filter(ResponseTask.organization_id == current_user.organization_id)
 
     if department and department != "ALL":
         query = query.filter(ResponseTask.department == department)
@@ -163,10 +165,10 @@ def get_task_recommendation(
     current_user: User = Depends(get_current_user)
 ):
     """Returns AI-recommended response departments for a given safety incident report."""
-    report = db.query(SafetyReport).filter(
-        SafetyReport.id == report_id,
-        SafetyReport.organization_id == current_user.organization_id
-    ).first()
+    rep_q = db.query(SafetyReport).filter(SafetyReport.id == report_id)
+    if not is_admin_user(current_user):
+        rep_q = rep_q.filter(SafetyReport.organization_id == current_user.organization_id)
+    report = rep_q.first()
     if not report:
         raise HTTPException(status_code=404, detail="Safety report not found in this organization.")
 
@@ -179,7 +181,10 @@ def get_task_kpis(
     current_user: User = Depends(get_current_user)
 ):
     """Returns organization-level CAPA and response task metrics."""
-    tasks = db.query(ResponseTask).filter(ResponseTask.organization_id == current_user.organization_id).all()
+    task_q = db.query(ResponseTask)
+    if not is_admin_user(current_user):
+        task_q = task_q.filter(ResponseTask.organization_id == current_user.organization_id)
+    tasks = task_q.all()
     
     total = len(tasks)
     unassigned = sum(1 for t in tasks if t.status in ["UNASSIGNED", "ASSIGNED"])
@@ -212,10 +217,10 @@ def create_response_task(
     Admin assigns a corrective action task to a response department.
     Supports creating multiple linked tasks under a single incident.
     """
-    report = db.query(SafetyReport).filter(
-        SafetyReport.id == payload.report_id,
-        SafetyReport.organization_id == current_user.organization_id
-    ).first()
+    rep_q = db.query(SafetyReport).filter(SafetyReport.id == payload.report_id)
+    if not is_admin_user(current_user):
+        rep_q = rep_q.filter(SafetyReport.organization_id == current_user.organization_id)
+    report = rep_q.first()
     if not report:
         raise HTTPException(status_code=404, detail="Safety report not found in this organization.")
 
@@ -230,7 +235,7 @@ def create_response_task(
     new_task = ResponseTask(
         task_reference=task_ref,
         report_id=payload.report_id,
-        organization_id=current_user.organization_id,
+        organization_id=report.organization_id,
         department=payload.department,
         title=payload.title,
         description=payload.description,
@@ -261,10 +266,10 @@ def accept_task_atomically(
     A responder claims the task. If already accepted by another user,
     rejects with HTTP 409 Conflict. Once claimed, other responders cannot accept it.
     """
-    task = db.query(ResponseTask).filter(
-        ResponseTask.id == task_id,
-        ResponseTask.organization_id == current_user.organization_id
-    ).first()
+    task_q = db.query(ResponseTask).filter(ResponseTask.id == task_id)
+    if not is_admin_user(current_user):
+        task_q = task_q.filter(ResponseTask.organization_id == current_user.organization_id)
+    task = task_q.first()
     if not task:
         raise HTTPException(status_code=404, detail="Response task not found.")
 
@@ -295,10 +300,10 @@ def submit_task_for_verification(
     Responder reports work completion, uploads evidence notes and documentation,
     and submits for official Admin / Verifier sign-off.
     """
-    task = db.query(ResponseTask).filter(
-        ResponseTask.id == task_id,
-        ResponseTask.organization_id == current_user.organization_id
-    ).first()
+    task_q = db.query(ResponseTask).filter(ResponseTask.id == task_id)
+    if not is_admin_user(current_user):
+        task_q = task_q.filter(ResponseTask.organization_id == current_user.organization_id)
+    task = task_q.first()
     if not task:
         raise HTTPException(status_code=404, detail="Response task not found.")
 
@@ -336,10 +341,10 @@ def verify_task_by_admin(
     - If decision == 'APPROVE': Marks task VERIFIED. If all linked tasks for the incident are verified, officially CLOSES the parent incident report.
     - If decision == 'REWORK': Records required rework notes and returns task to response team for correction.
     """
-    task = db.query(ResponseTask).filter(
-        ResponseTask.id == task_id,
-        ResponseTask.organization_id == current_user.organization_id
-    ).first()
+    task_q = db.query(ResponseTask).filter(ResponseTask.id == task_id)
+    if not is_admin_user(current_user):
+        task_q = task_q.filter(ResponseTask.organization_id == current_user.organization_id)
+    task = task_q.first()
     if not task:
         raise HTTPException(status_code=404, detail="Response task not found.")
 
@@ -354,8 +359,7 @@ def verify_task_by_admin(
         # Check multi-task coordination rule:
         # Incident can ONLY be closed when ALL sibling tasks are verified!
         all_sibling_tasks = db.query(ResponseTask).filter(
-            ResponseTask.report_id == task.report_id,
-            ResponseTask.organization_id == current_user.organization_id
+            ResponseTask.report_id == task.report_id
         ).all()
 
         all_verified = all(t.status == "VERIFIED" for t in all_sibling_tasks)

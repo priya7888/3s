@@ -50,3 +50,13 @@ def get_current_user(
         )
     
     return user
+
+def is_admin_user(user: Optional[User]) -> bool:
+    """Returns True if the authenticated user has an administrative or auditor role."""
+    if not user:
+        return False
+    role = (user.role or "").strip().upper()
+    if role == "NORMAL_USER":
+        return False
+    email = (user.email or "").strip().lower()
+    return role in ["ADMINISTRATOR", "CHIEF_HSE_AUDITOR", "ADMIN"] or "admin" in email

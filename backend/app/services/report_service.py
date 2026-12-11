@@ -8,6 +8,7 @@ from ..models.safety_report import SafetyReport, AnalysisStatusEnum
 from ..models.ai_analysis import AIAnalysis
 from ..models.user import User
 from ..schemas.safety_report import SafetyReportCreate, SafetyReportListItem
+from ..dependencies import is_admin_user
 
 _report_id_lock = threading.Lock()
 
@@ -83,21 +84,17 @@ def get_organization_reports(
     analysis_status: Optional[str] = None,
     user: Optional[User] = None
 ) -> List[SafetyReportListItem]:
-    """Retrieves reports strictly scoped by role: Normal Users only see their own; Admins see their allocated workers' reports."""
-    query = db.query(SafetyReport).filter(SafetyReport.organization_id == org_id)
-
-    # Scoped segregation:
-    if user:
-        is_admin = user.role in ["ADMINISTRATOR", "CHIEF_HSE_AUDITOR", "ADMIN"] or "admin" in user.email.lower()
-        if not is_admin:
-            # Field Worker: strictly sees only their own reports
-            query = query.filter(SafetyReport.user_id == user.id)
-        else:
-            # Respective Admin: sees reports submitted by their allocated workers or themselves
-            query = query.filter(
-                (SafetyReport.assigned_admin_id == user.id) | 
-                (SafetyReport.user_id == user.id)
-            )
+    """Retrieves reports scoped by role: Workers see only their own; every Admin sees all worker and admin reports."""
+    if user and is_admin_user(user):
+        query = db.query(SafetyReport)
+    elif user:
+        # Field Worker: strictly sees only their own reports
+        query = db.query(SafetyReport).filter(
+            SafetyReport.organization_id == org_id,
+            SafetyReport.user_id == user.id
+        )
+    else:
+        query = db.query(SafetyReport).filter(SafetyReport.organization_id == org_id)
 
     if report_type and report_type.upper() != "ALL":
         query = query.filter(SafetyReport.report_type == report_type.upper())
@@ -182,8 +179,10 @@ def get_organization_reports(
     return result
 
 
-def get_report_by_id(db: Session, report_id: int, org_id: str) -> Optional[SafetyReport]:
-    """Gets safety report ensuring strict organization ownership."""
+def get_report_by_id(db: Session, report_id: int, org_id: str, user: Optional[User] = None) -> Optional[SafetyReport]:
+    """Gets safety report, allowing any Admin to access any report and scoping non-admins to their organization."""
+    if user and is_admin_user(user):
+        return db.query(SafetyReport).filter(SafetyReport.id == report_id).first()
     return db.query(SafetyReport).filter(
         SafetyReport.id == report_id,
         SafetyReport.organization_id == org_id
@@ -191,12 +190,12 @@ def get_report_by_id(db: Session, report_id: int, org_id: str) -> Optional[Safet
 
 def find_duplicate_report(
     db: Session,
-    org_id: str,
+    org_id: Optional[str],
     report_data: SafetyReportCreate
 ) -> Optional[SafetyReport]:
     """
     Finds an existing report in the database matching the composite duplicate key:
-    organization_id + report_date + normalized location + normalized report_type + normalized description.
+    (optional organization_id) + report_date + normalized location + normalized report_type + normalized description.
     """
     clean_date = report_data.report_date.strip()
     norm_type = report_data.report_type.upper().replace("-", "_").replace(" ", "_")
@@ -207,12 +206,14 @@ def find_duplicate_report(
     norm_target_desc = " ".join(report_data.description.strip().lower().split())
     norm_target_ctx = " ".join((report_data.additional_context or "").strip().lower().split())
 
-    # Filter by indexed fields first: organization_id, report_date, report_type
-    candidates = db.query(SafetyReport).filter(
-        SafetyReport.organization_id == org_id,
+    # Filter by indexed fields first: (optional organization_id), report_date, report_type
+    query = db.query(SafetyReport).filter(
         SafetyReport.report_date == clean_date,
         SafetyReport.report_type == norm_type
-    ).all()
+    )
+    if org_id is not None:
+        query = query.filter(SafetyReport.organization_id == org_id)
+    candidates = query.all()
 
     for candidate in candidates:
         candidate_loc = " ".join((candidate.location or "").strip().lower().split())

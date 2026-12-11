@@ -9,7 +9,7 @@ from ..models.safety_report import SafetyReport
 from ..models.ai_analysis import AIAnalysis
 from ..models.feedback import Feedback
 from ..models.weak_signal import WeakSignal
-from ..dependencies import get_current_user
+from ..dependencies import get_current_user, is_admin_user
 
 router = APIRouter(prefix="/api/dashboard", tags=["Dashboard Intelligence"])
 
@@ -23,73 +23,81 @@ def get_dashboard_data(
     authenticated organization. No hardcoded or fake data.
     """
     org_id = current_user.organization_id
+    admin_access = is_admin_user(current_user)
+
+    def scope(query, model):
+        return query if admin_access else query.filter(model.organization_id == org_id)
 
     completed_statuses = ["Completed", "Complete", "Closed"]
 
     # Subqueries for feedback-reviewed reports
-    feedback_report_ids = db.query(Feedback.report_id).filter(
-        Feedback.organization_id == org_id
-    ).subquery()
+    feedback_report_ids = scope(db.query(Feedback.report_id), Feedback).subquery()
 
-    completed_feedback_report_ids = db.query(Feedback.report_id).filter(
-        Feedback.organization_id == org_id,
-        Feedback.review_status == "COMPLETED"
+    completed_feedback_report_ids = scope(
+        db.query(Feedback.report_id).filter(Feedback.review_status == "COMPLETED"),
+        Feedback
     ).subquery()
 
     # 1. Total Safety Reports
-    total_reports = db.query(SafetyReport).filter(SafetyReport.organization_id == org_id).count()
+    total_reports = scope(db.query(SafetyReport), SafetyReport).count()
 
     # 1b. Completed & Pending Reports (strictly from DB records)
-    completed_reports = db.query(SafetyReport).filter(
-        SafetyReport.organization_id == org_id,
-        (SafetyReport.status.in_(completed_statuses)) | (SafetyReport.id.in_(completed_feedback_report_ids))
+    completed_reports = scope(
+        db.query(SafetyReport).filter(
+            (SafetyReport.status.in_(completed_statuses)) | (SafetyReport.id.in_(completed_feedback_report_ids))
+        ),
+        SafetyReport
     ).count()
     pending_reports = max(0, total_reports - completed_reports)
 
     # 2. Completed Analysis Count
-    completed_analysis = db.query(SafetyReport).filter(
-        SafetyReport.organization_id == org_id,
-        SafetyReport.analysis_status == "COMPLETED"
+    completed_analysis = scope(
+        db.query(SafetyReport).filter(SafetyReport.analysis_status == "COMPLETED"),
+        SafetyReport
     ).count()
 
     # 3. Potential SIF Findings Count
-    potential_sif_findings = db.query(func.count(func.distinct(SafetyReport.id))).join(AIAnalysis).filter(
-        SafetyReport.organization_id == org_id,
-        AIAnalysis.sif_precursor_assessment == "YES"
+    potential_sif_findings = scope(
+        db.query(func.count(func.distinct(SafetyReport.id))).join(AIAnalysis).filter(
+            AIAnalysis.sif_precursor_assessment == "YES"
+        ),
+        SafetyReport
     ).scalar() or 0
 
-    sif_precursors_awaiting_review = db.query(func.count(func.distinct(SafetyReport.id))).join(AIAnalysis).filter(
-        SafetyReport.organization_id == org_id,
-        AIAnalysis.sif_precursor_assessment == "YES",
-        ~SafetyReport.status.in_(completed_statuses),
-        ~SafetyReport.id.in_(feedback_report_ids)
+    sif_precursors_awaiting_review = scope(
+        db.query(func.count(func.distinct(SafetyReport.id))).join(AIAnalysis).filter(
+            AIAnalysis.sif_precursor_assessment == "YES",
+            ~SafetyReport.status.in_(completed_statuses),
+            ~SafetyReport.id.in_(feedback_report_ids)
+        ),
+        SafetyReport
     ).scalar() or 0
 
-    sif_precursors_completed = db.query(func.count(func.distinct(SafetyReport.id))).join(AIAnalysis).filter(
-        SafetyReport.organization_id == org_id,
-        AIAnalysis.sif_precursor_assessment == "YES",
-        (SafetyReport.status.in_(completed_statuses)) | (SafetyReport.id.in_(completed_feedback_report_ids))
+    sif_precursors_completed = scope(
+        db.query(func.count(func.distinct(SafetyReport.id))).join(AIAnalysis).filter(
+            AIAnalysis.sif_precursor_assessment == "YES",
+            (SafetyReport.status.in_(completed_statuses)) | (SafetyReport.id.in_(completed_feedback_report_ids))
+        ),
+        SafetyReport
     ).scalar() or 0
 
     # 4. Awaiting Review Count: Completed analyses not yet completed or reviewed
-    awaiting_review = db.query(SafetyReport).filter(
-        SafetyReport.organization_id == org_id,
-        SafetyReport.analysis_status == "COMPLETED",
-        ~SafetyReport.status.in_(completed_statuses),
-        ~SafetyReport.id.in_(feedback_report_ids)
+    awaiting_review = scope(
+        db.query(SafetyReport).filter(
+            SafetyReport.analysis_status == "COMPLETED",
+            ~SafetyReport.status.in_(completed_statuses),
+            ~SafetyReport.id.in_(feedback_report_ids)
+        ),
+        SafetyReport
     ).count()
 
     # 4b. Dynamic Weak Signals Count
-    weak_signals_count = db.query(WeakSignal).filter(
-        WeakSignal.organization_id == org_id
-    ).count()
+    weak_signals_count = scope(db.query(WeakSignal), WeakSignal).count()
 
     # 5. Report Distribution by report_type
-    distribution_query = db.query(
-        SafetyReport.report_type,
-        func.count(SafetyReport.id).label("count")
-    ).filter(
-        SafetyReport.organization_id == org_id
+    distribution_query = scope(
+        db.query(SafetyReport.report_type, func.count(SafetyReport.id).label("count")),
+        SafetyReport
     ).group_by(SafetyReport.report_type).all()
 
     type_labels = {
@@ -108,11 +116,9 @@ def get_dashboard_data(
     ]
 
     # 6. Reporting Trend over time (grouped by report_date)
-    trend_query = db.query(
-        SafetyReport.report_date,
-        func.count(SafetyReport.id).label("count")
-    ).filter(
-        SafetyReport.organization_id == org_id
+    trend_query = scope(
+        db.query(SafetyReport.report_date, func.count(SafetyReport.id).label("count")),
+        SafetyReport
     ).group_by(SafetyReport.report_date).order_by(SafetyReport.report_date.asc()).all()
 
     reporting_trend = [
@@ -121,11 +127,9 @@ def get_dashboard_data(
     ]
 
     # 7. SIF Assessment Distribution
-    sif_dist_query = db.query(
-        AIAnalysis.sif_precursor_assessment,
-        func.count(AIAnalysis.id).label("count")
-    ).filter(
-        AIAnalysis.organization_id == org_id
+    sif_dist_query = scope(
+        db.query(AIAnalysis.sif_precursor_assessment, func.count(AIAnalysis.id).label("count")),
+        AIAnalysis
     ).group_by(AIAnalysis.sif_precursor_assessment).all()
 
     sif_labels = {
@@ -142,12 +146,11 @@ def get_dashboard_data(
     ]
 
     # 8. Common Hazards Identified
-    hazards_query = db.query(
-        AIAnalysis.identified_hazard,
-        func.count(AIAnalysis.id).label("count")
-    ).filter(
-        AIAnalysis.organization_id == org_id,
-        AIAnalysis.identified_hazard != None
+    hazards_query = scope(
+        db.query(AIAnalysis.identified_hazard, func.count(AIAnalysis.id).label("count")).filter(
+            AIAnalysis.identified_hazard != None
+        ),
+        AIAnalysis
     ).group_by(AIAnalysis.identified_hazard).order_by(func.count(AIAnalysis.id).desc()).limit(8).all()
 
     common_hazards = [
@@ -156,12 +159,11 @@ def get_dashboard_data(
     ]
 
     # 9. Safety Reports by Location
-    location_query = db.query(
-        SafetyReport.location,
-        func.count(SafetyReport.id).label("count")
-    ).filter(
-        SafetyReport.organization_id == org_id,
-        SafetyReport.location != None
+    location_query = scope(
+        db.query(SafetyReport.location, func.count(SafetyReport.id).label("count")).filter(
+            SafetyReport.location != None
+        ),
+        SafetyReport
     ).group_by(SafetyReport.location).order_by(func.count(SafetyReport.id).desc()).limit(8).all()
 
     reports_by_location = [
@@ -170,9 +172,7 @@ def get_dashboard_data(
     ]
 
     # 10. Recent Safety Reports (latest 6)
-    recent_query = db.query(SafetyReport).filter(
-        SafetyReport.organization_id == org_id
-    ).order_by(SafetyReport.created_at.desc()).limit(6).all()
+    recent_query = scope(db.query(SafetyReport), SafetyReport).order_by(SafetyReport.created_at.desc()).limit(6).all()
 
     recent_reports = [
         {
@@ -190,9 +190,11 @@ def get_dashboard_data(
     ]
 
     # 11. Potential SIF Precursor Findings List (sif_precursor_assessment = YES)
-    sif_findings_query = db.query(SafetyReport).join(AIAnalysis).filter(
-        SafetyReport.organization_id == org_id,
-        AIAnalysis.sif_precursor_assessment == "YES"
+    sif_findings_query = scope(
+        db.query(SafetyReport).join(AIAnalysis).filter(
+            AIAnalysis.sif_precursor_assessment == "YES"
+        ),
+        SafetyReport
     ).order_by(SafetyReport.created_at.desc()).limit(6).all()
 
     potential_sif_findings_list = []
@@ -214,11 +216,13 @@ def get_dashboard_data(
         })
 
     # 12. Reports Awaiting Review (Analysis = COMPLETED, not Completed, and Feedback does not exist)
-    awaiting_query = db.query(SafetyReport).filter(
-        SafetyReport.organization_id == org_id,
-        SafetyReport.analysis_status == "COMPLETED",
-        ~SafetyReport.status.in_(completed_statuses),
-        ~SafetyReport.id.in_(feedback_report_ids)
+    awaiting_query = scope(
+        db.query(SafetyReport).filter(
+            SafetyReport.analysis_status == "COMPLETED",
+            ~SafetyReport.status.in_(completed_statuses),
+            ~SafetyReport.id.in_(feedback_report_ids)
+        ),
+        SafetyReport
     ).order_by(SafetyReport.created_at.desc()).limit(6).all()
 
     reports_awaiting_review = [
@@ -271,10 +275,16 @@ def reset_baseline_data(
     Returning system to a clean zero-baseline cold start for both admin and users.
     """
     org_id = current_user.organization_id
-    db.query(Feedback).filter(Feedback.organization_id == org_id).delete(synchronize_session=False)
-    db.query(AIAnalysis).filter(AIAnalysis.organization_id == org_id).delete(synchronize_session=False)
-    db.query(WeakSignal).filter(WeakSignal.organization_id == org_id).delete(synchronize_session=False)
-    db.query(SafetyReport).filter(SafetyReport.organization_id == org_id).delete(synchronize_session=False)
+    if is_admin_user(current_user):
+        db.query(Feedback).delete(synchronize_session=False)
+        db.query(AIAnalysis).delete(synchronize_session=False)
+        db.query(WeakSignal).delete(synchronize_session=False)
+        db.query(SafetyReport).delete(synchronize_session=False)
+    else:
+        db.query(Feedback).filter(Feedback.organization_id == org_id).delete(synchronize_session=False)
+        db.query(AIAnalysis).filter(AIAnalysis.organization_id == org_id).delete(synchronize_session=False)
+        db.query(WeakSignal).filter(WeakSignal.organization_id == org_id).delete(synchronize_session=False)
+        db.query(SafetyReport).filter(SafetyReport.organization_id == org_id).delete(synchronize_session=False)
     db.commit()
 
     return {

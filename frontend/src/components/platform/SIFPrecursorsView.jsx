@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Zap, 
-  ShieldAlert, 
-  AlertTriangle, 
-  CheckCircle2, 
+import {
+  Zap,
+  ShieldAlert,
+  AlertTriangle,
+  CheckCircle2,
   XCircle,
-  Clock, 
-  Layers, 
-  Activity, 
+  Clock,
+  Layers,
+  Activity,
   ArrowRight,
   TrendingUp,
   TrendingDown,
@@ -50,12 +50,12 @@ import {
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import FullAnalysisModal from './FullAnalysisModal';
-import { 
-  getStoreState, 
-  updatePrecursorStatus as storeUpdatePrecursorStatus, 
-  updatePrecursorDetails as storeUpdatePrecursorDetails, 
-  subscribeSafetyStore, 
-  clearAllSafetyData 
+import {
+  getStoreState,
+  updatePrecursorStatus as storeUpdatePrecursorStatus,
+  updatePrecursorDetails as storeUpdatePrecursorDetails,
+  subscribeSafetyStore,
+  clearAllSafetyData
 } from '../../services/safetyStore';
 
 // Storage key for admin precursor modifications
@@ -67,11 +67,11 @@ const DEFAULT_PRECURSORS = [];
 export default function SIFPrecursorsView({ onNavigate }) {
   const { user } = useAuth();
   const isAdmin = Boolean(
-    (user?.is_admin || 
-     user?.role === 'ADMINISTRATOR' || 
-     user?.role === 'CHIEF_HSE_AUDITOR' ||
-     user?.role_name === 'Administrator' || 
-     (user?.email && user.email.toLowerCase().includes('admin'))) &&
+    (user?.is_admin ||
+      user?.role === 'ADMINISTRATOR' ||
+      user?.role === 'CHIEF_HSE_AUDITOR' ||
+      user?.role_name === 'Administrator' ||
+      (user?.email && user.email.toLowerCase().includes('admin'))) &&
     user?.role !== 'NORMAL_USER' &&
     !user?.email?.toLowerCase().includes('user')
   );
@@ -116,7 +116,7 @@ export default function SIFPrecursorsView({ onNavigate }) {
     try {
       setLoading(true);
       setFetchError(null);
-      
+
       const [backendPrecursors, backendMetrics] = await Promise.all([
         api.getSIFPrecursors(),
         api.getDashboardData()
@@ -155,7 +155,7 @@ export default function SIFPrecursorsView({ onNavigate }) {
         .then(data => {
           if (data) setDashboardMetrics(data);
         })
-        .catch(() => {});
+        .catch(() => { });
     });
     return unsubscribe;
   }, []);
@@ -401,10 +401,10 @@ export default function SIFPrecursorsView({ onNavigate }) {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const match = (p.title || '').toLowerCase().includes(q) ||
-                    (p.category || '').toLowerCase().includes(q) ||
-                    (p.precursor_id || '').toLowerCase().includes(q) ||
-                    (p.unit || '').toLowerCase().includes(q) ||
-                    (p.engineering_mandate || '').toLowerCase().includes(q);
+        (p.category || '').toLowerCase().includes(q) ||
+        (p.precursor_id || '').toLowerCase().includes(q) ||
+        (p.unit || '').toLowerCase().includes(q) ||
+        (p.engineering_mandate || '').toLowerCase().includes(q);
       if (!match) return false;
     }
 
@@ -425,14 +425,13 @@ export default function SIFPrecursorsView({ onNavigate }) {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-8 max-w-[1600px] mx-auto text-slate-800 animate-in fade-in duration-200 select-none">
-      
+
       {/* Toast Notification */}
       {toastMessage && (
-        <div className={`fixed top-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-sm animate-in slide-in-from-top duration-300 ${
-          toastMessage.type === 'success' 
-            ? 'bg-slate-900 text-white border-[#FF5A36]' 
-            : 'bg-rose-900 text-white border-rose-700'
-        }`}>
+        <div className={`fixed top-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-sm animate-in slide-in-from-top duration-300 ${toastMessage.type === 'success'
+          ? 'bg-slate-900 text-white border-[#FF5A36]'
+          : 'bg-rose-900 text-white border-rose-700'
+          }`}>
           {toastMessage.type === 'success' ? (
             <CheckCircle2 className="w-5 h-5 text-[#FF5A36]" />
           ) : (
@@ -455,9 +454,8 @@ export default function SIFPrecursorsView({ onNavigate }) {
             <div>
               <h1 className="text-xl sm:text-2xl font-bold font-heading text-slate-900 tracking-tight flex items-center gap-2">
                 <span>{isAdmin ? 'Admin Safety Intelligence & SIF Command Center' : 'Safety Intelligence & SIF Precursor Registry'}</span>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider ${
-                  isAdmin ? 'bg-slate-900 text-white' : 'bg-sky-100 text-sky-800'
-                }`}>
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider ${isAdmin ? 'bg-slate-900 text-white' : 'bg-sky-100 text-sky-800'
+                  }`}>
                   {isAdmin ? 'Admin Authority' : 'Standard Read Access'}
                 </span>
               </h1>
@@ -495,15 +493,14 @@ export default function SIFPrecursorsView({ onNavigate }) {
 
       {/* ================= 1. DYNAMIC KPI CARDS (INCLUDING "HOW MANY STILL WANT HUMAN FEEDBACK") ================= */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        
+
         {/* Card 1: WANTS HUMAN FEEDBACK (HIGHLIGHTED) */}
-        <div 
+        <div
           onClick={() => setScopeFilter('WANTS_FEEDBACK')}
-          className={`p-5 rounded-2xl border transition-all cursor-pointer shadow-xs flex flex-col justify-between ${
-            scopeFilter === 'WANTS_FEEDBACK'
-              ? 'bg-gradient-to-br from-[#FFF5F2] to-white border-[#FF5A36] ring-2 ring-orange-400/20'
-              : 'bg-white border-[#EAE6E1] hover:border-orange-300'
-          }`}
+          className={`p-5 rounded-2xl border transition-all cursor-pointer shadow-xs flex flex-col justify-between ${scopeFilter === 'WANTS_FEEDBACK'
+            ? 'bg-gradient-to-br from-[#FFF5F2] to-white border-[#FF5A36] ring-2 ring-orange-400/20'
+            : 'bg-white border-[#EAE6E1] hover:border-orange-300'
+            }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
@@ -528,13 +525,12 @@ export default function SIFPrecursorsView({ onNavigate }) {
         </div>
 
         {/* Card 2: Total SIF Precursors */}
-        <div 
+        <div
           onClick={() => setScopeFilter('ALL')}
-          className={`p-5 rounded-2xl border transition-all cursor-pointer shadow-xs flex flex-col justify-between ${
-            scopeFilter === 'ALL'
-              ? 'bg-gradient-to-br from-slate-50 to-white border-slate-900 ring-2 ring-slate-400/20'
-              : 'bg-white border-[#EAE6E1] hover:border-slate-300'
-          }`}
+          className={`p-5 rounded-2xl border transition-all cursor-pointer shadow-xs flex flex-col justify-between ${scopeFilter === 'ALL'
+            ? 'bg-gradient-to-br from-slate-50 to-white border-slate-900 ring-2 ring-slate-400/20'
+            : 'bg-white border-[#EAE6E1] hover:border-slate-300'
+            }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
@@ -555,13 +551,12 @@ export default function SIFPrecursorsView({ onNavigate }) {
         </div>
 
         {/* Card 3: Complete / Resolved Findings */}
-        <div 
+        <div
           onClick={() => setScopeFilter('COMPLETE')}
-          className={`p-5 rounded-2xl border transition-all cursor-pointer shadow-xs flex flex-col justify-between ${
-            scopeFilter === 'COMPLETE'
-              ? 'bg-gradient-to-br from-emerald-50/50 to-white border-emerald-500 ring-2 ring-emerald-400/20'
-              : 'bg-white border-[#EAE6E1] hover:border-emerald-300'
-          }`}
+          className={`p-5 rounded-2xl border transition-all cursor-pointer shadow-xs flex flex-col justify-between ${scopeFilter === 'COMPLETE'
+            ? 'bg-gradient-to-br from-emerald-50/50 to-white border-emerald-500 ring-2 ring-emerald-400/20'
+            : 'bg-white border-[#EAE6E1] hover:border-emerald-300'
+            }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
@@ -605,7 +600,7 @@ export default function SIFPrecursorsView({ onNavigate }) {
       {/* ================= 3. FILTER BAR & SEARCH ================= */}
       <div className="rounded-2xl bg-white border border-[#EAE6E1] p-5 shadow-sm space-y-4 text-slate-800">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-          
+
           {/* Search Input */}
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -623,11 +618,10 @@ export default function SIFPrecursorsView({ onNavigate }) {
             <button
               type="button"
               onClick={() => setScopeFilter('ALL')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                scopeFilter === 'ALL'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-[#FBF9F6] border border-stone-200 text-slate-700 hover:bg-stone-100'
-              }`}
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${scopeFilter === 'ALL'
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'bg-[#FBF9F6] border border-stone-200 text-slate-700 hover:bg-stone-100'
+                }`}
             >
               All Records ({precursors.length})
             </button>
@@ -635,11 +629,10 @@ export default function SIFPrecursorsView({ onNavigate }) {
             <button
               type="button"
               onClick={() => setScopeFilter('WANTS_FEEDBACK')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                scopeFilter === 'WANTS_FEEDBACK'
-                  ? 'bg-[#FF5A36] text-white shadow-xs'
-                  : 'bg-[#FFF1EE] border border-[#FFE0D6] text-[#FF5A36] hover:bg-orange-100/70'
-              }`}
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${scopeFilter === 'WANTS_FEEDBACK'
+                ? 'bg-[#FF5A36] text-white shadow-xs'
+                : 'bg-[#FFF1EE] border border-[#FFE0D6] text-[#FF5A36] hover:bg-orange-100/70'
+                }`}
             >
               <Clock className="w-3.5 h-3.5" />
               <span>Wants Feedback ({wantsHumanFeedbackList.length})</span>
@@ -648,11 +641,10 @@ export default function SIFPrecursorsView({ onNavigate }) {
             <button
               type="button"
               onClick={() => setScopeFilter('ACTIVE_WEAK_SIGNALS')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                scopeFilter === 'ACTIVE_WEAK_SIGNALS'
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100'
-              }`}
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${scopeFilter === 'ACTIVE_WEAK_SIGNALS'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100'
+                }`}
             >
               <Activity className="w-3.5 h-3.5" />
               <span>Pending &amp; Incomplete Weak Signals ({activeWeakSignalsScopeList.length})</span>
@@ -661,11 +653,10 @@ export default function SIFPrecursorsView({ onNavigate }) {
             <button
               type="button"
               onClick={() => setScopeFilter('COMPLETE')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                scopeFilter === 'COMPLETE'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100'
-              }`}
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${scopeFilter === 'COMPLETE'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Complete ({completedList.length})</span>
@@ -719,140 +710,83 @@ export default function SIFPrecursorsView({ onNavigate }) {
             const isUnderReview = p.status === 'Under Review' || (!isComplete && !isIncomplete);
 
             return (
-              <div 
+              <div
                 key={p.precursor_id || p.id}
-                className="rounded-2xl bg-white border border-[#EAE6E1] hover:border-orange-300 p-6 shadow-sm space-y-4 transition-all duration-300 text-slate-800"
+                className="rounded-xl bg-white border border-[#EAE6E1] hover:border-orange-300 px-5 py-3.5 shadow-sm space-y-2.5 transition-all duration-300 text-slate-800"
               >
-                {/* Header Row: Badges & Controls */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-lg">
-                      {p.precursor_id}
-                    </span>
-
-                    {/* SIF Status Badge (Editable) */}
-                    {p.isSIF ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse" />
-                        SIF Precursor
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        Non-SIF Routine Observation
-                      </span>
-                    )}
-
-                    {/* Status Badge: Complete / Incomplete / Under Review */}
-                    {isComplete ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-                        <Check className="w-3 h-3 text-emerald-600" />
-                        Complete
-                      </span>
-                    ) : isIncomplete ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
-                        <X className="w-3 h-3 text-rose-600" />
-                        Incomplete (Action Needed)
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-amber-600" />
-                        Under Review (Wants Feedback)
-                      </span>
-                    )}
-
-                    {/* Risk Score */}
-                    <span className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold ${
-                      p.risk_score >= 80 
-                        ? 'bg-rose-100 text-rose-800' 
-                        : p.risk_score >= 60 
-                        ? 'bg-amber-100 text-amber-800' 
-                        : 'bg-emerald-100 text-emerald-800'
-                    }`}>
-                      Score: {p.risk_score || 85}/100
-                    </span>
-
-                    {/* Unit Tag */}
-                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-stone-100 text-slate-700">
-                      {p.unit || 'Unit 1'}
-                    </span>
-                  </div>
-
-                  {/* Top Right: Edit Precursor button (Admin Only) */}
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(p)}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer"
-                    >
-                      <Edit3 className="w-3.5 h-3.5 text-[#FF5A36]" />
-                      <span>Edit Record</span>
-                    </button>
-                  )}
-                </div>
-
-                {/* Headline Title & Action Button (Exact Weak Signals Format) */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug">
+                {/* Headline Title & Action Buttons */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-snug">
                     {p.title}
                   </h3>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDossierReport({
-                      id: p.id,
-                      report_reference: p.precursor_id,
-                      identified_hazard: p.title,
-                      statement: p.short_description,
-                      recommended_action: p.engineering_mandate,
-                      energy_source: p.category,
-                      sif_precursor_assessment: p.isSIF ? 'YES' : 'NO',
-                      isSIF: Boolean(p.isSIF),
-                      risk_level: p.risk_score >= 80 ? 'Critical' : 'High',
-                      location: p.unit || 'Operating Unit',
-                      report_type: 'SIF Precursor Record',
-                      report_date: p.detection_date || '2026-09-08'
-                    })}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#FF6B4A] to-[#FF5A36] hover:from-[#ff5934] hover:to-[#e64a27] text-white font-bold text-xs shadow-md shadow-orange-500/20 shrink-0 cursor-pointer flex items-center gap-1.5 transition-all self-start sm:self-auto"
-                  >
-                    <span>View Details</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(p)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5 text-[#FF5A36]" />
+                        <span>Edit Record</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDossierReport({
+                        id: p.id,
+                        report_reference: p.precursor_id,
+                        identified_hazard: p.title,
+                        statement: p.short_description,
+                        recommended_action: p.engineering_mandate,
+                        energy_source: p.category,
+                        sif_precursor_assessment: p.isSIF ? 'YES' : 'NO',
+                        isSIF: Boolean(p.isSIF),
+                        risk_level: p.risk_score >= 80 ? 'Critical' : 'High',
+                        location: p.unit || 'Operating Unit',
+                        report_type: 'SIF Precursor Record',
+                        report_date: p.detection_date || '2026-09-08'
+                      })}
+                      className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6B4A] to-[#FF5A36] hover:from-[#ff5934] hover:to-[#e64a27] text-white font-bold text-xs shadow-md shadow-orange-500/20 shrink-0 cursor-pointer flex items-center gap-1.5 transition-all"
+                    >
+                      <span>View Details</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Quick Status Change Controls */}
-                <div className="pt-3 border-t border-stone-100 flex items-center justify-end">
+                <div className="pt-2.5 border-t border-stone-100 flex items-center justify-end">
                   {/* 1-Click Status Toggles: Admin Only. Read-Only Locked Status for Normal Users */}
                   {isAdmin ? (
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-[10px] text-slate-400 uppercase font-mono mr-1">
                         {isComplete ? 'Audit:' : 'Mark:'}
                       </span>
-                      
+
                       <button
                         type="button"
                         onClick={() => !isComplete && handleQuickStatusChange(p.id, 'Complete')}
                         disabled={isComplete || updatingPrecursorIds.has(p.id)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                          isComplete
-                            ? 'bg-emerald-600 text-white shadow-xs cursor-default'
-                            : 'bg-stone-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-stone-200 cursor-pointer'
-                        }`}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${isComplete
+                          ? 'bg-emerald-600 text-white shadow-xs cursor-default'
+                          : 'bg-stone-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-stone-200 cursor-pointer'
+                          }`}
                         title={isComplete ? "Audit Finalized: Completed status is locked" : "Mark finding as Complete"}
                       >
                         <Check className="w-3 h-3" />
-                        <span>{isComplete ? 'Complete (Locked)' : 'Complete'}</span>
+                        <span>Complete</span>
                       </button>
 
                       <button
                         type="button"
                         disabled={isComplete}
                         onClick={() => handleQuickStatusChange(p.id, 'Incomplete')}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                          isComplete
-                            ? 'opacity-35 cursor-not-allowed bg-stone-100 text-slate-400 border border-stone-200'
-                            : isIncomplete
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${isComplete
+                          ? 'opacity-35 cursor-not-allowed bg-stone-100 text-slate-400 border border-stone-200'
+                          : isIncomplete
                             ? 'bg-rose-600 text-white shadow-xs cursor-pointer'
                             : 'bg-stone-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-stone-200 cursor-pointer'
-                        }`}
+                          }`}
                         title={isComplete ? "Finalized: Completed records cannot be changed back to Incomplete" : "Mark finding as Incomplete / Action Required"}
                       >
                         <X className="w-3 h-3" />
@@ -863,13 +797,12 @@ export default function SIFPrecursorsView({ onNavigate }) {
                         type="button"
                         disabled={isComplete}
                         onClick={() => handleQuickStatusChange(p.id, 'Under Review')}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                          isComplete
-                            ? 'opacity-35 cursor-not-allowed bg-stone-100 text-slate-400 border border-stone-200'
-                            : isUnderReview
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${isComplete
+                          ? 'opacity-35 cursor-not-allowed bg-stone-100 text-slate-400 border border-stone-200'
+                          : isUnderReview
                             ? 'bg-amber-600 text-white shadow-xs cursor-pointer'
                             : 'bg-stone-50 hover:bg-amber-50 text-slate-700 hover:text-amber-800 border border-stone-200 cursor-pointer'
-                        }`}
+                          }`}
                         title={isComplete ? "Finalized: Completed records cannot be changed back to Under Review" : "Hold for Under Review"}
                       >
                         <Clock className="w-3 h-3" />
@@ -880,9 +813,8 @@ export default function SIFPrecursorsView({ onNavigate }) {
                     <div className="flex items-center gap-2 shrink-0 self-end lg:self-auto px-3 py-1.5 rounded-lg bg-stone-100 border border-stone-200 text-slate-600 text-xs">
                       <Lock className="w-3.5 h-3.5 text-slate-400" />
                       <span className="font-semibold text-slate-500 uppercase tracking-wider text-[10px]">Review Status:</span>
-                      <span className={`font-bold ${
-                        isComplete ? 'text-emerald-700' : isIncomplete ? 'text-rose-700' : 'text-amber-700'
-                      }`}>
+                      <span className={`font-bold ${isComplete ? 'text-emerald-700' : isIncomplete ? 'text-rose-700' : 'text-amber-700'
+                        }`}>
                         {p.status || 'Under Review'}
                       </span>
                       <span className="text-[10px] text-slate-400 font-medium italic">(Admin Only)</span>
@@ -900,7 +832,7 @@ export default function SIFPrecursorsView({ onNavigate }) {
       {isAdmin && editingPrecursor && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-in fade-in duration-200 select-none">
           <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#EAE6E1] overflow-hidden flex flex-col max-h-[92vh] text-left text-slate-800 animate-in zoom-in-95 duration-200">
-            
+
             {/* Modal Header */}
             <div className="p-6 bg-[#FAF8F5] border-b border-[#EAE6E1] flex items-start justify-between gap-4">
               <div>
@@ -928,7 +860,7 @@ export default function SIFPrecursorsView({ onNavigate }) {
 
             {/* Modal Form */}
             <form onSubmit={handleSaveEdit} className="p-6 overflow-y-auto space-y-5 text-xs">
-              
+
               {/* Title Input */}
               <div className="space-y-1.5">
                 <label className="font-bold text-slate-800 block uppercase tracking-wider text-[11px]">
@@ -952,11 +884,10 @@ export default function SIFPrecursorsView({ onNavigate }) {
                   <button
                     type="button"
                     onClick={() => setEditForm({ ...editForm, isSIF: true })}
-                    className={`py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${
-                      editForm.isSIF
-                        ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
-                        : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-50'
-                    }`}
+                    className={`py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${editForm.isSIF
+                      ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                      : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-50'
+                      }`}
                   >
                     <ShieldAlert className="w-4 h-4" />
                     <span>SIF Precursor (High Threat)</span>
@@ -965,11 +896,10 @@ export default function SIFPrecursorsView({ onNavigate }) {
                   <button
                     type="button"
                     onClick={() => setEditForm({ ...editForm, isSIF: false })}
-                    className={`py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${
-                      !editForm.isSIF
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                        : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-50'
-                    }`}
+                    className={`py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${!editForm.isSIF
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                      : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-50'
+                      }`}
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Non-SIF Routine Observation</span>
@@ -983,11 +913,10 @@ export default function SIFPrecursorsView({ onNavigate }) {
                   <label className="font-bold text-slate-800 uppercase tracking-wider text-[11px]">
                     Risk Score (0 - 100)
                   </label>
-                  <span className={`text-base font-black font-mono px-3 py-0.5 rounded-lg ${
-                    editForm.risk_score >= 80 ? 'bg-rose-100 text-rose-800' :
+                  <span className={`text-base font-black font-mono px-3 py-0.5 rounded-lg ${editForm.risk_score >= 80 ? 'bg-rose-100 text-rose-800' :
                     editForm.risk_score >= 60 ? 'bg-amber-100 text-amber-800' :
-                    'bg-emerald-100 text-emerald-800'
-                  }`}>
+                      'bg-emerald-100 text-emerald-800'
+                    }`}>
                     {editForm.risk_score}/100
                   </span>
                 </div>
@@ -1002,41 +931,30 @@ export default function SIFPrecursorsView({ onNavigate }) {
               </div>
 
               {/* Status Selector: Complete, Incomplete, Under Review */}
-              <div className="space-y-1.5">
-                <label className="font-bold text-slate-800 block uppercase tracking-wider text-[11px]">
-                  Audit Status
-                </label>
-                {editingPrecursor.status === 'Complete' ? (
-                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-800 flex items-center gap-2.5">
-                    <Lock className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <div>
-                      <span className="font-bold block">Status: Complete (Finalized & Locked)</span>
-                      <p className="text-[11px] text-emerald-700 mt-0.5">
-                        This record has been signed off as Complete. Per audit governance, finalized findings cannot be moved back to Incomplete or Under Review.
-                      </p>
-                    </div>
-                  </div>
-                ) : (
+              {editingPrecursor.status !== 'Complete' && (
+                <div className="space-y-1.5">
+                  <label className="font-bold text-slate-800 block uppercase tracking-wider text-[11px]">
+                    Audit Status
+                  </label>
                   <div className="grid grid-cols-3 gap-2">
                     {['Complete', 'Incomplete', 'Under Review'].map((status) => (
                       <button
                         key={status}
                         type="button"
                         onClick={() => setEditForm({ ...editForm, status })}
-                        className={`py-2 px-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer text-center border ${
-                          editForm.status === status
-                            ? status === 'Complete' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                              : status === 'Incomplete' ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                        className={`py-2 px-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer text-center border ${editForm.status === status
+                          ? status === 'Complete' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                            : status === 'Incomplete' ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
                               : 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                            : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-50'
-                        }`}
+                          : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-50'
+                          }`}
                       >
                         {status}
                       </button>
                     ))}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* Category & Operating Unit */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1044,18 +962,14 @@ export default function SIFPrecursorsView({ onNavigate }) {
                   <label className="font-bold text-slate-700 block uppercase tracking-wider text-[10.5px]">
                     Hazard Category
                   </label>
-                  <select
+                  <input
+                    type="text"
+                    required
                     value={editForm.category}
                     onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-stone-300 text-xs text-slate-800 bg-white"
-                  >
-                    <option value="Lifting Operations & Rigging">Lifting Operations &amp; Rigging</option>
-                    <option value="Hazardous Energy & LOTO">Hazardous Energy &amp; LOTO</option>
-                    <option value="Confined Space Entry">Confined Space Entry</option>
-                    <option value="Work at Height">Work at Height</option>
-                    <option value="Pressure & Hazardous Energy">Pressure &amp; Hazardous Energy</option>
-                    <option value="Hot Work & Fire Safety">Hot Work &amp; Fire Safety</option>
-                  </select>
+                    placeholder="Enter hazard category..."
+                    className="w-full p-2.5 rounded-xl border border-stone-300 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-[#FF5A36]"
+                  />
                 </div>
 
                 <div className="space-y-1">

@@ -12,7 +12,7 @@ from ..models.ai_analysis import AIAnalysis
 from ..models.feedback import Feedback
 from ..schemas.safety_report import SafetyReportCreate, SafetyReportListItem, SafetyReportDetail
 from ..schemas.ai_analysis import AIAnalysisResponse
-from ..dependencies import get_current_user
+from ..dependencies import get_current_user, is_admin_user
 from ..services.report_service import (
     create_report, 
     get_organization_reports, 
@@ -117,7 +117,7 @@ def get_report_details(
     db: Session = Depends(get_db)
 ):
     """Retrieves full details and AI analysis for a report belonging to the organization."""
-    report = get_report_by_id(db, report_id, current_user.organization_id)
+    report = get_report_by_id(db, report_id, current_user.organization_id, user=current_user)
     if not report:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -136,7 +136,7 @@ def update_report_status(
     Persists report status updates (e.g., Completed, Under Review, Pending, Incomplete)
     in the database, enforces completion locking, and prevents duplicate updates.
     """
-    report = get_report_by_id(db, report_id, current_user.organization_id)
+    report = get_report_by_id(db, report_id, current_user.organization_id, user=current_user)
     if not report:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -192,7 +192,7 @@ def trigger_analysis(
     db: Session = Depends(get_db)
 ):
     """Triggers or re-executes AI analysis on an existing organization report."""
-    report = get_report_by_id(db, report_id, current_user.organization_id)
+    report = get_report_by_id(db, report_id, current_user.organization_id, user=current_user)
     if not report:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -209,7 +209,7 @@ def get_report_analysis(
     db: Session = Depends(get_db)
 ):
     """Retrieves AI analysis for a specific report."""
-    report = get_report_by_id(db, report_id, current_user.organization_id)
+    report = get_report_by_id(db, report_id, current_user.organization_id, user=current_user)
     if not report or not report.ai_analysis:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -222,22 +222,15 @@ def reset_organization_reports(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    # Admin role guard
-    is_admin = (
-        current_user.role in ["ADMINISTRATOR", "CHIEF_HSE_AUDITOR"] or 
-        "admin" in current_user.email.lower()
-    )
-    if not is_admin:
+    if not is_admin_user(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Action restricted: Only Administrators can reset or clear static organization data."
         )
     
-    org_id = current_user.organization_id
-    
-    db.query(Feedback).filter(Feedback.organization_id == org_id).delete(synchronize_session=False)
-    db.query(AIAnalysis).filter(AIAnalysis.organization_id == org_id).delete(synchronize_session=False)
-    deleted_count = db.query(SafetyReport).filter(SafetyReport.organization_id == org_id).delete(synchronize_session=False)
+    db.query(Feedback).delete(synchronize_session=False)
+    db.query(AIAnalysis).delete(synchronize_session=False)
+    deleted_count = db.query(SafetyReport).delete(synchronize_session=False)
     db.commit()
     
     return {
@@ -284,8 +277,9 @@ def batch_upload_reports(
                 continue
             seen_in_batch.add(batch_key)
 
-            # Database duplicate check against authenticated organization
-            existing = find_duplicate_report(db, current_user.organization_id, item)
+            # Database duplicate check (across all organizations for admins)
+            dup_org_id = None if is_admin_user(current_user) else current_user.organization_id
+            existing = find_duplicate_report(db, dup_org_id, item)
             if existing:
                 duplicate_count += 1
                 ex_score = 0
