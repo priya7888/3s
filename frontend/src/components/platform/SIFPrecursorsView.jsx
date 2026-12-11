@@ -392,8 +392,8 @@ export default function SIFPrecursorsView({ onNavigate }) {
   // 4. Confirmed SIF Precursors count
   const sifCount = precursors.filter((p) => p.isSIF).length;
   const totalSifPrecursors = dashboardMetrics?.total_sif_precursors ?? sifCount;
-  const awaitingHumanFeedback = dashboardMetrics?.sif_precursors_awaiting_review ?? wantsHumanFeedbackList.length;
-  const completedSifPrecursors = dashboardMetrics?.sif_precursors_completed ?? completedList.length;
+  const awaitingHumanFeedback = wantsHumanFeedbackList.length;
+  const completedSifPrecursors = completedList.length;
 
   // Filtered List for Display
   const displayedPrecursors = precursors.filter((p) => {
