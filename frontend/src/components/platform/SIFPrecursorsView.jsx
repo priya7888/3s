@@ -723,62 +723,10 @@ export default function SIFPrecursorsView({ onNavigate }) {
                 key={p.precursor_id || p.id}
                 className="rounded-2xl bg-white border border-[#EAE6E1] hover:border-orange-300 p-6 shadow-sm space-y-4 transition-all duration-300 text-slate-800"
               >
-                {/* Header Row: Badges & Controls */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-lg">
-                      {p.precursor_id}
-                    </span>
-
-                    {/* SIF Status Badge (Editable) */}
-                    {p.isSIF ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse" />
-                        SIF Precursor
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        Non-SIF Routine Observation
-                      </span>
-                    )}
-
-                    {/* Status Badge: Complete / Incomplete / Under Review */}
-                    {isComplete ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-                        <Check className="w-3 h-3 text-emerald-600" />
-                        Complete
-                      </span>
-                    ) : isIncomplete ? (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
-                        <X className="w-3 h-3 text-rose-600" />
-                        Incomplete (Action Needed)
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-amber-600" />
-                        Under Review (Wants Feedback)
-                      </span>
-                    )}
-
-                    {/* Risk Score */}
-                    <span className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold ${
-                      p.risk_score >= 80 
-                        ? 'bg-rose-100 text-rose-800' 
-                        : p.risk_score >= 60 
-                        ? 'bg-amber-100 text-amber-800' 
-                        : 'bg-emerald-100 text-emerald-800'
-                    }`}>
-                      Score: {p.risk_score || 85}/100
-                    </span>
-
-                    {/* Unit Tag */}
-                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-stone-100 text-slate-700">
-                      {p.unit || 'Unit 1'}
-                    </span>
-                  </div>
-
-                  {/* Top Right: Edit Precursor button (Admin Only) */}
-                  {isAdmin && (
+                {/* Header Row: Controls */}
+                {isAdmin && (
+                  <div className="flex items-center justify-end gap-3">
+                    {/* Top Right: Edit Precursor button (Admin Only) */}
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(p)}
@@ -787,8 +735,8 @@ export default function SIFPrecursorsView({ onNavigate }) {
                       <Edit3 className="w-3.5 h-3.5 text-[#FF5A36]" />
                       <span>Edit Record</span>
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {/* Headline Title & Action Button (Exact Weak Signals Format) */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
