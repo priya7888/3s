@@ -9,7 +9,9 @@ from ..services.weak_signal_service import (
     get_weak_signals_for_organization,
     get_weak_signal_by_id,
     update_weak_signal_review,
-    evaluate_custom_reports_correlation
+    evaluate_custom_reports_correlation,
+    run_ml_weak_signal_engine,
+    discover_ml_weak_signals_from_db
 )
 
 router = APIRouter(prefix="/api/weak-signals", tags=["Weak Signals Intelligence"])
@@ -105,3 +107,29 @@ def correlate_arbitrary_reports(
     and determines whether they form an interacting compound hazard or SIF precursor.
     """
     return evaluate_custom_reports_correlation(payload.reports)
+
+
+@router.post("/engine/correlate")
+def run_engine_on_records(
+    payload: CorrelateReportsRequest,
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Runs the hybrid ML Weak Signal Correlation Engine (Entity Extraction +
+    Semantic Candidate Retrieval + Relation Classification + NetworkX Dynamic
+    Graph + Multi-Record Hazard Inference) on arbitrary safety records.
+    """
+    return run_ml_weak_signal_engine(payload.reports)
+
+
+@router.get("/engine/discover")
+def discover_engine_signals_from_db(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Discovers dynamic multi-record weak signal groups across the organization's
+    SQLite SafetyReport records using the hybrid ML Weak Signal Correlation Engine.
+    """
+    org_id = None if is_admin_user(current_user) else current_user.organization_id
+    return discover_ml_weak_signals_from_db(db, org_id)

@@ -1,0 +1,80 @@
+{
+  "data_origin": "SYNTHETIC_WEAK_SIGNAL_BENCHMARK (strictly separated from real reports)",
+  "entity_extraction": {
+    "total_records": 108,
+    "hazard_extraction_rate": 0.8889,
+    "energy_source_accuracy": 0.713,
+    "location_extraction_rate": 1.0
+  },
+  "relation_classification": {
+    "train_pairs": 226,
+    "val_pairs": 43,
+    "test_pairs": 41,
+    "selected_C": 0.5,
+    "val_macro_f1": 0.2436,
+    "test_accuracy": 0.3902,
+    "test_macro_f1": 0.25,
+    "hard_negative_accuracy": 1.0,
+    "distilbert_status": "untrained_scaffold",
+    "classification_report": {
+      "Common equipment or location": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 0.0
+      },
+      "Contributing condition": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1-score": 0.5,
+        "support": 10.0
+      },
+      "Potential escalation": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 5.0
+      },
+      "Related unsafe activity": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 15.0
+      },
+      "Shared hazard mechanism": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 0.0
+      },
+      "Unrelated observations": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 11.0
+      },
+      "accuracy": 0.3902439024390244,
+      "macro avg": {
+        "precision": 0.25,
+        "recall": 0.25,
+        "f1-score": 0.25,
+        "support": 41.0
+      },
+      "weighted avg": {
+        "precision": 0.3902439024390244,
+        "recall": 0.3902439024390244,
+        "f1-score": 0.3902439024390244,
+        "support": 41.0
+      }
+    }
+  },
+  "group_hazard_inference": {
+    "train_groups": 175,
+    "val_groups": 25,
+    "test_groups": 50,
+    "val_micro_f1": 0.0,
+    "test_micro_f1": 0.0,
+    "test_macro_f1": 0.0,
+    "test_subset_accuracy": 0.0
+  }
+}

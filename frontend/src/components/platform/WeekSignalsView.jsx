@@ -134,17 +134,31 @@ export default function WeekSignalsView({ onNavigate }) {
       }
 
       if (backendData && Array.isArray(backendData.weak_signals)) {
-        const sigs = backendData.weak_signals;
+        // Filter out false weak signals formed purely by duplicate/identical text across different locations
+        const sigs = backendData.weak_signals.filter((s) => {
+          const reps = s.source_reports || s.signals || [];
+          if (reps.length < 2) return true;
+          const uniqueTexts = new Set(
+            reps.map((r) => String(r.short_description || r.excerpt || r.description || '').trim().toLowerCase()).filter(Boolean)
+          );
+          const uniqueLocs = new Set(
+            reps.map((r) => String(r.unit || r.location || '').trim().toLowerCase()).filter(Boolean)
+          );
+          if (uniqueTexts.size <= 1 && uniqueLocs.size > 1) {
+            return false;
+          }
+          return true;
+        });
         const avgConf = sigs.length > 0 
           ? (sigs.reduce((sum, s) => sum + (s.risk_score || s.correlation_score || 80), 0) / sigs.length).toFixed(1) 
           : 0;
-        setSummary(backendData.summary || {
+        setSummary(backendData.summary ? { ...backendData.summary, total_active_signals: sigs.length } : {
           total_active_signals: sigs.length,
           high_risk_precursors: sigs.filter(s => s.risk_level === 'High' || (s.risk_score && s.risk_score >= 90)).length,
           escalating_patterns: sigs.filter(s => s.risk_score && s.risk_score >= 80).length,
           average_confidence: avgConf
         });
-        setSignals(backendData.weak_signals);
+        setSignals(sigs);
         if (Array.isArray(backendData.emerging_clusters) && backendData.emerging_clusters.length > 0) {
           setClusters(backendData.emerging_clusters);
         } else {

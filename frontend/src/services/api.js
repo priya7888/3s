@@ -474,6 +474,24 @@ export const api = {
     return res.json();
   },
 
+  discoverEngineWeakSignals: async () => {
+    const res = await fetch(`${API_BASE}/weak-signals/engine/discover`, {
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) throw new Error('Failed to run ML weak signal discovery');
+    return res.json();
+  },
+
+  correlateWithEngine: async (reports) => {
+    const res = await fetch(`${API_BASE}/weak-signals/engine/correlate`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ reports })
+    });
+    if (!res.ok) throw new Error('Failed to run ML weak signal correlation');
+    return res.json();
+  },
+
   // SIF Precursor Intelligence
   getSIFPrecursors: async () => {
     const res = await fetch(`${API_BASE}/sif-precursors`, {

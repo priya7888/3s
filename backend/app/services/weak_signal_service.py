@@ -2,9 +2,11 @@ from typing import List, Dict, Any, Optional
 from datetime import datetime, date, timedelta
 from sqlalchemy.orm import Session
 from ..models.weak_signal import WeakSignal, WeakSignalReview
+from ..models.safety_report import SafetyReport
 from ..ai_services.signal_correlation import (
     evaluate_report_pair_or_group
 )
+from ..ai_services.weak_signal_engine import correlate_safety_records
 
 def evaluate_custom_reports_correlation(reports: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Directly evaluates whether a set of reports interact to form a compound weak signal / precursor."""
@@ -310,3 +312,33 @@ def update_weak_signal_review(
         "reviewer_notes": review.reviewer_notes,
         "weak_signal": signal
     }
+
+
+def run_ml_weak_signal_engine(reports: List[Dict[str, Any]], use_embeddings: bool = True) -> Dict[str, Any]:
+    """Runs the hybrid ML Weak Signal Correlation Engine on arbitrary safety records."""
+    return correlate_safety_records(reports, use_embeddings=use_embeddings)
+
+
+def discover_ml_weak_signals_from_db(db: Session, org_id: Optional[str], use_embeddings: bool = True) -> Dict[str, Any]:
+    """
+    Loads existing SafetyReport records from SQLite (isolated by org_id when provided)
+    and runs the hybrid ML Weak Signal Correlation Engine to discover dynamic
+    multi-record weak signal groups.
+    """
+    q = db.query(SafetyReport)
+    if org_id is not None:
+        q = q.filter(SafetyReport.organization_id == org_id)
+    db_reports = q.order_by(SafetyReport.id.desc()).limit(500).all()
+
+    records = [
+        {
+            "record_id": rep.report_reference,
+            "sentence": rep.description,
+            "location": rep.location,
+            "report_type": rep.report_type,
+            "date": str(rep.report_date),
+        }
+        for rep in db_reports
+        if rep.description and str(rep.description).strip()
+    ]
+    return correlate_safety_records(records, use_embeddings=use_embeddings)
