@@ -952,24 +952,8 @@ export default function DashboardView({ onNavigate }) {
           {/* Chart Header */}
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-stone-100">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#FF5A36]">
-                  SIF-WISE TRAJECTORY
-                </span>
-                <span className="text-slate-300">•</span>
-                <span className="text-xs text-slate-500 font-medium">4 Monitored Operating Units</span>
-                {siteDayWiseData.length > 0 && (
-                  <>
-                    <span className="text-slate-300">•</span>
-                    <span className="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60 font-mono font-medium flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      Rolling Daily (Through {siteDayWiseData[siteDayWiseData.length - 1]?.day})
-                    </span>
-                  </>
-                )}
-              </div>
-              <h3 className="text-lg sm:text-xl font-bold font-heading text-slate-900 tracking-tight mt-1">
-                Daily Incident &amp; SIF Velocity Across Units
+              <h3 className="text-lg sm:text-xl font-bold font-heading text-slate-900 tracking-tight">
+                Dates vs No. of Incidents
               </h3>
             </div>
 
