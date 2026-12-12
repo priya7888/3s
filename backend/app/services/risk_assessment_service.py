@@ -128,11 +128,15 @@ def detect_emergency_priority(text: str, extraction: Dict[str, Any]) -> Dict[str
     )
 
     is_explosion_fire = bool(re.search(r"\bexplosion\b", t)) and bool(re.search(r"\b(fire|flames|structural damage)\b", t))
+    is_high_or_active_fire = (
+        bool(re.search(r"\b(heavy fire|major fire|high fire|very high fire|large fire|massive fire|severe fire|active fire|intense fire|big fire|huge fire|uncontrolled fire|fire erupted|has erupted|fire outbreak|fire broke out|caught fire|on fire|uncontrolled flames|spreading rapidly|flames erupting)\b", t))
+        or bool(re.search(r"\bfire\s+(?:is|was|looks|seems)\s+(?:very\s+)?(?:high|large|massive|severe|intense|huge|big|spreading|out of control)\b", t))
+    )
     is_uncontrolled_fire = (
         not is_controlled_fire
         and (
             is_explosion_fire
-            or bool(re.search(r"\b(heavy fire|major fire|fire erupted|has erupted|fire outbreak|uncontrolled flames|spreading rapidly|flames erupting)\b", t))
+            or is_high_or_active_fire
             or (bool(re.search(r"\bfire\b", t)) and bool(re.search(r"\b(lift|elevator|occupied|trapped|sprinklers?\s+offline|suppression.*not\s+(?:yet\s+)?activated|warehouse)\b", t)))
         )
     )
@@ -232,12 +236,16 @@ def extract_structured_hazard_profile(
         and bool(re.search(r"\b(immediately extinguished|extinguished)\b", t_raw))
     )
     is_explosion_fire = bool(re.search(r"\bexplosion\b", t)) and bool(re.search(r"\b(fire|flames|structural damage)\b", t))
+    is_high_or_active_fire = (
+        bool(re.search(r"\b(heavy fire|major fire|high fire|very high fire|large fire|massive fire|severe fire|active fire|intense fire|big fire|huge fire|uncontrolled fire|fire erupted|has erupted|fire outbreak|fire broke out|caught fire|on fire|uncontrolled flames|spreading rapidly|flames erupting)\b", t))
+        or bool(re.search(r"\bfire\s+(?:is|was|looks|seems)\s+(?:very\s+)?(?:high|large|massive|severe|intense|huge|big|spreading|out of control)\b", t))
+    )
     is_actual_uncontrolled_fire = (
         not is_fire_contained
         and not is_small_controlled_fire
         and (
             is_explosion_fire
-            or bool(re.search(r"\b(heavy fire|major fire|fire erupted|has erupted|fire outbreak|uncontrolled flames|spreading rapidly|flames erupting)\b", t))
+            or is_high_or_active_fire
             or (bool(re.search(r"\bfire\b", t)) and bool(re.search(r"\b(lift|elevator|occupied|trapped|sprinklers?\s+offline|suppression.*not\s+(?:yet\s+)?activated|warehouse)\b", t)))
         )
     )
@@ -363,7 +371,7 @@ def extract_structured_hazard_profile(
         # Severity 1..5 from hazard nature
         if (has_gas and has_ignition) or has_continuous_gas_alarm or ("explosion" in t) or (has_pressure and "steam" in t):
             severity_level = 5
-        elif has_gas or has_pressure or has_electrical or has_height_load or (has_chemical and ("vapour" in t or "vapor" in t or "corrosion" in t)):
+        elif has_gas or has_pressure or has_electrical or has_height_load or has_ignition or (has_chemical and ("vapour" in t or "vapor" in t or "corrosion" in t)):
             severity_level = 4
         elif has_overheat and ("burning" in t or "vibration" in t):
             severity_level = 4

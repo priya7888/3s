@@ -37,7 +37,15 @@ import joblib
 # Paths
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent.parent
-DATA_PATH = PROJECT_ROOT / "ml" / "data" / "sif_dataset_v2.csv"
+BACKEND_DIR = PROJECT_ROOT / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from app.ai_services.preprocessing import safety_aware_tokenize
+
+DATA_PATH = PROJECT_ROOT / "ml" / "data" / "SafetyAI_Synthetic_15000_dataset1.csv"
 MODEL_OUTPUT = PROJECT_ROOT / "ml" / "models" / "iogp_lsr_model.joblib"
 RESULTS_OUTPUT = PROJECT_ROOT / "ml" / "results" / "iogp_lsr_model_results.txt"
 
@@ -50,7 +58,14 @@ def train_iogp_model():
     print("=" * 80)
     print(f"[INFO] Loading dataset from: {DATA_PATH}")
     df = pd.read_csv(DATA_PATH)
-    print(f"[INFO] Total records loaded: {len(df):,}")
+    raw_count = len(df)
+    print(f"[INFO] Total records loaded: {raw_count:,}")
+
+    # Deduplicate on normalized report_text + life_saving_rule to prevent train/test leakage
+    df = df.dropna(subset=["report_text", "life_saving_rule"]).copy()
+    df["_norm_text"] = df["report_text"].astype(str).str.strip().str.lower()
+    df = df.drop_duplicates(subset=["_norm_text", "life_saving_rule"]).copy()
+    print(f"[INFO] Unique records after deduplication: {len(df):,} (dropped {raw_count - len(df):,} duplicates)")
 
     X = df["report_text"]
     y = df["life_saving_rule"]
@@ -61,24 +76,30 @@ def train_iogp_model():
         cnt = (y == r).sum()
         print(f"       - {r:<30}: {cnt:,} ({cnt/len(df):.1%})")
 
-    # 80/20 stratified split
+    # 80/20 stratified split with zero text leakage
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.20, random_state=42, stratify=y
     )
-    print(f"[INFO] Train samples: {len(X_train):,} | Test samples: {len(X_test):,}")
+    train_norm = set(X_train.astype(str).str.strip().str.lower())
+    keep_test = ~X_test.astype(str).str.strip().str.lower().isin(train_norm)
+    X_test = X_test[keep_test]
+    y_test = y_test[keep_test]
+    print(f"[INFO] Train samples: {len(X_train):,} | Leak-free Test samples: {len(X_test):,}")
 
-    # Build NLP Pipeline: N-gram TF-IDF + Multinomial Logistic Regression
+    # Build NLP Pipeline: Safety-Aware N-gram TF-IDF + Multinomial Logistic Regression
     pipeline = Pipeline([
         ("tfidf", TfidfVectorizer(
             ngram_range=(1, 2),
-            max_features=10000,
+            max_features=12000,
+            min_df=2,
             sublinear_tf=True,
-            strip_accents="unicode"
+            tokenizer=safety_aware_tokenize,
+            token_pattern=None,
         )),
         ("clf", LogisticRegression(
             max_iter=1000,
             class_weight="balanced",
-            C=1.5,
+            C=2.0,
             random_state=42
         ))
     ])

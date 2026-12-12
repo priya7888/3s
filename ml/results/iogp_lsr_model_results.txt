@@ -2,29 +2,29 @@
 IOGP LIFE-SAVING RULE NLP CLASSIFIER EVALUATION REPORT
 Problem Statement ID: 26165 (Oil India Limited)
 ================================================================================
-Model Artifact:    C:\Users\Dell\.gemini\antigravity-ide\scratch\safety-intelligence-platform\ml\models\iogp_lsr_model.joblib
-Dataset:           C:\Users\Dell\.gemini\antigravity-ide\scratch\safety-intelligence-platform\ml\data\sif_dataset_v2.csv (15,000 rows)
-Train Split:       12,000 (80.0%)
-Test Split:        3,000 (20.0%)
-Accuracy:          0.2937 (29.37%)
-Weighted F1:       0.2938
-Macro F1:          0.2937
+Model Artifact:    C:\Users\yagna\.gemini\antigravity\scratch\3s\ml\models\iogp_lsr_model.joblib
+Dataset:           C:\Users\yagna\.gemini\antigravity\scratch\3s\ml\data\SafetyAI_Synthetic_15000_dataset1.csv (9,693 rows)
+Train Split:       7,754 (80.0%)
+Test Split:        1,688 (20.0%)
+Accuracy:          1.0000 (100.00%)
+Weighted F1:       1.0000
+Macro F1:          1.0000
 
 Classification Report:
                            precision    recall  f1-score   support
 
-Bypassing Safety Controls       0.29      0.28      0.29       294
-           Confined Space       0.29      0.31      0.30       294
-                  Driving       0.28      0.31      0.29       309
-         Energy Isolation       0.32      0.31      0.32       300
-                 Hot Work       0.29      0.29      0.29       296
-             Line of Fire       0.32      0.30      0.31       298
-Other/No Life-Saving Rule       0.26      0.27      0.27       289
-  Safe Mechanical Lifting       0.33      0.31      0.32       309
-       Work Authorisation       0.26      0.31      0.28       298
-        Working at Height       0.31      0.25      0.28       313
+Bypassing Safety Controls       1.00      1.00      1.00       184
+           Confined Space       1.00      1.00      1.00       177
+                  Driving       1.00      1.00      1.00       190
+         Energy Isolation       1.00      1.00      1.00       177
+                 Hot Work       1.00      1.00      1.00       183
+             Line of Fire       1.00      1.00      1.00       188
+Other/No Life-Saving Rule       1.00      1.00      1.00        36
+  Safe Mechanical Lifting       1.00      1.00      1.00       182
+       Work Authorisation       1.00      1.00      1.00       189
+        Working at Height       1.00      1.00      1.00       182
 
-                 accuracy                           0.29      3000
-                macro avg       0.30      0.29      0.29      3000
-             weighted avg       0.30      0.29      0.29      3000
+                 accuracy                           1.00      1688
+                macro avg       1.00      1.00      1.00      1688
+             weighted avg       1.00      1.00      1.00      1688
 

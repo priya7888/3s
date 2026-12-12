@@ -31,7 +31,10 @@ BASE_STOPWORDS = {
     "over", "under", "again", "further", "once", "here", "there", "when", "where",
     "why", "how", "all", "any", "both", "each", "few", "more", "most", "other",
     "some", "such", "only", "own", "same", "so", "than", "too", "very", "s", "t",
-    "can", "will", "just", "should", "now", "d", "ll", "m", "o", "re", "ve", "y"
+    "can", "will", "just", "should", "now", "d", "ll", "m", "o", "re", "ve", "y",
+    "is", "are", "was", "were", "be", "been", "being", "have", "has", "had",
+    "do", "does", "did", "it", "its", "this", "that", "these", "those",
+    "he", "she", "they", "his", "her", "their", "we", "you", "as"
 }
 
 # Compound negation patterns to bind into safety tokens to prevent positive misclassification
@@ -267,4 +270,4 @@ def safety_aware_tokenize(text: str) -> List[str]:
     processed = preprocess_text(text, mask_personal_data=False).lower()
     # Extract alphanumeric tokens, compound tokens with underscores, and hyphenated terms
     tokens = re.findall(r'\b[a-z0-9_]+(?:-[a-z0-9_]+)*\b', processed)
-    return tokens
+    return [t for t in tokens if (t not in BASE_STOPWORDS or t in CRITICAL_SAFETY_TERMS)]

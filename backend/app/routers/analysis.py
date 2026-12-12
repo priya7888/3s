@@ -241,6 +241,13 @@ def handle_live_analysis(payload: LiveAnalysisRequest) -> Dict[str, Any]:
         report_location = "Unknown"
 
     recommendations = generate_dynamic_recommendations(hazard, text)
+    lsr_obj = raw_result.get("life_saving_rule")
+    if isinstance(lsr_obj, dict) and isinstance(lsr_obj.get("mandatory_controls"), list):
+        existing_lower = {r.lower() for r in recommendations}
+        for ctrl in lsr_obj["mandatory_controls"]:
+            if ctrl and ctrl.lower() not in existing_lower:
+                recommendations.append(ctrl)
+                existing_lower.add(ctrl.lower())
 
     detected_items = [
         f"Hazard: {hazard}",
@@ -250,7 +257,6 @@ def handle_live_analysis(payload: LiveAnalysisRequest) -> Dict[str, Any]:
         f"Barrier Status: {barrier_display}"
     ]
 
-    lsr_obj = raw_result.get("life_saving_rule")
     lsr_display = lsr_obj.get("rule_name") if isinstance(lsr_obj, dict) else (
         "Line of Fire (LSR-04)" if sif_val == "YES" else "General Workplace Housekeeping Standards"
     )
@@ -260,6 +266,10 @@ def handle_live_analysis(payload: LiveAnalysisRequest) -> Dict[str, Any]:
         "determination_status": final_decision,
         "sif_precursor": sif_val,
         "sif_potential_score": risk_score,
+        "severity_label": raw_result.get("severity_label") or (
+            "Critical" if risk_score >= 85 else "High" if risk_score >= 60 else "Medium" if risk_score >= 30 else "Low"
+        ),
+        "root_cause": raw_result.get("root_cause"),
         "confidence": confidence,
         "hazard": hazard,
         "location": report_location,

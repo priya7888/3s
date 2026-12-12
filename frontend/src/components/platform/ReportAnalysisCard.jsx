@@ -50,11 +50,7 @@ export function extractConciseRootCause({
   if (barrierStatus && barrierStatus !== 'Insufficient Information') {
     return `${barrierStatus} (${primaryHazard}).`;
   }
-  if (rawStatement) {
-    const firstLine = rawStatement.split(/[.\n]/)[0].trim();
-    return firstLine.length > 140 ? `${firstLine.slice(0, 137)}...` : `${firstLine}.`;
-  }
-  return `${primaryHazard || 'Safety hazard'} requires immediate barrier verification.`;
+  return `${primaryHazard || 'Safety hazard'} with unverified containment and preventive controls.`;
 }
 
 /**
@@ -62,6 +58,7 @@ export function extractConciseRootCause({
  */
 export default function ReportAnalysisCard({
   riskScore = 0,
+  severityLabel: severityOverride = null,
   primaryHazard = 'No specific hazard identified',
   detectedHazards = [],
   rootCause = '',
@@ -73,18 +70,20 @@ export default function ReportAnalysisCard({
 }) {
   const numericScore = Number.isFinite(Number(riskScore)) ? Number(riskScore) : 0;
   const severityLabel =
-    numericScore > 66 ? 'High' :
-    numericScore >= 33 ? 'Medium' : 'Low';
+    severityOverride ||
+    (numericScore >= 85 ? 'Critical' :
+     numericScore >= 60 ? 'High' :
+     numericScore >= 30 ? 'Medium' : 'Low');
   const severityBadgeClass =
-    severityLabel === 'High'
+    severityLabel === 'Critical' || severityLabel === 'High'
       ? 'bg-rose-100 text-rose-800 border-rose-300'
       : severityLabel === 'Medium'
       ? 'bg-amber-100 text-amber-800 border-amber-300'
       : 'bg-emerald-100 text-emerald-800 border-emerald-300';
   const riskBarColor =
-    numericScore > 66
+    numericScore >= 60
       ? 'bg-gradient-to-r from-orange-500 to-rose-600'
-      : numericScore >= 33
+      : numericScore >= 30
       ? 'bg-gradient-to-r from-amber-400 to-orange-500'
       : 'bg-gradient-to-r from-emerald-400 to-teal-500';
 
@@ -116,9 +115,9 @@ export default function ReportAnalysisCard({
                 Risk Score
               </span>
               <span className={`text-lg sm:text-xl font-black font-mono ${
-                numericScore > 66
+                numericScore >= 60
                   ? 'text-rose-600'
-                  : numericScore >= 33
+                  : numericScore >= 30
                   ? 'text-amber-600'
                   : 'text-emerald-600'
               }`}>

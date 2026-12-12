@@ -66,7 +66,7 @@ if str(BACKEND_DIR) not in sys.path:
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from training.data_pipeline import load_and_prepare_dataset, split_safety_data
+from training.data_pipeline import load_and_prepare_dataset, load_combined_sif_datasets, split_safety_data
 from app.ai_services.preprocessing import safety_aware_tokenize
 
 # Configure logging
@@ -228,9 +228,14 @@ def run_pipeline(dataset_path: Optional[Path] = None) -> Dict[str, Any]:
     print("=" * 80)
 
     # 1. Load, Validate, Clean, Protect PII & Deduplicate
-    df, data_meta = load_and_prepare_dataset(target_path, mask_leakage=True, deduplicate=True)
+    if dataset_path is not None:
+        df, data_meta = load_and_prepare_dataset(target_path, mask_leakage=True, deduplicate=True)
+    else:
+        df, data_meta = load_combined_sif_datasets(PROJECT_ROOT, mask_leakage=True, deduplicate=True)
     print(f"[+] Loaded {data_meta['raw_count']:,} raw records.")
     print(f"[+] Valid clean records after deduplication: {data_meta['valid_count']:,}")
+    if "source_record_counts" in data_meta:
+        print(f"[+] Source Breakdown: {data_meta['source_record_counts']}")
     print(f"[+] Class Distribution: {data_meta['class_distribution']}")
 
     if data_meta["dataset_warning"]:
@@ -266,23 +271,60 @@ def run_pipeline(dataset_path: Optional[Path] = None) -> Dict[str, Any]:
 
     target_names = ["Non-SIF-potential", "SIF-potential"]
 
-    # 3. Define TF-IDF Feature Extractor
-    vectorizer_config = {
+    # 3. Tune TF-IDF + Logistic Regression on Validation Split (X_val, y_val)
+    best_val_score = -1.0
+    best_vectorizer_config = {
         "ngram_range": (1, 2),
         "sublinear_tf": True,
         "min_df": 2,
-        "max_features": 6000,
+        "max_features": 15000,
         "tokenizer": safety_aware_tokenize,
-        "token_pattern": None  # Using custom safety tokenizer
+        "token_pattern": None,
     }
+    best_c = 1.0
+
+    for ngram_range in [(1, 2), (1, 3)]:
+        for max_features in [8000, 15000, 25000]:
+            vec_cfg = {
+                "ngram_range": ngram_range,
+                "sublinear_tf": True,
+                "min_df": 2,
+                "max_features": max_features,
+                "tokenizer": safety_aware_tokenize,
+                "token_pattern": None,
+            }
+            vec_tune = TfidfVectorizer(**vec_cfg)
+            X_tr_vec = vec_tune.fit_transform(X_train)
+            X_va_vec = vec_tune.transform(X_val)
+            for c_val in [0.5, 1.0, 2.0, 4.0]:
+                clf_tune = LogisticRegression(
+                    class_weight="balanced",
+                    C=c_val,
+                    solver="lbfgs",
+                    max_iter=1000,
+                    random_state=42,
+                )
+                clf_tune.fit(X_tr_vec, y_train)
+                val_pred = clf_tune.predict(X_va_vec)
+                val_macro_f1 = float(f1_score(y_val, val_pred, average="macro", zero_division=0))
+                val_sif_rec = float(recall_score(y_val, val_pred, pos_label="SIF-potential", zero_division=0))
+                score = 0.6 * val_macro_f1 + 0.4 * val_sif_rec
+                if score > best_val_score:
+                    best_val_score = score
+                    best_vectorizer_config = vec_cfg
+                    best_c = c_val
+
+    print(f"[+] Validation Tuning Selected: ngram_range={best_vectorizer_config['ngram_range']}, max_features={best_vectorizer_config['max_features']}, C={best_c} (val_score={best_val_score:.4f})")
+
+    vectorizer_config = best_vectorizer_config
 
     # 4. Train Model Candidates
     candidates = [
         ("Dummy Baseline (Stratified)", DummyClassifier(strategy="stratified", random_state=42)),
-        ("Linear SVM (LinearSVC)", LinearSVC(class_weight="balanced", random_state=42, max_iter=2000)),
+        ("Linear SVM (LinearSVC)", LinearSVC(class_weight="balanced", C=1.0, random_state=42, max_iter=2000)),
         ("Logistic Regression (Balanced)", LogisticRegression(
             class_weight="balanced",
-            C=1.0,
+            C=best_c,
             solver="lbfgs",
             max_iter=1000,
             random_state=42
@@ -377,7 +419,7 @@ def run_pipeline(dataset_path: Optional[Path] = None) -> Dict[str, Any]:
         "val_rows": split_info["val_size"],
         "test_rows": split_info["test_size"],
         "class_labels": target_names,
-        "feature_extractor": "TfidfVectorizer(ngram_range=(1,2), sublinear_tf=True, max_features=6000)",
+        "feature_extractor": f"TfidfVectorizer(ngram_range={vectorizer_config['ngram_range']}, sublinear_tf=True, max_features={vectorizer_config['max_features']})",
         "classifier": str(best_pipeline.named_steps["clf"]),
         "metrics": {
             "accuracy": best_metrics["accuracy"],

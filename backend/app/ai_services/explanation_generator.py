@@ -1,4 +1,5 @@
-from typing import List, Optional
+import re
+from typing import Dict, Any, List, Optional
 
 def generate_explanation(
     sif_assessment: str,
@@ -80,3 +81,64 @@ def generate_explanation(
         if factors_clause:
             parts.append(factors_clause)
         return " ".join(parts)
+
+
+_ENERGY_MECHANISMS = {
+    "THERMAL": "Uncontrolled thermal ignition or flammable fuel accumulation",
+    "CHEMICAL": "Loss of primary hazardous chemical/gas containment",
+    "ELECTRICAL": "Unisolated live electrical energy or insulation breakdown",
+    "GRAVITY": "Unsecured elevated mass or loss of fall-arrest protection",
+    "PRESSURE": "Pressurized system containment or relief-control failure",
+    "KINETIC": "Uncontrolled equipment motion or line-of-fire exposure",
+}
+
+
+def generate_root_cause(
+    text: str,
+    hazard: Optional[str],
+    energy_source: Optional[str],
+    barrier_status: Optional[str],
+    lsr_match: Optional[Dict[str, Any]] = None,
+    signals: Optional[List[str]] = None,
+) -> str:
+    """
+    Synthesizes a concise 1-2 line technical root cause from causal phrases,
+    energy vector, barrier condition, and matched IOGP Life-Saving Rule.
+    Never echoes the raw report text verbatim when no causal phrase is stated.
+    """
+    raw = re.sub(r"\s+", " ", (text or "")).strip()
+    if raw:
+        cause_match = re.search(
+            r"(?:due to|because of|because|caused by|resulting from)\s+([^.;!\n]+)",
+            raw,
+            flags=re.IGNORECASE,
+        )
+        if cause_match and cause_match.group(1):
+            phrase = cause_match.group(1).strip()
+            return f"Caused by {phrase[0].lower() + phrase[1:]}."
+
+    energy_key = (energy_source or "").upper()
+    mechanism = _ENERGY_MECHANISMS.get(energy_key)
+    if not mechanism:
+        if hazard and hazard not in ("UNKNOWN", "Insufficient Information"):
+            mechanism = f"Uncontrolled {hazard.lower()} exposure"
+        else:
+            mechanism = "Unverified operational hazard and control deficiency"
+
+    barrier_map = {
+        "BARRIER_MISSING": "with missing physical/engineered barrier",
+        "BARRIER_FAILED": "due to primary safety barrier failure",
+        "BARRIER_BYPASSED": "due to bypassed or overridden safety controls",
+        "BARRIER_COMPROMISED": "with degraded or compromised safeguard integrity",
+        "BARRIER_PRESENT": "despite active containment controls requiring verification",
+        "BARRIER_INSUFFICIENT_INFO": "with unverified containment and preventive controls",
+    }
+    barrier_clause = barrier_map.get(barrier_status or "", "with unverified preventive controls")
+
+    lsr_clause = ""
+    if isinstance(lsr_match, dict) and lsr_match.get("rule_code") and lsr_match.get("rule_name"):
+        lsr_clause = f" (IOGP {lsr_match['rule_code']}: {lsr_match['rule_name']})"
+    elif signals:
+        lsr_clause = f" — {signals[0].lower()}"
+
+    return f"{mechanism} {barrier_clause}{lsr_clause}."

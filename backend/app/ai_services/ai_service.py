@@ -7,7 +7,7 @@ from .safety_signal_detection import detect_safety_signals
 from .energy_exposure_analysis import analyze_energy_and_exposure
 from .barrier_analysis import analyze_barriers
 from .sif_assessment import assess_sif_precursor
-from .explanation_generator import generate_explanation
+from .explanation_generator import generate_explanation, generate_root_cause
 from .life_saving_rules import map_life_saving_rules
 
 def analyze_safety_report(
@@ -98,6 +98,23 @@ def analyze_safety_report(
         safety_factors=safety_factors
     )
 
+    root_cause = generate_root_cause(
+        text=full_text,
+        hazard=identified_hazard,
+        energy_source=energy_exposure.get("energy_source"),
+        barrier_status=barrier_eval.get("status"),
+        lsr_match=lsr_match,
+        signals=safety_signals,
+    )
+
+    ai_score = int(sif_result.get("ai_sif_score", 25))
+    severity_label = (
+        "Critical" if ai_score >= 85
+        else "High" if ai_score >= 60
+        else "Medium" if ai_score >= 30
+        else "Low"
+    )
+
     # Structured Output
     return {
         "analysis_context": cat_context["description"],
@@ -125,6 +142,8 @@ def analyze_safety_report(
         "score_breakdown": sif_result.get("score_breakdown", {}),
         "override_rule_applied": sif_result.get("override_rule_applied"),
         "life_saving_rule": lsr_match,
+        "root_cause": root_cause,
+        "severity_label": severity_label,
         "extracted_entities": extracted_info,
         "explanation": explanation
     }

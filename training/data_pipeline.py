@@ -47,14 +47,14 @@ EXPECTED_FIELDS = [
     ("Date", ["date", "report_date", "created_at"]),
     ("Location / Unit", ["location", "unit", "facility_unit", "site"]),
     ("Report Type", ["report_type", "type", "category"]),
-    ("Description", ["report_text", "description", "narrative", "details"]),
+    ("Description", ["report_text", "description", "incident_description", "narrative", "details"]),
     ("Hazard", ["hazard", "identified_hazard", "hazard_category"]),
     ("Activity", ["activity", "task", "operation"]),
     ("Barrier Status", ["barrier_failure", "barrier_status", "barrier_information"]),
     ("Energy Vector", ["energy_vector", "energy_source"]),
     ("Worker Exposure", ["worker_exposure", "exposure"]),
     ("IOGP Life-Saving Rule", ["life_saving_rule", "iogp_rule", "lsr"]),
-    ("SIF Label", ["sif_potential", "sif_precursor", "sif_label", "is_sif"]),
+    ("SIF Label", ["sif_potential", "sif_precursor", "sif_precursor_classification", "sif_label", "is_sif"]),
 ]
 
 # Leakage patterns to mask from training narratives
@@ -257,9 +257,11 @@ def split_safety_data(
 
     # Verify no description overlap across splits (Data Leakage Protection)
     train_texts = set(train_df[text_col].str.lower())
+    val_df = val_df[~val_df[text_col].str.lower().isin(train_texts)].copy()
+    val_texts = set(val_df[text_col].str.lower())
     test_texts = set(test_df[text_col].str.lower())
-    overlap = train_texts.intersection(test_texts)
-    
+    overlap = (train_texts | val_texts).intersection(test_texts)
+
     if overlap:
         # Purge overlapping text from test to enforce zero leakage
         test_df = test_df[~test_df[text_col].str.lower().isin(overlap)].copy()
@@ -280,3 +282,73 @@ def split_safety_data(
         "test": test_df,
         "info": split_info
     }
+
+
+def load_combined_sif_datasets(
+    project_root: Path,
+    mask_leakage: bool = True,
+    deduplicate: bool = True,
+) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    """
+    Loads and combines all validated SIF-labelled datasets across the workspace:
+      1. ml/data/sif_dataset_v2.csv
+      2. training_data/processed/labelled_real_safety_training.csv
+      3. ml/data/industrial_safety_training_dataset.csv
+      4. training_data/processed/common_training_sample.csv (YES/NO rows only)
+
+    Applies unified schema standardization, PII masking, negation preservation,
+    leakage masking, and cross-source deduplication.
+    """
+    candidate_paths = [
+        project_root / "ml" / "data" / "sif_dataset_v2.csv",
+        project_root / "ml" / "data" / "SafetyAI_Synthetic_15000_dataset1.csv",
+        project_root / "training_data" / "processed" / "labelled_real_safety_training.csv",
+        project_root / "ml" / "data" / "industrial_safety_training_dataset.csv",
+        project_root / "training_data" / "processed" / "common_training_sample.csv",
+    ]
+
+    frames: List[pd.DataFrame] = []
+    source_counts: Dict[str, int] = {}
+    raw_total = 0
+    nulls_total = 0
+    schema_ref = None
+
+    for path in candidate_paths:
+        if not path.exists():
+            continue
+        df_part, meta_part = load_and_prepare_dataset(path, mask_leakage=mask_leakage, deduplicate=False)
+        if schema_ref is None:
+            schema_ref = meta_part["schema_validation"]
+        # Keep only binary SIF vs Non-SIF labels
+        df_part = df_part[df_part["standard_label"].isin(["SIF-potential", "Non-SIF-potential"])].copy()
+        df_part["dataset_origin"] = path.name
+        frames.append(df_part[["clean_text", "standard_label", "dataset_origin"]])
+        source_counts[path.name] = len(df_part)
+        raw_total += meta_part["raw_count"]
+        nulls_total += meta_part["nulls_dropped"]
+
+    if not frames:
+        raise FileNotFoundError("No valid SIF training datasets found.")
+
+    combined = pd.concat(frames, ignore_index=True)
+    dupes_dropped = 0
+    if deduplicate:
+        prev_len = len(combined)
+        combined = combined.drop_duplicates(subset=["clean_text", "standard_label"]).copy()
+        dupes_dropped = prev_len - len(combined)
+
+    class_counts = combined["standard_label"].value_counts().to_dict()
+    metadata = {
+        "filepath": ", ".join(source_counts.keys()),
+        "data_source": "Combined Multi-Source (Real-World OSHA/CSB/FireLifeSafety + Domain Calibrated + Synthetic V2)",
+        "source_record_counts": source_counts,
+        "raw_count": raw_total,
+        "valid_count": len(combined),
+        "nulls_dropped": nulls_total,
+        "duplicates_dropped": dupes_dropped,
+        "is_small_dataset": len(combined) < 1000,
+        "dataset_warning": None,
+        "schema_validation": schema_ref,
+        "class_distribution": class_counts,
+    }
+    return combined, metadata

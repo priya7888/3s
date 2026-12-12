@@ -1284,6 +1284,8 @@ export default function AIAnalysisView() {
             sif_precursor: sifVal,
             confidence: confidence,
             risk_score: dynamicRiskScore,
+            severity_label: backendResult.severity_label || null,
+            root_cause: backendResult.root_cause || null,
             classification: rType,
             hazard: backendResult.hazard,
             detected_hazards: hazards,
@@ -2098,9 +2100,10 @@ export default function AIAnalysisView() {
                 return (
                   <ReportAnalysisCard
                     riskScore={analysisResult.risk_score}
+                    severityLabel={analysisResult.severity_label}
                     primaryHazard={primaryHazard}
                     detectedHazards={analysisResult.detected_hazards}
-                    rootCause={conciseRootCause}
+                    rootCause={analysisResult.root_cause || conciseRootCause}
                     correctiveActions={actionItems}
                     location={displayLocation}
                     isAdmin={isAdmin}

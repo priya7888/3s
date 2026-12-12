@@ -578,25 +578,6 @@ export default function SIFPrecursorsView({ onNavigate }) {
 
       </div>
 
-      {/* ================= 2. ACTIVE WEAK SIGNALS SCOPE BANNER ================= */}
-      {scopeFilter === 'ACTIVE_WEAK_SIGNALS' && (
-        <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-300/80 flex items-center justify-between gap-4 text-xs animate-in fade-in duration-150">
-          <div className="flex items-center gap-2.5 text-amber-950 font-medium">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-            <span>
-              <strong>Weak Signals Analysis Active Scope:</strong> Analyzing weak signals by strictly considering <strong>Pending</strong> review and <strong>Incomplete</strong> findings to isolate unresolved hazard patterns before they escalate.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setScopeFilter('ALL')}
-            className="px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold hover:bg-amber-100 transition-colors shrink-0"
-          >
-            Show All Scope
-          </button>
-        </div>
-      )}
-
       {/* ================= 3. FILTER BAR & SEARCH ================= */}
       <div className="rounded-2xl bg-white border border-[#EAE6E1] p-5 shadow-sm space-y-4 text-slate-800">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">

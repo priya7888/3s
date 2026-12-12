@@ -1,164 +1,164 @@
 {
   "model_name": "sif_tfidf_logistic_regression",
   "model_version": "2.1.0",
-  "training_timestamp_utc": "2026-09-10T03:10:56.346636Z",
-  "dataset_path": "C:\\Users\\Dell\\.gemini\\antigravity-ide\\scratch\\safety-intelligence-platform\\ml\\data\\sif_dataset_v2.csv",
-  "data_source": "Synthetic V2",
+  "training_timestamp_utc": "2026-12-12T00:17:43.480074Z",
+  "dataset_path": "C:\\Users\\yagna\\.gemini\\antigravity\\scratch\\3s\\ml\\data\\sif_dataset_v2.csv",
+  "data_source": "Combined Multi-Source (Real-World OSHA/CSB/FireLifeSafety + Domain Calibrated + Synthetic V2)",
   "is_synthetic_benchmark": true,
-  "total_dataset_rows": 15000,
-  "valid_deduplicated_rows": 14997,
-  "train_rows": 10497,
-  "val_rows": 2250,
-  "test_rows": 2249,
+  "total_dataset_rows": 32693,
+  "valid_deduplicated_rows": 25842,
+  "train_rows": 18089,
+  "val_rows": 3876,
+  "test_rows": 3876,
   "class_labels": [
     "Non-SIF-potential",
     "SIF-potential"
   ],
-  "feature_extractor": "TfidfVectorizer(ngram_range=(1,2), sublinear_tf=True, max_features=6000)",
+  "feature_extractor": "TfidfVectorizer(ngram_range=(1, 3), sublinear_tf=True, max_features=25000)",
   "classifier": "LogisticRegression(class_weight='balanced', max_iter=1000, random_state=42)",
   "metrics": {
-    "accuracy": 0.8003557136505114,
-    "sif_precision": 0.800711743772242,
-    "sif_recall": 0.8,
-    "sif_f1": 0.8003557136505114,
-    "macro_f1": 0.8003557136505114,
-    "weighted_f1": 0.8003557136505114,
-    "roc_auc": 0.8753167259786476,
-    "pr_auc": 0.8720452019397089,
+    "accuracy": 0.8735810113519091,
+    "sif_precision": 0.9080019166267369,
+    "sif_recall": 0.8641130870953032,
+    "sif_f1": 0.8855140186915887,
+    "macro_f1": 0.8721924932167622,
+    "weighted_f1": 0.8739453255160814,
+    "roc_auc": 0.9483401922445939,
+    "pr_auc": 0.9625457167252562,
     "confusion_matrix": [
       [
-        900,
-        224
+        1491,
+        192
       ],
       [
-        225,
-        900
+        298,
+        1895
       ]
     ]
   },
   "explainability": {
     "top_sif_features": [
       {
-        "feature": "lifting",
-        "weight": 1.8213
+        "feature": "ineffective",
+        "weight": 2.66
       },
       {
-        "feature": "gas",
-        "weight": 1.6869
+        "feature": "not",
+        "weight": 2.3008
       },
       {
-        "feature": "a",
-        "weight": 1.6115
+        "feature": "not adequately",
+        "weight": 2.296
       },
       {
-        "feature": "fall",
-        "weight": 1.6055
+        "feature": "verified masked_leakage observation",
+        "weight": 2.296
       },
       {
-        "feature": "hot-work",
-        "weight": 1.5778
+        "feature": "report raised",
+        "weight": 2.296
       },
       {
-        "feature": "repair",
-        "weight": 1.5778
+        "feature": "not adequately verified",
+        "weight": 2.296
       },
       {
-        "feature": "hot-work repair",
-        "weight": 1.5778
+        "feature": "adequately verified masked_leakage",
+        "weight": 2.296
+      },
+      {
+        "feature": "adequately verified",
+        "weight": 2.296
+      },
+      {
+        "feature": "adequately",
+        "weight": 2.296
+      },
+      {
+        "feature": "verified masked_leakage",
+        "weight": 2.296
+      },
+      {
+        "feature": "report",
+        "weight": 2.2707
+      },
+      {
+        "feature": "exposed",
+        "weight": 2.2619
+      },
+      {
+        "feature": "raised",
+        "weight": 2.2605
       },
       {
         "feature": "isolation",
-        "weight": 1.5475
+        "weight": 2.2302
       },
       {
-        "feature": "hoisting",
-        "weight": 1.5433
-      },
-      {
-        "feature": "welding",
-        "weight": 1.4848
-      },
-      {
-        "feature": "during welding",
-        "weight": 1.4424
-      },
-      {
-        "feature": "protection",
-        "weight": 1.4029
-      },
-      {
-        "feature": "fall protection",
-        "weight": 1.4029
-      },
-      {
-        "feature": "testing",
-        "weight": 1.4004
-      },
-      {
-        "feature": "line",
-        "weight": 1.3431
+        "feature": "gas",
+        "weight": 2.1409
       }
     ],
     "top_non_sif_features": [
       {
-        "feature": "had",
-        "weight": -3.0878
+        "feature": "employee",
+        "weight": -5.6669
       },
       {
-        "feature": "tool",
-        "weight": -1.8264
+        "feature": "minor",
+        "weight": -2.4593
       },
       {
-        "feature": "tool inspection",
-        "weight": -1.8264
+        "feature": "housekeeping",
+        "weight": -2.2074
       },
       {
-        "feature": "for",
-        "weight": -1.6579
+        "feature": "issue observed corrected",
+        "weight": -2.0091
       },
       {
-        "feature": "no",
-        "weight": -1.5525
+        "feature": "corrected masked_leakage observation",
+        "weight": -2.0091
       },
       {
-        "feature": "life-saving rule",
-        "weight": -1.466
+        "feature": "issue observed",
+        "weight": -2.0091
       },
       {
-        "feature": "other",
-        "weight": -1.466
+        "feature": "housekeeping issue observed",
+        "weight": -2.0091
       },
       {
-        "feature": "life-saving",
-        "weight": -1.466
+        "feature": "observed corrected masked_leakage",
+        "weight": -2.0091
       },
       {
-        "feature": "other no",
-        "weight": -1.466
+        "feature": "observed corrected",
+        "weight": -2.0091
       },
       {
-        "feature": "no life-saving",
-        "weight": -1.466
+        "feature": "corrected masked_leakage",
+        "weight": -2.0091
       },
       {
-        "feature": "under other",
-        "weight": -1.466
+        "feature": "minor housekeeping issue",
+        "weight": -2.0091
       },
       {
-        "feature": "rule",
-        "weight": -1.466
+        "feature": "housekeeping issue",
+        "weight": -2.0091
       },
       {
-        "feature": "communication",
-        "weight": -1.41
+        "feature": "hospitalized",
+        "weight": -1.8954
       },
       {
-        "feature": "barrier",
-        "weight": -1.3625
+        "feature": "minor housekeeping",
+        "weight": -1.7887
       },
       {
-        "feature": "had minor",
-        "weight": -1.311
+        "feature": "needed",
+        "weight": -1.6585
       }
     ]
   },
