@@ -1,0 +1,889 @@
+{
+  "random_seed": 42,
+  "versions": {
+    "python": "3.14.2",
+    "sklearn": "1.9.0"
+  },
+  "osha_pool": {
+    "cleaned": 107615,
+    "unseen_deduplicated": 105772
+  },
+  "not_trained_on_osha": {
+    "risk_scoring_model": "Skipped (0 rows): 98.14% of OSHA rows lack barrier_failure and 100% lack pre-incident risk_score.",
+    "weak_signal_engine": "Skipped (0 rows): requires pairwise/multi-report group annotations.",
+    "uncertain_sif_excluded": 63226,
+    "multi_and_uncertain_iogp_excluded": 60689
+  },
+  "sif_benchmark": {
+    "selected_C": 4.0,
+    "split_sizes": {
+      "train_total": 47876,
+      "train_existing": 18089,
+      "train_osha": 29787,
+      "val_total": 10257,
+      "test_osha": 6378,
+      "test_existing": 3876
+    },
+    "osha_test": {
+      "production_sif": {
+        "n_samples": 6378,
+        "accuracy": 0.3525,
+        "macro_f1": 0.2608,
+        "weighted_f1": 0.1839,
+        "sif_precision": 1.0,
+        "sif_recall": 0.0002,
+        "sif_f1": 0.0005,
+        "roc_auc": 0.6784,
+        "pr_auc": 0.7938,
+        "confusion_matrix": [
+          [
+            2247,
+            0
+          ],
+          [
+            4130,
+            1
+          ]
+        ]
+      },
+      "candidate_sif": {
+        "n_samples": 6378,
+        "accuracy": 0.977,
+        "macro_f1": 0.9749,
+        "weighted_f1": 0.977,
+        "sif_precision": 0.9894,
+        "sif_recall": 0.9748,
+        "sif_f1": 0.9821,
+        "roc_auc": 0.9968,
+        "pr_auc": 0.9982,
+        "confusion_matrix": [
+          [
+            2204,
+            43
+          ],
+          [
+            104,
+            4027
+          ]
+        ]
+      }
+    },
+    "existing_benchmark_test": {
+      "production_sif": {
+        "n_samples": 3876,
+        "accuracy": 0.8736,
+        "macro_f1": 0.8722,
+        "weighted_f1": 0.8739,
+        "sif_precision": 0.908,
+        "sif_recall": 0.8641,
+        "sif_f1": 0.8855,
+        "roc_auc": 0.9483,
+        "pr_auc": 0.9625,
+        "confusion_matrix": [
+          [
+            1491,
+            192
+          ],
+          [
+            298,
+            1895
+          ]
+        ]
+      },
+      "candidate_sif": {
+        "n_samples": 3876,
+        "accuracy": 0.8439,
+        "macro_f1": 0.8417,
+        "weighted_f1": 0.8441,
+        "sif_precision": 0.87,
+        "sif_recall": 0.8513,
+        "sif_f1": 0.8606,
+        "roc_auc": 0.9248,
+        "pr_auc": 0.9426,
+        "confusion_matrix": [
+          [
+            1404,
+            279
+          ],
+          [
+            326,
+            1867
+          ]
+        ]
+      }
+    }
+  },
+  "iogp_benchmark": {
+    "split_sizes": {
+      "train_total": 42506,
+      "train_existing": 7754,
+      "train_osha": 34752,
+      "test_osha": 8689,
+      "test_existing": 1688
+    },
+    "osha_test": {
+      "production_iogp": {
+        "n_samples": 8689,
+        "accuracy": 0.3571,
+        "macro_f1": 0.2269,
+        "weighted_f1": 0.3463,
+        "per_class": {
+          "Bypassing Safety Controls": {
+            "precision": 0.0119,
+            "recall": 0.0385,
+            "f1": 0.0182,
+            "support": 52
+          },
+          "Confined Space": {
+            "precision": 0.1041,
+            "recall": 0.7667,
+            "f1": 0.1833,
+            "support": 30
+          },
+          "Driving": {
+            "precision": 0.9394,
+            "recall": 0.205,
+            "f1": 0.3365,
+            "support": 2498
+          },
+          "Energy Isolation": {
+            "precision": 0.1977,
+            "recall": 0.4416,
+            "f1": 0.2731,
+            "support": 77
+          },
+          "Hot Work": {
+            "precision": 0.1327,
+            "recall": 0.5893,
+            "f1": 0.2167,
+            "support": 375
+          },
+          "Line of Fire": {
+            "precision": 0.0454,
+            "recall": 0.0759,
+            "f1": 0.0568,
+            "support": 316
+          },
+          "Other/No Life-Saving Rule": {
+            "precision": 0.7059,
+            "recall": 0.0228,
+            "f1": 0.0443,
+            "support": 2626
+          },
+          "Safe Mechanical Lifting": {
+            "precision": 0.1469,
+            "recall": 0.599,
+            "f1": 0.236,
+            "support": 793
+          },
+          "Work Authorisation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Working at Height": {
+            "precision": 0.8971,
+            "recall": 0.9116,
+            "f1": 0.9043,
+            "support": 1922
+          }
+        },
+        "confusion_matrix": [
+          [
+            2,
+            2,
+            2,
+            4,
+            12,
+            4,
+            0,
+            20,
+            0,
+            6
+          ],
+          [
+            0,
+            23,
+            1,
+            1,
+            2,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            70,
+            80,
+            512,
+            45,
+            476,
+            108,
+            23,
+            1066,
+            52,
+            66
+          ],
+          [
+            1,
+            2,
+            1,
+            34,
+            14,
+            13,
+            0,
+            12,
+            0,
+            0
+          ],
+          [
+            13,
+            34,
+            2,
+            23,
+            221,
+            18,
+            1,
+            56,
+            4,
+            3
+          ],
+          [
+            11,
+            14,
+            2,
+            14,
+            76,
+            24,
+            1,
+            156,
+            9,
+            9
+          ],
+          [
+            37,
+            41,
+            16,
+            31,
+            781,
+            142,
+            60,
+            1383,
+            38,
+            97
+          ],
+          [
+            9,
+            14,
+            6,
+            16,
+            49,
+            198,
+            0,
+            475,
+            7,
+            19
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            25,
+            11,
+            3,
+            4,
+            34,
+            21,
+            0,
+            64,
+            8,
+            1752
+          ]
+        ]
+      },
+      "candidate_iogp": {
+        "n_samples": 8689,
+        "accuracy": 0.984,
+        "macro_f1": 0.8539,
+        "weighted_f1": 0.9841,
+        "per_class": {
+          "Bypassing Safety Controls": {
+            "precision": 0.9767,
+            "recall": 0.8077,
+            "f1": 0.8842,
+            "support": 52
+          },
+          "Confined Space": {
+            "precision": 1.0,
+            "recall": 0.8667,
+            "f1": 0.9286,
+            "support": 30
+          },
+          "Driving": {
+            "precision": 0.998,
+            "recall": 0.9872,
+            "f1": 0.9926,
+            "support": 2498
+          },
+          "Energy Isolation": {
+            "precision": 0.8784,
+            "recall": 0.8442,
+            "f1": 0.8609,
+            "support": 77
+          },
+          "Hot Work": {
+            "precision": 0.9839,
+            "recall": 0.976,
+            "f1": 0.9799,
+            "support": 375
+          },
+          "Line of Fire": {
+            "precision": 0.9056,
+            "recall": 0.9715,
+            "f1": 0.9374,
+            "support": 316
+          },
+          "Other/No Life-Saving Rule": {
+            "precision": 0.976,
+            "recall": 0.9893,
+            "f1": 0.9826,
+            "support": 2626
+          },
+          "Safe Mechanical Lifting": {
+            "precision": 0.9773,
+            "recall": 0.9786,
+            "f1": 0.9779,
+            "support": 793
+          },
+          "Work Authorisation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Working at Height": {
+            "precision": 0.9984,
+            "recall": 0.9906,
+            "f1": 0.9945,
+            "support": 1922
+          }
+        },
+        "confusion_matrix": [
+          [
+            42,
+            0,
+            1,
+            1,
+            2,
+            1,
+            4,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            26,
+            0,
+            2,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2466,
+            2,
+            1,
+            7,
+            20,
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            65,
+            2,
+            3,
+            3,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            366,
+            2,
+            5,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            307,
+            6,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            1,
+            1,
+            14,
+            2598,
+            7,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            15,
+            776,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0,
+            4,
+            11,
+            1,
+            0,
+            1904
+          ]
+        ]
+      }
+    },
+    "existing_benchmark_test": {
+      "production_iogp": {
+        "n_samples": 1688,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "weighted_f1": 1.0,
+        "per_class": {
+          "Bypassing Safety Controls": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 184
+          },
+          "Confined Space": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 177
+          },
+          "Driving": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 190
+          },
+          "Energy Isolation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 177
+          },
+          "Hot Work": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 183
+          },
+          "Line of Fire": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 188
+          },
+          "Other/No Life-Saving Rule": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 36
+          },
+          "Safe Mechanical Lifting": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 182
+          },
+          "Work Authorisation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 189
+          },
+          "Working at Height": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 182
+          }
+        },
+        "confusion_matrix": [
+          [
+            184,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            177,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            190,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            177,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            183,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            188,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            36,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            182,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            189,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            182
+          ]
+        ]
+      },
+      "candidate_iogp": {
+        "n_samples": 1688,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "weighted_f1": 1.0,
+        "per_class": {
+          "Bypassing Safety Controls": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 184
+          },
+          "Confined Space": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 177
+          },
+          "Driving": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 190
+          },
+          "Energy Isolation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 177
+          },
+          "Hot Work": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 183
+          },
+          "Line of Fire": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 188
+          },
+          "Other/No Life-Saving Rule": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 36
+          },
+          "Safe Mechanical Lifting": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 182
+          },
+          "Work Authorisation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 189
+          },
+          "Working at Height": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 182
+          }
+        },
+        "confusion_matrix": [
+          [
+            184,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            177,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            190,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            177,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            183,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            188,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            36,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            182,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            189,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            182
+          ]
+        ]
+      }
+    }
+  }
+}

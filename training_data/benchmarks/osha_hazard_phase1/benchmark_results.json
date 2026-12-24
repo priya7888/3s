@@ -1,0 +1,713 @@
+{
+  "benchmark_scope": "Phase 1 Hazard Classifier Benchmark (Existing Models Evaluated on Leak-Free Real OSHA Benchmark \u2014 No Retraining)",
+  "leakage_and_filtering_audit": {
+    "total_cleaned_osha_records": 107615,
+    "overlapping_with_existing_training_removed": 1500,
+    "text_hash_duplicates_removed": 1,
+    "nonclassifiable_event_or_source_removed": 2939,
+    "appropriately_labelled_unseen_pool": 103175,
+    "benchmark_split_train_size": 72215,
+    "benchmark_split_val_size": 15476,
+    "benchmark_split_test_size": 15484,
+    "benchmark_split_test_7class_size": 14653,
+    "train_test_text_hash_overlap": 0,
+    "train_test_incident_group_overlap": 0,
+    "test_existing_training_overlap": 0
+  },
+  "existing_reported_baselines": {
+    "multi_source_hazard_classifier": {
+      "selected_model": "tfidf_calibrated_linearsvc",
+      "split_sizes": {
+        "train": 28495,
+        "val": 6140,
+        "test": 6098
+      },
+      "accuracy": 0.8788,
+      "macro_f1": 0.7774,
+      "weighted_f1": 0.8763
+    },
+    "real_world_hazard_lr": {
+      "model_type": "tfidf_logistic_regression_real_world",
+      "test_samples": 242,
+      "accuracy": 0.7521,
+      "weighted_f1": 0.7508
+    }
+  },
+  "new_osha_benchmark_results": {
+    "existing_multi_source_on_unseen_osha_test_8class": {
+      "n_samples": 15484,
+      "accuracy": 0.7443,
+      "macro_precision": 0.6471,
+      "macro_recall": 0.6054,
+      "macro_f1": 0.6123,
+      "weighted_precision": 0.7653,
+      "weighted_recall": 0.7443,
+      "weighted_f1": 0.7484,
+      "labels": [
+        "ELECTRICAL",
+        "FALL_SLIP_TRIP",
+        "FIRE_EXPLOSION",
+        "GAS_CHEMICAL_RELEASE",
+        "MACHINERY_CAUGHT_STRUCK",
+        "MATERIAL_HANDLING_VEHICLE",
+        "OTHER_OPERATIONAL",
+        "PRESSURE_THERMAL"
+      ],
+      "per_class": {
+        "ELECTRICAL": {
+          "precision": 0.7273,
+          "recall": 0.7531,
+          "f1": 0.74,
+          "support": 478
+        },
+        "FALL_SLIP_TRIP": {
+          "precision": 0.9271,
+          "recall": 0.8566,
+          "f1": 0.8905,
+          "support": 6856
+        },
+        "FIRE_EXPLOSION": {
+          "precision": 0.9135,
+          "recall": 0.7412,
+          "f1": 0.8184,
+          "support": 997
+        },
+        "GAS_CHEMICAL_RELEASE": {
+          "precision": 0.5124,
+          "recall": 0.247,
+          "f1": 0.3333,
+          "support": 417
+        },
+        "MACHINERY_CAUGHT_STRUCK": {
+          "precision": 0.6141,
+          "recall": 0.5824,
+          "f1": 0.5978,
+          "support": 2495
+        },
+        "MATERIAL_HANDLING_VEHICLE": {
+          "precision": 0.5551,
+          "recall": 0.7484,
+          "f1": 0.6374,
+          "support": 3331
+        },
+        "OTHER_OPERATIONAL": {
+          "precision": 0.7544,
+          "recall": 0.5728,
+          "f1": 0.6512,
+          "support": 831
+        },
+        "PRESSURE_THERMAL": {
+          "precision": 0.1731,
+          "recall": 0.3418,
+          "f1": 0.2298,
+          "support": 79
+        }
+      },
+      "confusion_matrix": [
+        [
+          360,
+          40,
+          8,
+          1,
+          18,
+          45,
+          5,
+          1
+        ],
+        [
+          24,
+          5873,
+          10,
+          3,
+          220,
+          677,
+          34,
+          15
+        ],
+        [
+          83,
+          53,
+          739,
+          11,
+          18,
+          60,
+          10,
+          23
+        ],
+        [
+          8,
+          105,
+          18,
+          103,
+          60,
+          96,
+          16,
+          11
+        ],
+        [
+          4,
+          30,
+          8,
+          4,
+          1453,
+          952,
+          36,
+          8
+        ],
+        [
+          14,
+          156,
+          9,
+          8,
+          577,
+          2493,
+          50,
+          24
+        ],
+        [
+          2,
+          49,
+          14,
+          71,
+          16,
+          156,
+          476,
+          47
+        ],
+        [
+          0,
+          29,
+          3,
+          0,
+          4,
+          12,
+          4,
+          27
+        ]
+      ]
+    },
+    "existing_multi_source_on_unseen_osha_test_7class_clean": {
+      "n_samples": 14653,
+      "accuracy": 0.754,
+      "macro_precision": 0.6034,
+      "macro_recall": 0.5338,
+      "macro_f1": 0.5468,
+      "weighted_precision": 0.7841,
+      "weighted_recall": 0.754,
+      "weighted_f1": 0.7607,
+      "labels": [
+        "ELECTRICAL",
+        "FALL_SLIP_TRIP",
+        "FIRE_EXPLOSION",
+        "GAS_CHEMICAL_RELEASE",
+        "MACHINERY_CAUGHT_STRUCK",
+        "MATERIAL_HANDLING_VEHICLE",
+        "OTHER_OPERATIONAL",
+        "PRESSURE_THERMAL"
+      ],
+      "per_class": {
+        "ELECTRICAL": {
+          "precision": 0.7302,
+          "recall": 0.7531,
+          "f1": 0.7415,
+          "support": 478
+        },
+        "FALL_SLIP_TRIP": {
+          "precision": 0.9343,
+          "recall": 0.8566,
+          "f1": 0.8938,
+          "support": 6856
+        },
+        "FIRE_EXPLOSION": {
+          "precision": 0.9296,
+          "recall": 0.7412,
+          "f1": 0.8248,
+          "support": 997
+        },
+        "GAS_CHEMICAL_RELEASE": {
+          "precision": 0.7923,
+          "recall": 0.247,
+          "f1": 0.3766,
+          "support": 417
+        },
+        "MACHINERY_CAUGHT_STRUCK": {
+          "precision": 0.6183,
+          "recall": 0.5824,
+          "f1": 0.5998,
+          "support": 2495
+        },
+        "MATERIAL_HANDLING_VEHICLE": {
+          "precision": 0.5751,
+          "recall": 0.7484,
+          "f1": 0.6504,
+          "support": 3331
+        },
+        "OTHER_OPERATIONAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "PRESSURE_THERMAL": {
+          "precision": 0.2477,
+          "recall": 0.3418,
+          "f1": 0.2872,
+          "support": 79
+        }
+      },
+      "confusion_matrix": [
+        [
+          360,
+          40,
+          8,
+          1,
+          18,
+          45,
+          5,
+          1
+        ],
+        [
+          24,
+          5873,
+          10,
+          3,
+          220,
+          677,
+          34,
+          15
+        ],
+        [
+          83,
+          53,
+          739,
+          11,
+          18,
+          60,
+          10,
+          23
+        ],
+        [
+          8,
+          105,
+          18,
+          103,
+          60,
+          96,
+          16,
+          11
+        ],
+        [
+          4,
+          30,
+          8,
+          4,
+          1453,
+          952,
+          36,
+          8
+        ],
+        [
+          14,
+          156,
+          9,
+          8,
+          577,
+          2493,
+          50,
+          24
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          29,
+          3,
+          0,
+          4,
+          12,
+          4,
+          27
+        ]
+      ],
+      "macro_f1_over_7_true_classes": 0.6249
+    },
+    "existing_multi_source_on_full_unseen_osha_8class": {
+      "n_samples": 103175,
+      "accuracy": 0.7427,
+      "macro_precision": 0.6566,
+      "macro_recall": 0.6111,
+      "macro_f1": 0.6202,
+      "weighted_precision": 0.7615,
+      "weighted_recall": 0.7427,
+      "weighted_f1": 0.7458,
+      "labels": [
+        "ELECTRICAL",
+        "FALL_SLIP_TRIP",
+        "FIRE_EXPLOSION",
+        "GAS_CHEMICAL_RELEASE",
+        "MACHINERY_CAUGHT_STRUCK",
+        "MATERIAL_HANDLING_VEHICLE",
+        "OTHER_OPERATIONAL",
+        "PRESSURE_THERMAL"
+      ],
+      "per_class": {
+        "ELECTRICAL": {
+          "precision": 0.7192,
+          "recall": 0.7266,
+          "f1": 0.7229,
+          "support": 3321
+        },
+        "FALL_SLIP_TRIP": {
+          "precision": 0.9226,
+          "recall": 0.8571,
+          "f1": 0.8886,
+          "support": 45023
+        },
+        "FIRE_EXPLOSION": {
+          "precision": 0.9171,
+          "recall": 0.7442,
+          "f1": 0.8216,
+          "support": 6887
+        },
+        "GAS_CHEMICAL_RELEASE": {
+          "precision": 0.5274,
+          "recall": 0.2495,
+          "f1": 0.3387,
+          "support": 2782
+        },
+        "MACHINERY_CAUGHT_STRUCK": {
+          "precision": 0.5897,
+          "recall": 0.5607,
+          "f1": 0.5748,
+          "support": 16075
+        },
+        "MATERIAL_HANDLING_VEHICLE": {
+          "precision": 0.568,
+          "recall": 0.7556,
+          "f1": 0.6485,
+          "support": 23056
+        },
+        "OTHER_OPERATIONAL": {
+          "precision": 0.7617,
+          "recall": 0.5749,
+          "f1": 0.6552,
+          "support": 5420
+        },
+        "PRESSURE_THERMAL": {
+          "precision": 0.2471,
+          "recall": 0.4206,
+          "f1": 0.3113,
+          "support": 611
+        }
+      },
+      "confusion_matrix": [
+        [
+          2413,
+          335,
+          59,
+          6,
+          168,
+          300,
+          30,
+          10
+        ],
+        [
+          140,
+          38588,
+          42,
+          25,
+          1494,
+          4422,
+          241,
+          71
+        ],
+        [
+          623,
+          421,
+          5125,
+          46,
+          124,
+          315,
+          47,
+          186
+        ],
+        [
+          60,
+          631,
+          165,
+          694,
+          358,
+          688,
+          94,
+          92
+        ],
+        [
+          23,
+          215,
+          36,
+          18,
+          9014,
+          6492,
+          244,
+          33
+        ],
+        [
+          80,
+          1088,
+          47,
+          46,
+          3965,
+          17422,
+          292,
+          116
+        ],
+        [
+          14,
+          357,
+          101,
+          478,
+          128,
+          951,
+          3116,
+          275
+        ],
+        [
+          2,
+          190,
+          13,
+          3,
+          36,
+          83,
+          27,
+          257
+        ]
+      ]
+    },
+    "existing_real_world_lr_on_unseen_osha_test_10class": {
+      "n_samples": 15448,
+      "accuracy": 0.7793,
+      "macro_precision": 0.6204,
+      "macro_recall": 0.5195,
+      "macro_f1": 0.5369,
+      "weighted_precision": 0.7758,
+      "weighted_recall": 0.7793,
+      "weighted_f1": 0.7726,
+      "labels": [
+        "Chemical leakage",
+        "Confined-space hazards",
+        "Electrical hazards",
+        "Equipment failure",
+        "Explosion",
+        "Fire",
+        "Mechanical hazards",
+        "Pressure hazards",
+        "Structural instability",
+        "Unsafe conditions"
+      ],
+      "per_class": {
+        "Chemical leakage": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 65
+        },
+        "Confined-space hazards": {
+          "precision": 0.5505,
+          "recall": 0.4138,
+          "f1": 0.4724,
+          "support": 145
+        },
+        "Electrical hazards": {
+          "precision": 0.6052,
+          "recall": 0.5779,
+          "f1": 0.5912,
+          "support": 443
+        },
+        "Equipment failure": {
+          "precision": 0.7134,
+          "recall": 0.6545,
+          "f1": 0.6827,
+          "support": 521
+        },
+        "Explosion": {
+          "precision": 0.6667,
+          "recall": 0.0595,
+          "f1": 0.1093,
+          "support": 168
+        },
+        "Fire": {
+          "precision": 0.855,
+          "recall": 0.8502,
+          "f1": 0.8526,
+          "support": 888
+        },
+        "Mechanical hazards": {
+          "precision": 0.8309,
+          "recall": 0.8284,
+          "f1": 0.8296,
+          "support": 6690
+        },
+        "Pressure hazards": {
+          "precision": 0.6575,
+          "recall": 0.3173,
+          "f1": 0.4281,
+          "support": 375
+        },
+        "Structural instability": {
+          "precision": 0.5399,
+          "recall": 0.6609,
+          "f1": 0.5943,
+          "support": 982
+        },
+        "Unsafe conditions": {
+          "precision": 0.7849,
+          "recall": 0.8329,
+          "f1": 0.8082,
+          "support": 5171
+        }
+      },
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          1,
+          3,
+          0,
+          19,
+          11,
+          1,
+          3,
+          27
+        ],
+        [
+          0,
+          60,
+          4,
+          6,
+          0,
+          0,
+          30,
+          1,
+          14,
+          30
+        ],
+        [
+          0,
+          1,
+          256,
+          18,
+          0,
+          7,
+          60,
+          2,
+          21,
+          78
+        ],
+        [
+          0,
+          2,
+          5,
+          341,
+          0,
+          1,
+          83,
+          0,
+          17,
+          72
+        ],
+        [
+          0,
+          2,
+          1,
+          5,
+          10,
+          57,
+          46,
+          13,
+          5,
+          29
+        ],
+        [
+          0,
+          2,
+          26,
+          3,
+          0,
+          755,
+          40,
+          4,
+          9,
+          49
+        ],
+        [
+          0,
+          36,
+          67,
+          35,
+          1,
+          14,
+          5542,
+          36,
+          238,
+          721
+        ],
+        [
+          0,
+          1,
+          1,
+          8,
+          3,
+          4,
+          179,
+          119,
+          9,
+          51
+        ],
+        [
+          0,
+          1,
+          5,
+          23,
+          0,
+          1,
+          179,
+          1,
+          649,
+          123
+        ],
+        [
+          0,
+          4,
+          57,
+          36,
+          1,
+          25,
+          500,
+          4,
+          237,
+          4307
+        ]
+      ]
+    },
+    "top_10_confusion_pairs_on_test_8class": {
+      "MACHINERY_CAUGHT_STRUCK -> MATERIAL_HANDLING_VEHICLE": 952,
+      "FALL_SLIP_TRIP -> MATERIAL_HANDLING_VEHICLE": 677,
+      "MATERIAL_HANDLING_VEHICLE -> MACHINERY_CAUGHT_STRUCK": 577,
+      "FALL_SLIP_TRIP -> MACHINERY_CAUGHT_STRUCK": 220,
+      "MATERIAL_HANDLING_VEHICLE -> FALL_SLIP_TRIP": 156,
+      "OTHER_OPERATIONAL -> MATERIAL_HANDLING_VEHICLE": 156,
+      "GAS_CHEMICAL_RELEASE -> FALL_SLIP_TRIP": 105,
+      "GAS_CHEMICAL_RELEASE -> MATERIAL_HANDLING_VEHICLE": 96,
+      "FIRE_EXPLOSION -> ELECTRICAL": 83,
+      "OTHER_OPERATIONAL -> GAS_CHEMICAL_RELEASE": 71
+    }
+  }
+}

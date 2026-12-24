@@ -1,0 +1,116 @@
+{
+  "unified_test_csv_available": false,
+  "cleaned_real_safety_dataset_audit": {
+    "path": "C:\\Users\\yagna\\OneDrive\\Desktop\\SAFTEY AI\\safety_intelligence\\training_data\\processed\\cleaned_real_safety_dataset.csv",
+    "sha256": "4314571398a85f005889e3131dbd73ef9affa34bfa94686ef566bd88423def1e",
+    "total_rows": 1609,
+    "nulls_per_column": {
+      "source_id": 0,
+      "source_name": 0,
+      "industry_sector": 0,
+      "incident_description": 0,
+      "normalized_text": 0,
+      "hazard_category": 0,
+      "observed_hospitalization": 0,
+      "observed_amputation": 0
+    },
+    "normalized_text_duplicates": 0,
+    "source_counts": {
+      "OSHA_SEVERE_INJURY_ENRICHED": 1500,
+      "FIRELIFEANDSAFETY_REPORTS": 89,
+      "CSB_INVESTIGATIONS": 20
+    },
+    "raw_13class_distribution": {
+      "Mechanical hazards": 584,
+      "Unsafe conditions": 549,
+      "Fire": 106,
+      "Structural instability": 105,
+      "Explosion": 65,
+      "Electrical hazards": 61,
+      "Equipment failure": 51,
+      "Pressure hazards": 35,
+      "Confined-space hazards": 27,
+      "Chemical leakage": 24,
+      "Gas leakage": 2
+    },
+    "osha_enriched_overlap_with_osha_csv": 1500,
+    "rejected_records": {
+      "osha_enriched_overlapping_and_13class": 1500,
+      "csb_non_incident_navigation_links": 13,
+      "csb_nav_ids": [
+        "CSB-0001",
+        "CSB-0002",
+        "CSB-0003",
+        "CSB-0004",
+        "CSB-0006",
+        "CSB-0007",
+        "CSB-0008",
+        "CSB-0009",
+        "CSB-0011",
+        "CSB-0012",
+        "CSB-0013",
+        "CSB-0021",
+        "CSB-0023"
+      ],
+      "fls_non_incident_headings_stats_citations": 85,
+      "unverified_fallback_label_rows": []
+    },
+    "eligible_verified_non_osha_records": {
+      "total": 11,
+      "unique_incident_groups": 8,
+      "by_source": {
+        "CSB_INVESTIGATIONS": 7,
+        "FIRELIFEANDSAFETY_REPORTS": 4
+      },
+      "by_8class": {
+        "FIRE_EXPLOSION": 10,
+        "GAS_CHEMICAL_RELEASE": 1
+      },
+      "train_ids": [
+        "CSB-0014",
+        "CSB-0015",
+        "CSB-0016",
+        "CSB-0018",
+        "CSB-0019",
+        "FLS-0001",
+        "FLS-0002",
+        "FLS-0004",
+        "FLS-0005"
+      ],
+      "heldout_test_ids": [
+        "CSB-0017",
+        "CSB-0020"
+      ]
+    }
+  },
+  "osha_dataset_audit": {
+    "path": "C:\\Users\\yagna\\OneDrive\\Desktop\\SAFTEY AI\\safety_intelligence\\ml\\data\\osha_real_industrial_safety.csv",
+    "sha256": "0636461d67eb918075a6909ec43079d0a8bdfd76a7b9bd314935bf191a145950",
+    "total_cleaned_records": 107615,
+    "excluded_overlapping_with_cleaned_labelled": 1500,
+    "excluded_nonclassifiable_oiics": 2939,
+    "eligible_unseen_pool": 103175,
+    "train_count": 72215,
+    "val_count": 15476,
+    "preserved_benchmark_test_count": 15484,
+    "preserved_benchmark_test_sha256": "d86b79603a0f49bdd6a16d55f0ec0c43830d565d29495c32e2e382170c2dbe88"
+  },
+  "hybrid_training_pool": {
+    "total_train_rows": 72224,
+    "by_source": {
+      "OSHA_SEVERE_INJURY_REPORTS": 72215,
+      "CSB_INVESTIGATIONS": 5,
+      "FIRELIFEANDSAFETY_REPORTS": 4
+    },
+    "by_class": {
+      "FALL_SLIP_TRIP": 31479,
+      "MATERIAL_HANDLING_VEHICLE": 16232,
+      "MACHINERY_CAUGHT_STRUCK": 11199,
+      "FIRE_EXPLOSION": 4861,
+      "OTHER_OPERATIONAL": 3764,
+      "ELECTRICAL": 2330,
+      "GAS_CHEMICAL_RELEASE": 1915,
+      "PRESSURE_THERMAL": 444
+    }
+  }
+}
