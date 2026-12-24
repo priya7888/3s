@@ -1,0 +1,2618 @@
+{
+  "experiments": {
+    "cfg1_balanced_18k_osha_equal_weight": {
+      "config": {
+        "name": "cfg1_balanced_18k_osha_equal_weight",
+        "ex_weight": 1.0,
+        "osha_weight": 1.0,
+        "max_features": 25000,
+        "C": 2.0,
+        "n_existing_train": 18089,
+        "n_osha_train": 18000
+      },
+      "fit_seconds": 11.14,
+      "joint_val_score": 0.878,
+      "val_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8452,
+        "macro_f1": 0.8418,
+        "weighted_f1": 0.8449,
+        "sif_precision": 0.8539,
+        "sif_recall": 0.8765,
+        "sif_f1": 0.865,
+        "roc_auc": 0.9297,
+        "pr_auc": 0.9487,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8331,
+            "recall": 0.8044,
+            "f1": 0.8185,
+            "support": 1682
+          },
+          "SIF-potential": {
+            "precision": 0.8539,
+            "recall": 0.8765,
+            "f1": 0.865,
+            "support": 2194
+          }
+        },
+        "confusion_matrix": [
+          [
+            1353,
+            329
+          ],
+          [
+            271,
+            1923
+          ]
+        ]
+      },
+      "val_osha": {
+        "n_samples": 6384,
+        "accuracy": 0.916,
+        "macro_f1": 0.9111,
+        "weighted_f1": 0.9175,
+        "sif_precision": 0.9855,
+        "sif_recall": 0.8842,
+        "sif_f1": 0.9321,
+        "roc_auc": 0.975,
+        "pr_auc": 0.9881,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8182,
+            "recall": 0.9757,
+            "f1": 0.89,
+            "support": 2223
+          },
+          "SIF-potential": {
+            "precision": 0.9855,
+            "recall": 0.8842,
+            "f1": 0.9321,
+            "support": 4161
+          }
+        },
+        "confusion_matrix": [
+          [
+            2169,
+            54
+          ],
+          [
+            482,
+            3679
+          ]
+        ]
+      },
+      "test_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8532,
+        "macro_f1": 0.8501,
+        "weighted_f1": 0.8529,
+        "sif_precision": 0.8625,
+        "sif_recall": 0.881,
+        "sif_f1": 0.8716,
+        "roc_auc": 0.9339,
+        "pr_auc": 0.9516,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8405,
+            "recall": 0.817,
+            "f1": 0.8286,
+            "support": 1683
+          },
+          "SIF-potential": {
+            "precision": 0.8625,
+            "recall": 0.881,
+            "f1": 0.8716,
+            "support": 2193
+          }
+        },
+        "confusion_matrix": [
+          [
+            1375,
+            308
+          ],
+          [
+            261,
+            1932
+          ]
+        ]
+      },
+      "test_osha_full": {
+        "n_samples": 6378,
+        "accuracy": 0.9225,
+        "macro_f1": 0.918,
+        "weighted_f1": 0.9237,
+        "sif_precision": 0.9845,
+        "sif_recall": 0.8945,
+        "sif_f1": 0.9373,
+        "roc_auc": 0.9755,
+        "pr_auc": 0.988,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8339,
+            "recall": 0.9742,
+            "f1": 0.8986,
+            "support": 2247
+          },
+          "SIF-potential": {
+            "precision": 0.9845,
+            "recall": 0.8945,
+            "f1": 0.9373,
+            "support": 4131
+          }
+        },
+        "confusion_matrix": [
+          [
+            2189,
+            58
+          ],
+          [
+            436,
+            3695
+          ]
+        ]
+      },
+      "test_osha_oiics_clean": {
+        "n_samples": 5792,
+        "accuracy": 0.9732,
+        "macro_f1": 0.9709,
+        "weighted_f1": 0.9734,
+        "sif_precision": 0.9918,
+        "sif_recall": 0.9667,
+        "sif_f1": 0.9791,
+        "roc_auc": 0.9969,
+        "pr_auc": 0.9982,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.9413,
+            "recall": 0.9853,
+            "f1": 0.9628,
+            "support": 2034
+          },
+          "SIF-potential": {
+            "precision": 0.9918,
+            "recall": 0.9667,
+            "f1": 0.9791,
+            "support": 3758
+          }
+        },
+        "confusion_matrix": [
+          [
+            2004,
+            30
+          ],
+          [
+            125,
+            3633
+          ]
+        ]
+      }
+    },
+    "cfg2_balanced_clean_osha_weight_2x_existing": {
+      "config": {
+        "name": "cfg2_balanced_clean_osha_weight_2x_existing",
+        "ex_weight": 2.0,
+        "osha_weight": 1.0,
+        "max_features": 25000,
+        "C": 2.0,
+        "n_existing_train": 18089,
+        "n_osha_train": 19070
+      },
+      "fit_seconds": 12.17,
+      "joint_val_score": 0.873,
+      "val_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8493,
+        "macro_f1": 0.8464,
+        "weighted_f1": 0.8492,
+        "sif_precision": 0.8636,
+        "sif_recall": 0.8715,
+        "sif_f1": 0.8675,
+        "roc_auc": 0.9328,
+        "pr_auc": 0.9517,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8303,
+            "recall": 0.8205,
+            "f1": 0.8254,
+            "support": 1682
+          },
+          "SIF-potential": {
+            "precision": 0.8636,
+            "recall": 0.8715,
+            "f1": 0.8675,
+            "support": 2194
+          }
+        },
+        "confusion_matrix": [
+          [
+            1380,
+            302
+          ],
+          [
+            282,
+            1912
+          ]
+        ]
+      },
+      "val_osha": {
+        "n_samples": 6384,
+        "accuracy": 0.9079,
+        "macro_f1": 0.903,
+        "weighted_f1": 0.9096,
+        "sif_precision": 0.9877,
+        "sif_recall": 0.8695,
+        "sif_f1": 0.9248,
+        "roc_auc": 0.9707,
+        "pr_auc": 0.9863,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8004,
+            "recall": 0.9798,
+            "f1": 0.8811,
+            "support": 2223
+          },
+          "SIF-potential": {
+            "precision": 0.9877,
+            "recall": 0.8695,
+            "f1": 0.9248,
+            "support": 4161
+          }
+        },
+        "confusion_matrix": [
+          [
+            2178,
+            45
+          ],
+          [
+            543,
+            3618
+          ]
+        ]
+      },
+      "test_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8524,
+        "macro_f1": 0.8496,
+        "weighted_f1": 0.8523,
+        "sif_precision": 0.8662,
+        "sif_recall": 0.8741,
+        "sif_f1": 0.8702,
+        "roc_auc": 0.9365,
+        "pr_auc": 0.9541,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.834,
+            "recall": 0.8241,
+            "f1": 0.829,
+            "support": 1683
+          },
+          "SIF-potential": {
+            "precision": 0.8662,
+            "recall": 0.8741,
+            "f1": 0.8702,
+            "support": 2193
+          }
+        },
+        "confusion_matrix": [
+          [
+            1387,
+            296
+          ],
+          [
+            276,
+            1917
+          ]
+        ]
+      },
+      "test_osha_full": {
+        "n_samples": 6378,
+        "accuracy": 0.9156,
+        "macro_f1": 0.9112,
+        "weighted_f1": 0.9171,
+        "sif_precision": 0.9894,
+        "sif_recall": 0.8792,
+        "sif_f1": 0.931,
+        "roc_auc": 0.9715,
+        "pr_auc": 0.9864,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8157,
+            "recall": 0.9826,
+            "f1": 0.8914,
+            "support": 2247
+          },
+          "SIF-potential": {
+            "precision": 0.9894,
+            "recall": 0.8792,
+            "f1": 0.931,
+            "support": 4131
+          }
+        },
+        "confusion_matrix": [
+          [
+            2208,
+            39
+          ],
+          [
+            499,
+            3632
+          ]
+        ]
+      },
+      "test_osha_oiics_clean": {
+        "n_samples": 5792,
+        "accuracy": 0.9634,
+        "macro_f1": 0.9605,
+        "weighted_f1": 0.9637,
+        "sif_precision": 0.9925,
+        "sif_recall": 0.9508,
+        "sif_f1": 0.9712,
+        "roc_auc": 0.9964,
+        "pr_auc": 0.998,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.9156,
+            "recall": 0.9867,
+            "f1": 0.9498,
+            "support": 2034
+          },
+          "SIF-potential": {
+            "precision": 0.9925,
+            "recall": 0.9508,
+            "f1": 0.9712,
+            "support": 3758
+          }
+        },
+        "confusion_matrix": [
+          [
+            2007,
+            27
+          ],
+          [
+            185,
+            3573
+          ]
+        ]
+      }
+    },
+    "cfg3_balanced_clean_osha_weight_3x_existing_35k": {
+      "config": {
+        "name": "cfg3_balanced_clean_osha_weight_3x_existing_35k",
+        "ex_weight": 3.0,
+        "osha_weight": 1.0,
+        "max_features": 35000,
+        "C": 2.0,
+        "n_existing_train": 18089,
+        "n_osha_train": 19070
+      },
+      "fit_seconds": 11.55,
+      "joint_val_score": 0.8688,
+      "val_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8529,
+        "macro_f1": 0.8502,
+        "weighted_f1": 0.8529,
+        "sif_precision": 0.8684,
+        "sif_recall": 0.8724,
+        "sif_f1": 0.8704,
+        "roc_auc": 0.933,
+        "pr_auc": 0.9521,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8325,
+            "recall": 0.8276,
+            "f1": 0.8301,
+            "support": 1682
+          },
+          "SIF-potential": {
+            "precision": 0.8684,
+            "recall": 0.8724,
+            "f1": 0.8704,
+            "support": 2194
+          }
+        },
+        "confusion_matrix": [
+          [
+            1392,
+            290
+          ],
+          [
+            280,
+            1914
+          ]
+        ]
+      },
+      "val_osha": {
+        "n_samples": 6384,
+        "accuracy": 0.8988,
+        "macro_f1": 0.8938,
+        "weighted_f1": 0.9008,
+        "sif_precision": 0.9872,
+        "sif_recall": 0.8558,
+        "sif_f1": 0.9168,
+        "roc_auc": 0.9631,
+        "pr_auc": 0.9832,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.7839,
+            "recall": 0.9793,
+            "f1": 0.8708,
+            "support": 2223
+          },
+          "SIF-potential": {
+            "precision": 0.9872,
+            "recall": 0.8558,
+            "f1": 0.9168,
+            "support": 4161
+          }
+        },
+        "confusion_matrix": [
+          [
+            2177,
+            46
+          ],
+          [
+            600,
+            3561
+          ]
+        ]
+      },
+      "test_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8527,
+        "macro_f1": 0.85,
+        "weighted_f1": 0.8526,
+        "sif_precision": 0.8686,
+        "sif_recall": 0.8714,
+        "sif_f1": 0.87,
+        "roc_auc": 0.9369,
+        "pr_auc": 0.9545,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8317,
+            "recall": 0.8283,
+            "f1": 0.83,
+            "support": 1683
+          },
+          "SIF-potential": {
+            "precision": 0.8686,
+            "recall": 0.8714,
+            "f1": 0.87,
+            "support": 2193
+          }
+        },
+        "confusion_matrix": [
+          [
+            1394,
+            289
+          ],
+          [
+            282,
+            1911
+          ]
+        ]
+      },
+      "test_osha_full": {
+        "n_samples": 6378,
+        "accuracy": 0.9072,
+        "macro_f1": 0.9026,
+        "weighted_f1": 0.9088,
+        "sif_precision": 0.9879,
+        "sif_recall": 0.8673,
+        "sif_f1": 0.9237,
+        "roc_auc": 0.9647,
+        "pr_auc": 0.9836,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8008,
+            "recall": 0.9804,
+            "f1": 0.8816,
+            "support": 2247
+          },
+          "SIF-potential": {
+            "precision": 0.9879,
+            "recall": 0.8673,
+            "f1": 0.9237,
+            "support": 4131
+          }
+        },
+        "confusion_matrix": [
+          [
+            2203,
+            44
+          ],
+          [
+            548,
+            3583
+          ]
+        ]
+      },
+      "test_osha_oiics_clean": {
+        "n_samples": 5792,
+        "accuracy": 0.9555,
+        "macro_f1": 0.9521,
+        "weighted_f1": 0.9559,
+        "sif_precision": 0.9918,
+        "sif_recall": 0.9391,
+        "sif_f1": 0.9647,
+        "roc_auc": 0.9955,
+        "pr_auc": 0.9974,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8975,
+            "recall": 0.9857,
+            "f1": 0.9396,
+            "support": 2034
+          },
+          "SIF-potential": {
+            "precision": 0.9918,
+            "recall": 0.9391,
+            "f1": 0.9647,
+            "support": 3758
+          }
+        },
+        "confusion_matrix": [
+          [
+            2005,
+            29
+          ],
+          [
+            229,
+            3529
+          ]
+        ]
+      }
+    },
+    "cfg4_full_clean_osha_weight_3x_existing_35k_c1": {
+      "config": {
+        "name": "cfg4_full_clean_osha_weight_3x_existing_35k_c1",
+        "ex_weight": 3.0,
+        "osha_weight": 1.0,
+        "max_features": 35000,
+        "C": 1.0,
+        "n_existing_train": 18089,
+        "n_osha_train": 27028
+      },
+      "fit_seconds": 14.87,
+      "joint_val_score": 0.8747,
+      "val_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8442,
+        "macro_f1": 0.8415,
+        "weighted_f1": 0.8442,
+        "sif_precision": 0.8643,
+        "sif_recall": 0.8596,
+        "sif_f1": 0.862,
+        "roc_auc": 0.9297,
+        "pr_auc": 0.9495,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8182,
+            "recall": 0.824,
+            "f1": 0.8211,
+            "support": 1682
+          },
+          "SIF-potential": {
+            "precision": 0.8643,
+            "recall": 0.8596,
+            "f1": 0.862,
+            "support": 2194
+          }
+        },
+        "confusion_matrix": [
+          [
+            1386,
+            296
+          ],
+          [
+            308,
+            1886
+          ]
+        ]
+      },
+      "val_osha": {
+        "n_samples": 6384,
+        "accuracy": 0.9149,
+        "macro_f1": 0.9097,
+        "weighted_f1": 0.9163,
+        "sif_precision": 0.9804,
+        "sif_recall": 0.8873,
+        "sif_f1": 0.9315,
+        "roc_auc": 0.9686,
+        "pr_auc": 0.9854,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8209,
+            "recall": 0.9667,
+            "f1": 0.8878,
+            "support": 2223
+          },
+          "SIF-potential": {
+            "precision": 0.9804,
+            "recall": 0.8873,
+            "f1": 0.9315,
+            "support": 4161
+          }
+        },
+        "confusion_matrix": [
+          [
+            2149,
+            74
+          ],
+          [
+            469,
+            3692
+          ]
+        ]
+      },
+      "test_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8511,
+        "macro_f1": 0.8489,
+        "weighted_f1": 0.8513,
+        "sif_precision": 0.8755,
+        "sif_recall": 0.8591,
+        "sif_f1": 0.8672,
+        "roc_auc": 0.9338,
+        "pr_auc": 0.9523,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8208,
+            "recall": 0.8408,
+            "f1": 0.8306,
+            "support": 1683
+          },
+          "SIF-potential": {
+            "precision": 0.8755,
+            "recall": 0.8591,
+            "f1": 0.8672,
+            "support": 2193
+          }
+        },
+        "confusion_matrix": [
+          [
+            1415,
+            268
+          ],
+          [
+            309,
+            1884
+          ]
+        ]
+      },
+      "test_osha_full": {
+        "n_samples": 6378,
+        "accuracy": 0.9218,
+        "macro_f1": 0.917,
+        "weighted_f1": 0.9229,
+        "sif_precision": 0.9807,
+        "sif_recall": 0.8969,
+        "sif_f1": 0.9369,
+        "roc_auc": 0.9696,
+        "pr_auc": 0.9855,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8362,
+            "recall": 0.9675,
+            "f1": 0.897,
+            "support": 2247
+          },
+          "SIF-potential": {
+            "precision": 0.9807,
+            "recall": 0.8969,
+            "f1": 0.9369,
+            "support": 4131
+          }
+        },
+        "confusion_matrix": [
+          [
+            2174,
+            73
+          ],
+          [
+            426,
+            3705
+          ]
+        ]
+      },
+      "test_osha_oiics_clean": {
+        "n_samples": 5792,
+        "accuracy": 0.9725,
+        "macro_f1": 0.9701,
+        "weighted_f1": 0.9727,
+        "sif_precision": 0.9881,
+        "sif_recall": 0.9694,
+        "sif_f1": 0.9786,
+        "roc_auc": 0.9963,
+        "pr_auc": 0.9979,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.9454,
+            "recall": 0.9784,
+            "f1": 0.9616,
+            "support": 2034
+          },
+          "SIF-potential": {
+            "precision": 0.9881,
+            "recall": 0.9694,
+            "f1": 0.9786,
+            "support": 3758
+          }
+        },
+        "confusion_matrix": [
+          [
+            1990,
+            44
+          ],
+          [
+            115,
+            3643
+          ]
+        ]
+      }
+    },
+    "cfg5_balanced_clean_osha_weight_4x_existing_35k": {
+      "config": {
+        "name": "cfg5_balanced_clean_osha_weight_4x_existing_35k",
+        "ex_weight": 4.0,
+        "osha_weight": 1.0,
+        "max_features": 35000,
+        "C": 2.0,
+        "n_existing_train": 18089,
+        "n_osha_train": 19070
+      },
+      "fit_seconds": 11.35,
+      "joint_val_score": 0.8627,
+      "val_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8524,
+        "macro_f1": 0.8496,
+        "weighted_f1": 0.8523,
+        "sif_precision": 0.8666,
+        "sif_recall": 0.8737,
+        "sif_f1": 0.8702,
+        "roc_auc": 0.9339,
+        "pr_auc": 0.9529,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8335,
+            "recall": 0.8246,
+            "f1": 0.829,
+            "support": 1682
+          },
+          "SIF-potential": {
+            "precision": 0.8666,
+            "recall": 0.8737,
+            "f1": 0.8702,
+            "support": 2194
+          }
+        },
+        "confusion_matrix": [
+          [
+            1387,
+            295
+          ],
+          [
+            277,
+            1917
+          ]
+        ]
+      },
+      "val_osha": {
+        "n_samples": 6384,
+        "accuracy": 0.8888,
+        "macro_f1": 0.8839,
+        "weighted_f1": 0.8911,
+        "sif_precision": 0.9878,
+        "sif_recall": 0.8397,
+        "sif_f1": 0.9078,
+        "roc_auc": 0.9605,
+        "pr_auc": 0.982,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.7657,
+            "recall": 0.9807,
+            "f1": 0.86,
+            "support": 2223
+          },
+          "SIF-potential": {
+            "precision": 0.9878,
+            "recall": 0.8397,
+            "f1": 0.9078,
+            "support": 4161
+          }
+        },
+        "confusion_matrix": [
+          [
+            2180,
+            43
+          ],
+          [
+            667,
+            3494
+          ]
+        ]
+      },
+      "test_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.855,
+        "macro_f1": 0.8525,
+        "weighted_f1": 0.855,
+        "sif_precision": 0.8719,
+        "sif_recall": 0.8719,
+        "sif_f1": 0.8719,
+        "roc_auc": 0.9376,
+        "pr_auc": 0.9551,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.833,
+            "recall": 0.833,
+            "f1": 0.833,
+            "support": 1683
+          },
+          "SIF-potential": {
+            "precision": 0.8719,
+            "recall": 0.8719,
+            "f1": 0.8719,
+            "support": 2193
+          }
+        },
+        "confusion_matrix": [
+          [
+            1402,
+            281
+          ],
+          [
+            281,
+            1912
+          ]
+        ]
+      },
+      "test_osha_full": {
+        "n_samples": 6378,
+        "accuracy": 0.8981,
+        "macro_f1": 0.8936,
+        "weighted_f1": 0.9001,
+        "sif_precision": 0.9896,
+        "sif_recall": 0.8516,
+        "sif_f1": 0.9154,
+        "roc_auc": 0.9624,
+        "pr_auc": 0.9825,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.7829,
+            "recall": 0.9835,
+            "f1": 0.8718,
+            "support": 2247
+          },
+          "SIF-potential": {
+            "precision": 0.9896,
+            "recall": 0.8516,
+            "f1": 0.9154,
+            "support": 4131
+          }
+        },
+        "confusion_matrix": [
+          [
+            2210,
+            37
+          ],
+          [
+            613,
+            3518
+          ]
+        ]
+      },
+      "test_osha_oiics_clean": {
+        "n_samples": 5792,
+        "accuracy": 0.9448,
+        "macro_f1": 0.941,
+        "weighted_f1": 0.9454,
+        "sif_precision": 0.9926,
+        "sif_recall": 0.9218,
+        "sif_f1": 0.9558,
+        "roc_auc": 0.9947,
+        "pr_auc": 0.9969,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8723,
+            "recall": 0.9872,
+            "f1": 0.9262,
+            "support": 2034
+          },
+          "SIF-potential": {
+            "precision": 0.9926,
+            "recall": 0.9218,
+            "f1": 0.9558,
+            "support": 3758
+          }
+        },
+        "confusion_matrix": [
+          [
+            2008,
+            26
+          ],
+          [
+            294,
+            3464
+          ]
+        ]
+      }
+    }
+  },
+  "selected_rebalanced_sif_config": "cfg1_balanced_18k_osha_equal_weight",
+  "sif_comparison": {
+    "production_sif": {
+      "test_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8736,
+        "macro_f1": 0.8722,
+        "weighted_f1": 0.8739,
+        "sif_precision": 0.908,
+        "sif_recall": 0.8641,
+        "sif_f1": 0.8855,
+        "roc_auc": 0.9483,
+        "pr_auc": 0.9625,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8334,
+            "recall": 0.8859,
+            "f1": 0.8589,
+            "support": 1683
+          },
+          "SIF-potential": {
+            "precision": 0.908,
+            "recall": 0.8641,
+            "f1": 0.8855,
+            "support": 2193
+          }
+        },
+        "confusion_matrix": [
+          [
+            1491,
+            192
+          ],
+          [
+            298,
+            1895
+          ]
+        ]
+      },
+      "test_osha_full": {
+        "n_samples": 6378,
+        "accuracy": 0.3525,
+        "macro_f1": 0.2608,
+        "weighted_f1": 0.1839,
+        "sif_precision": 1.0,
+        "sif_recall": 0.0002,
+        "sif_f1": 0.0005,
+        "roc_auc": 0.6784,
+        "pr_auc": 0.7938,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.3524,
+            "recall": 1.0,
+            "f1": 0.5211,
+            "support": 2247
+          },
+          "SIF-potential": {
+            "precision": 1.0,
+            "recall": 0.0002,
+            "f1": 0.0005,
+            "support": 4131
+          }
+        },
+        "confusion_matrix": [
+          [
+            2247,
+            0
+          ],
+          [
+            4130,
+            1
+          ]
+        ]
+      },
+      "test_osha_oiics_clean": {
+        "n_samples": 5792,
+        "accuracy": 0.3513,
+        "macro_f1": 0.2602,
+        "weighted_f1": 0.1829,
+        "sif_precision": 1.0,
+        "sif_recall": 0.0003,
+        "sif_f1": 0.0005,
+        "roc_auc": 0.7021,
+        "pr_auc": 0.8089,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.3512,
+            "recall": 1.0,
+            "f1": 0.5199,
+            "support": 2034
+          },
+          "SIF-potential": {
+            "precision": 1.0,
+            "recall": 0.0003,
+            "f1": 0.0005,
+            "support": 3758
+          }
+        },
+        "confusion_matrix": [
+          [
+            2034,
+            0
+          ],
+          [
+            3757,
+            1
+          ]
+        ]
+      }
+    },
+    "phase2_sif_candidate": {
+      "test_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8439,
+        "macro_f1": 0.8417,
+        "weighted_f1": 0.8441,
+        "sif_precision": 0.87,
+        "sif_recall": 0.8513,
+        "sif_f1": 0.8606,
+        "roc_auc": 0.9248,
+        "pr_auc": 0.9426,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8116,
+            "recall": 0.8342,
+            "f1": 0.8227,
+            "support": 1683
+          },
+          "SIF-potential": {
+            "precision": 0.87,
+            "recall": 0.8513,
+            "f1": 0.8606,
+            "support": 2193
+          }
+        },
+        "confusion_matrix": [
+          [
+            1404,
+            279
+          ],
+          [
+            326,
+            1867
+          ]
+        ]
+      },
+      "test_osha_full": {
+        "n_samples": 6378,
+        "accuracy": 0.977,
+        "macro_f1": 0.9749,
+        "weighted_f1": 0.977,
+        "sif_precision": 0.9894,
+        "sif_recall": 0.9748,
+        "sif_f1": 0.9821,
+        "roc_auc": 0.9968,
+        "pr_auc": 0.9982,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.9549,
+            "recall": 0.9809,
+            "f1": 0.9677,
+            "support": 2247
+          },
+          "SIF-potential": {
+            "precision": 0.9894,
+            "recall": 0.9748,
+            "f1": 0.9821,
+            "support": 4131
+          }
+        },
+        "confusion_matrix": [
+          [
+            2204,
+            43
+          ],
+          [
+            104,
+            4027
+          ]
+        ]
+      },
+      "test_osha_oiics_clean": {
+        "n_samples": 5792,
+        "accuracy": 0.9817,
+        "macro_f1": 0.98,
+        "weighted_f1": 0.9817,
+        "sif_precision": 0.9903,
+        "sif_recall": 0.9814,
+        "sif_f1": 0.9858,
+        "roc_auc": 0.9979,
+        "pr_auc": 0.9988,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.9662,
+            "recall": 0.9823,
+            "f1": 0.9742,
+            "support": 2034
+          },
+          "SIF-potential": {
+            "precision": 0.9903,
+            "recall": 0.9814,
+            "f1": 0.9858,
+            "support": 3758
+          }
+        },
+        "confusion_matrix": [
+          [
+            1998,
+            36
+          ],
+          [
+            70,
+            3688
+          ]
+        ]
+      }
+    },
+    "rebalanced_sif_candidate": {
+      "selected_config": "cfg1_balanced_18k_osha_equal_weight",
+      "test_existing": {
+        "n_samples": 3876,
+        "accuracy": 0.8532,
+        "macro_f1": 0.8501,
+        "weighted_f1": 0.8529,
+        "sif_precision": 0.8625,
+        "sif_recall": 0.881,
+        "sif_f1": 0.8716,
+        "roc_auc": 0.9339,
+        "pr_auc": 0.9516,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8405,
+            "recall": 0.817,
+            "f1": 0.8286,
+            "support": 1683
+          },
+          "SIF-potential": {
+            "precision": 0.8625,
+            "recall": 0.881,
+            "f1": 0.8716,
+            "support": 2193
+          }
+        },
+        "confusion_matrix": [
+          [
+            1375,
+            308
+          ],
+          [
+            261,
+            1932
+          ]
+        ]
+      },
+      "test_osha_full": {
+        "n_samples": 6378,
+        "accuracy": 0.9225,
+        "macro_f1": 0.918,
+        "weighted_f1": 0.9237,
+        "sif_precision": 0.9845,
+        "sif_recall": 0.8945,
+        "sif_f1": 0.9373,
+        "roc_auc": 0.9755,
+        "pr_auc": 0.988,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.8339,
+            "recall": 0.9742,
+            "f1": 0.8986,
+            "support": 2247
+          },
+          "SIF-potential": {
+            "precision": 0.9845,
+            "recall": 0.8945,
+            "f1": 0.9373,
+            "support": 4131
+          }
+        },
+        "confusion_matrix": [
+          [
+            2189,
+            58
+          ],
+          [
+            436,
+            3695
+          ]
+        ]
+      },
+      "test_osha_oiics_clean": {
+        "n_samples": 5792,
+        "accuracy": 0.9732,
+        "macro_f1": 0.9709,
+        "weighted_f1": 0.9734,
+        "sif_precision": 0.9918,
+        "sif_recall": 0.9667,
+        "sif_f1": 0.9791,
+        "roc_auc": 0.9969,
+        "pr_auc": 0.9982,
+        "per_class": {
+          "Non-SIF-potential": {
+            "precision": 0.9413,
+            "recall": 0.9853,
+            "f1": 0.9628,
+            "support": 2034
+          },
+          "SIF-potential": {
+            "precision": 0.9918,
+            "recall": 0.9667,
+            "f1": 0.9791,
+            "support": 3758
+          }
+        },
+        "confusion_matrix": [
+          [
+            2004,
+            30
+          ],
+          [
+            125,
+            3633
+          ]
+        ]
+      }
+    }
+  },
+  "iogp_comparison": {
+    "production_iogp": {
+      "osha_test": {
+        "n_samples": 8689,
+        "accuracy": 0.3571,
+        "macro_f1": 0.2269,
+        "weighted_f1": 0.3463,
+        "per_class": {
+          "Bypassing Safety Controls": {
+            "precision": 0.0119,
+            "recall": 0.0385,
+            "f1": 0.0182,
+            "support": 52
+          },
+          "Confined Space": {
+            "precision": 0.1041,
+            "recall": 0.7667,
+            "f1": 0.1833,
+            "support": 30
+          },
+          "Driving": {
+            "precision": 0.9394,
+            "recall": 0.205,
+            "f1": 0.3365,
+            "support": 2498
+          },
+          "Energy Isolation": {
+            "precision": 0.1977,
+            "recall": 0.4416,
+            "f1": 0.2731,
+            "support": 77
+          },
+          "Hot Work": {
+            "precision": 0.1327,
+            "recall": 0.5893,
+            "f1": 0.2167,
+            "support": 375
+          },
+          "Line of Fire": {
+            "precision": 0.0454,
+            "recall": 0.0759,
+            "f1": 0.0568,
+            "support": 316
+          },
+          "Other/No Life-Saving Rule": {
+            "precision": 0.7059,
+            "recall": 0.0228,
+            "f1": 0.0443,
+            "support": 2626
+          },
+          "Safe Mechanical Lifting": {
+            "precision": 0.1469,
+            "recall": 0.599,
+            "f1": 0.236,
+            "support": 793
+          },
+          "Work Authorisation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Working at Height": {
+            "precision": 0.8971,
+            "recall": 0.9116,
+            "f1": 0.9043,
+            "support": 1922
+          }
+        },
+        "confusion_matrix": [
+          [
+            2,
+            2,
+            2,
+            4,
+            12,
+            4,
+            0,
+            20,
+            0,
+            6
+          ],
+          [
+            0,
+            23,
+            1,
+            1,
+            2,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            70,
+            80,
+            512,
+            45,
+            476,
+            108,
+            23,
+            1066,
+            52,
+            66
+          ],
+          [
+            1,
+            2,
+            1,
+            34,
+            14,
+            13,
+            0,
+            12,
+            0,
+            0
+          ],
+          [
+            13,
+            34,
+            2,
+            23,
+            221,
+            18,
+            1,
+            56,
+            4,
+            3
+          ],
+          [
+            11,
+            14,
+            2,
+            14,
+            76,
+            24,
+            1,
+            156,
+            9,
+            9
+          ],
+          [
+            37,
+            41,
+            16,
+            31,
+            781,
+            142,
+            60,
+            1383,
+            38,
+            97
+          ],
+          [
+            9,
+            14,
+            6,
+            16,
+            49,
+            198,
+            0,
+            475,
+            7,
+            19
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            25,
+            11,
+            3,
+            4,
+            34,
+            21,
+            0,
+            64,
+            8,
+            1752
+          ]
+        ]
+      },
+      "osha_oiics_corroborated": {
+        "n_samples": 6931,
+        "accuracy": 0.3455,
+        "macro_f1": 0.2109,
+        "weighted_f1": 0.3427,
+        "per_class": {
+          "Bypassing Safety Controls": {
+            "precision": 0.0078,
+            "recall": 0.0625,
+            "f1": 0.0139,
+            "support": 16
+          },
+          "Confined Space": {
+            "precision": 0.0649,
+            "recall": 0.8333,
+            "f1": 0.1205,
+            "support": 12
+          },
+          "Driving": {
+            "precision": 0.9352,
+            "recall": 0.1869,
+            "f1": 0.3116,
+            "support": 1931
+          },
+          "Energy Isolation": {
+            "precision": 0.2288,
+            "recall": 0.45,
+            "f1": 0.3034,
+            "support": 60
+          },
+          "Hot Work": {
+            "precision": 0.1076,
+            "recall": 0.5451,
+            "f1": 0.1798,
+            "support": 266
+          },
+          "Line of Fire": {
+            "precision": 0.0595,
+            "recall": 0.0772,
+            "f1": 0.0672,
+            "support": 259
+          },
+          "Other/No Life-Saving Rule": {
+            "precision": 0.726,
+            "recall": 0.022,
+            "f1": 0.0428,
+            "support": 2404
+          },
+          "Safe Mechanical Lifting": {
+            "precision": 0.0827,
+            "recall": 0.673,
+            "f1": 0.1473,
+            "support": 315
+          },
+          "Work Authorisation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Working at Height": {
+            "precision": 0.9073,
+            "recall": 0.9388,
+            "f1": 0.9228,
+            "support": 1668
+          }
+        },
+        "confusion_matrix": [
+          [
+            1,
+            1,
+            1,
+            3,
+            4,
+            1,
+            0,
+            4,
+            0,
+            1
+          ],
+          [
+            0,
+            10,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            57,
+            65,
+            361,
+            23,
+            358,
+            71,
+            18,
+            880,
+            47,
+            51
+          ],
+          [
+            0,
+            1,
+            1,
+            27,
+            13,
+            7,
+            0,
+            11,
+            0,
+            0
+          ],
+          [
+            7,
+            31,
+            2,
+            20,
+            145,
+            16,
+            1,
+            40,
+            3,
+            1
+          ],
+          [
+            10,
+            10,
+            1,
+            11,
+            60,
+            20,
+            1,
+            131,
+            8,
+            7
+          ],
+          [
+            33,
+            30,
+            14,
+            27,
+            732,
+            137,
+            53,
+            1251,
+            33,
+            94
+          ],
+          [
+            3,
+            1,
+            4,
+            4,
+            13,
+            71,
+            0,
+            212,
+            2,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            17,
+            5,
+            2,
+            3,
+            21,
+            13,
+            0,
+            34,
+            7,
+            1566
+          ]
+        ]
+      },
+      "existing_synthetic_test": {
+        "n_samples": 1688,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "weighted_f1": 1.0,
+        "per_class": {
+          "Bypassing Safety Controls": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 184
+          },
+          "Confined Space": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 177
+          },
+          "Driving": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 190
+          },
+          "Energy Isolation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 177
+          },
+          "Hot Work": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 183
+          },
+          "Line of Fire": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 188
+          },
+          "Other/No Life-Saving Rule": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 36
+          },
+          "Safe Mechanical Lifting": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 182
+          },
+          "Work Authorisation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 189
+          },
+          "Working at Height": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 182
+          }
+        },
+        "confusion_matrix": [
+          [
+            184,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            177,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            190,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            177,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            183,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            188,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            36,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            182,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            189,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            182
+          ]
+        ]
+      }
+    },
+    "candidate_iogp": {
+      "osha_test": {
+        "n_samples": 8689,
+        "accuracy": 0.984,
+        "macro_f1": 0.8539,
+        "weighted_f1": 0.9841,
+        "per_class": {
+          "Bypassing Safety Controls": {
+            "precision": 0.9767,
+            "recall": 0.8077,
+            "f1": 0.8842,
+            "support": 52
+          },
+          "Confined Space": {
+            "precision": 1.0,
+            "recall": 0.8667,
+            "f1": 0.9286,
+            "support": 30
+          },
+          "Driving": {
+            "precision": 0.998,
+            "recall": 0.9872,
+            "f1": 0.9926,
+            "support": 2498
+          },
+          "Energy Isolation": {
+            "precision": 0.8784,
+            "recall": 0.8442,
+            "f1": 0.8609,
+            "support": 77
+          },
+          "Hot Work": {
+            "precision": 0.9839,
+            "recall": 0.976,
+            "f1": 0.9799,
+            "support": 375
+          },
+          "Line of Fire": {
+            "precision": 0.9056,
+            "recall": 0.9715,
+            "f1": 0.9374,
+            "support": 316
+          },
+          "Other/No Life-Saving Rule": {
+            "precision": 0.976,
+            "recall": 0.9893,
+            "f1": 0.9826,
+            "support": 2626
+          },
+          "Safe Mechanical Lifting": {
+            "precision": 0.9773,
+            "recall": 0.9786,
+            "f1": 0.9779,
+            "support": 793
+          },
+          "Work Authorisation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Working at Height": {
+            "precision": 0.9984,
+            "recall": 0.9906,
+            "f1": 0.9945,
+            "support": 1922
+          }
+        },
+        "confusion_matrix": [
+          [
+            42,
+            0,
+            1,
+            1,
+            2,
+            1,
+            4,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            26,
+            0,
+            2,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2466,
+            2,
+            1,
+            7,
+            20,
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            65,
+            2,
+            3,
+            3,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            366,
+            2,
+            5,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            307,
+            6,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            1,
+            1,
+            14,
+            2598,
+            7,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            15,
+            776,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0,
+            4,
+            11,
+            1,
+            0,
+            1904
+          ]
+        ]
+      },
+      "osha_oiics_corroborated": {
+        "n_samples": 6931,
+        "accuracy": 0.9915,
+        "macro_f1": 0.8591,
+        "weighted_f1": 0.9915,
+        "per_class": {
+          "Bypassing Safety Controls": {
+            "precision": 0.9167,
+            "recall": 0.6875,
+            "f1": 0.7857,
+            "support": 16
+          },
+          "Confined Space": {
+            "precision": 1.0,
+            "recall": 0.9167,
+            "f1": 0.9565,
+            "support": 12
+          },
+          "Driving": {
+            "precision": 0.9979,
+            "recall": 0.9943,
+            "f1": 0.9961,
+            "support": 1931
+          },
+          "Energy Isolation": {
+            "precision": 0.9818,
+            "recall": 0.9,
+            "f1": 0.9391,
+            "support": 60
+          },
+          "Hot Work": {
+            "precision": 0.9925,
+            "recall": 0.9962,
+            "f1": 0.9944,
+            "support": 266
+          },
+          "Line of Fire": {
+            "precision": 0.9304,
+            "recall": 0.9807,
+            "f1": 0.9549,
+            "support": 259
+          },
+          "Other/No Life-Saving Rule": {
+            "precision": 0.9933,
+            "recall": 0.9904,
+            "f1": 0.9919,
+            "support": 2404
+          },
+          "Safe Mechanical Lifting": {
+            "precision": 0.9599,
+            "recall": 0.9873,
+            "f1": 0.9734,
+            "support": 315
+          },
+          "Work Authorisation": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "Working at Height": {
+            "precision": 0.9988,
+            "recall": 0.9982,
+            "f1": 0.9985,
+            "support": 1668
+          }
+        },
+        "confusion_matrix": [
+          [
+            11,
+            0,
+            1,
+            0,
+            1,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            11,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1920,
+            0,
+            0,
+            6,
+            3,
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            54,
+            1,
+            0,
+            1,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            265,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            254,
+            3,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            1,
+            0,
+            12,
+            2381,
+            6,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            311,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            1665
+          ]
+        ]
+      },
+      "existing_synthetic_test": {
+        "n_samples": 1688,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "weighted_f1": 1.0,
+        "per_class": {
+          "Bypassing Safety Controls": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 184
+          },
+          "Confined Space": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 177
+          },
+          "Driving": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 190
+          },
+          "Energy Isolation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 177
+          },
+          "Hot Work": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 183
+          },
+          "Line of Fire": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 188
+          },
+          "Other/No Life-Saving Rule": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 36
+          },
+          "Safe Mechanical Lifting": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 182
+          },
+          "Work Authorisation": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 189
+          },
+          "Working at Height": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 182
+          }
+        },
+        "confusion_matrix": [
+          [
+            184,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            177,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            190,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            177,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            183,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            188,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            36,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            182,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            189,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            182
+          ]
+        ]
+      }
+    }
+  },
+  "audit_summary": {
+    "phase_a_iogp_audit": {
+      "synthetic_dataset_raw_rows": 15000,
+      "synthetic_dataset_dedup_rows": 9693,
+      "synthetic_train_test_overlap_before_filter": 166,
+      "synthetic_clean_test_rows": 1688,
+      "synthetic_4word_prefix_diversity": 142,
+      "osha_iogp_test_4word_prefix_diversity": 2375,
+      "osha_train_test_hash_overlap": 0,
+      "osha_iogp_test_oiics_corroboration": {
+        "CORROBORATED": 6931,
+        "UNCONFIRMED_BY_OIICS": 1521,
+        "CONTRADICTED_OR_INCIDENTAL": 215,
+        "OIICS_NONCLASSIFIABLE": 22
+      },
+      "osha_iogp_test_oiics_by_class": {
+        "Bypassing Safety Controls": {
+          "CONTRADICTED_OR_INCIDENTAL": 0,
+          "CORROBORATED": 16,
+          "OIICS_NONCLASSIFIABLE": 1,
+          "UNCONFIRMED_BY_OIICS": 35
+        },
+        "Confined Space": {
+          "CONTRADICTED_OR_INCIDENTAL": 0,
+          "CORROBORATED": 12,
+          "OIICS_NONCLASSIFIABLE": 0,
+          "UNCONFIRMED_BY_OIICS": 18
+        },
+        "Driving": {
+          "CONTRADICTED_OR_INCIDENTAL": 190,
+          "CORROBORATED": 1931,
+          "OIICS_NONCLASSIFIABLE": 17,
+          "UNCONFIRMED_BY_OIICS": 360
+        },
+        "Energy Isolation": {
+          "CONTRADICTED_OR_INCIDENTAL": 0,
+          "CORROBORATED": 60,
+          "OIICS_NONCLASSIFIABLE": 0,
+          "UNCONFIRMED_BY_OIICS": 17
+        },
+        "Hot Work": {
+          "CONTRADICTED_OR_INCIDENTAL": 0,
+          "CORROBORATED": 266,
+          "OIICS_NONCLASSIFIABLE": 1,
+          "UNCONFIRMED_BY_OIICS": 108
+        },
+        "Line of Fire": {
+          "CONTRADICTED_OR_INCIDENTAL": 0,
+          "CORROBORATED": 259,
+          "OIICS_NONCLASSIFIABLE": 0,
+          "UNCONFIRMED_BY_OIICS": 57
+        },
+        "Other/No Life-Saving Rule": {
+          "CONTRADICTED_OR_INCIDENTAL": 3,
+          "CORROBORATED": 2404,
+          "OIICS_NONCLASSIFIABLE": 0,
+          "UNCONFIRMED_BY_OIICS": 219
+        },
+        "Safe Mechanical Lifting": {
+          "CONTRADICTED_OR_INCIDENTAL": 0,
+          "CORROBORATED": 315,
+          "OIICS_NONCLASSIFIABLE": 1,
+          "UNCONFIRMED_BY_OIICS": 477
+        },
+        "Working at Height": {
+          "CONTRADICTED_OR_INCIDENTAL": 22,
+          "CORROBORATED": 1668,
+          "OIICS_NONCLASSIFIABLE": 2,
+          "UNCONFIRMED_BY_OIICS": 230
+        }
+      },
+      "corroborated_subset_accuracy_candidate": 0.9915,
+      "corroborated_subset_accuracy_production": 0.3455,
+      "corroborated_subset_count": 6931,
+      "contradicted_examples_sample": [
+        {
+          "report_id": 2015010608,
+          "source_upa": 934619,
+          "iogp_candidate_label": "Driving",
+          "event_title": "Fall on same level due to slipping",
+          "source_title": "Trailers",
+          "report_text": "An employee was checking the lights on the trailer or truck, which had just been repaired. He climbed up onto the trailer to check the lights and slipped due to the morning dew on the trailer. He landed the wrong way and broke his left tibia."
+        },
+        {
+          "report_id": 2015010960,
+          "source_upa": 935367,
+          "iogp_candidate_label": "Driving",
+          "event_title": "Fall on same level due to slipping",
+          "source_title": "Parking lot, unspecified",
+          "report_text": "An employee was at a Travel Centers of America truck stop. The employee was walking in the parking lot and slipped on the ice. The employee fell and hit their head causing a skull fracture. The employee was admitted to and hospitalized at OSU Medical Center."
+        },
+        {
+          "report_id": 2015021218,
+          "source_upa": 950049,
+          "iogp_candidate_label": "Driving",
+          "event_title": "Fall on same level due to slipping",
+          "source_title": "Ground, unspecified",
+          "report_text": "An employee injured his back when he slipped on wet/icy ground and fell getting into his work truck."
+        },
+        {
+          "report_id": 2015021297,
+          "source_upa": 958428,
+          "iogp_candidate_label": "Driving",
+          "event_title": "Fall on same level due to slipping",
+          "source_title": "Floors, walkways, ground surfaces, unspecified",
+          "report_text": "An employee was walking from his truck to the terminal during inclement weather and fell on ice, hitting his head. The employee was taken to the hospital and admitted."
+        },
+        {
+          "report_id": 2015020480,
+          "source_upa": 963396,
+          "iogp_candidate_label": "Driving",
+          "event_title": "Fall on same level due to slipping",
+          "source_title": "Floors, walkways, ground surfaces, unspecified",
+          "report_text": "Employee was walking from the building to a government vehicle and slipped and fell on icy ground. Employee sustained a head concussion."
+        },
+        {
+          "report_id": 2015030942,
+          "source_upa": 966619,
+          "iogp_candidate_label": "Driving",
+          "event_title": "Fall on same level due to slipping",
+          "source_title": "Floors, walkways, ground surfaces, unspecified",
+          "report_text": "An employee had just retrieved a full 30 lb. propane tank from storage and was walking and carrying the tank to place it on a forklift truck. The employee slipped on ice and fell breaking his fibula and tibia bones."
+        },
+        {
+          "report_id": 2015031024,
+          "source_upa": 967387,
+          "iogp_candidate_label": "Driving",
+          "event_title": "Fall on same level due to tripping over an object",
+          "source_title": "Floors, walkways, ground surfaces, unspecified",
+          "report_text": "An employee tripped over a concrete parking barrier while walking back to the delivery truck, breaking his femur."
+        },
+        {
+          "report_id": 2015031381,
+          "source_upa": 970800,
+          "iogp_candidate_label": "Driving",
+          "event_title": "Fall on same level, unspecified",
+          "source_title": "Floors, walkways, ground surfaces, unspecified",
+          "report_text": "An employee fell backwards and hit his/her head on the ground while approaching a semi-truck to open the door. The employee was hospitalized."
+        },
+        {
+          "report_id": 2015052917,
+          "source_upa": 985150,
+          "iogp_candidate_label": "Working at Height",
+          "event_title": "Fall on same level due to tripping over self",
+          "source_title": "Floor, n.e.c.",
+          "report_text": "An employee was using a ladder to take a nitrogen purge line off of a unit that was being decommissioned. He lost his balance on the ladder and fell backwards onto his backside. This is not the fall that caused the injury, but was a precursory fall. He gathered himself and headed back toward the control unit when he then tripped over his feet and landed on an approximately 12-inch high dike on his right side, causing the injury. He was hospitalized for a fractured pelvis."
+        },
+        {
+          "report_id": 2015053290,
+          "source_upa": 988171,
+          "iogp_candidate_label": "Driving",
+          "event_title": "Fall on same level due to tripping over an object",
+          "source_title": "Floors, walkways, ground surfaces, unspecified",
+          "report_text": "An employee was walking when he tripped over the forks of a forklift and fell on his face."
+        }
+      ]
+    },
+    "phase_b_sif_audit": {
+      "osha_sif_label_counts": {
+        "UNCERTAIN": 63226,
+        "SIF-potential": 27605,
+        "Non-SIF-potential": 14941
+      },
+      "audit_flag_breakdown": {
+        "Non-SIF-potential | CLEAN": 13608,
+        "Non-SIF-potential | SUSPECTED_FN_HIGH_SEVERITY_OIICS": 1333,
+        "SIF-potential | CLEAN": 24986,
+        "SIF-potential | SUSPECTED_FP_ENV_HEAT_OR_FOOD": 2070,
+        "SIF-potential | SUSPECTED_FP_MEDICAL_PRESSURE": 21,
+        "SIF-potential | SUSPECTED_FP_MINOR_CLEANER": 41,
+        "SIF-potential | SUSPECTED_FP_SAME_LEVEL_OR_ERGONOMIC": 487,
+        "UNCERTAIN | CLEAN": 63226
+      },
+      "suspected_fp_total": 2619,
+      "suspected_fn_total": 1333,
+      "human_review_queue_rows": 1503,
+      "human_review_queue_breakdown": {
+        "HIGH_SUSPECTED_FALSE_POSITIVE": 400,
+        "HIGH_SUSPECTED_FALSE_NEGATIVE": 300,
+        "MEDIUM_UNCERTAIN_insufficient_energy_exposure_or_barrier_detail": 202,
+        "MEDIUM_UNCERTAIN_fall_elevation_or_barrier_ambiguous": 201,
+        "MEDIUM_UNCERTAIN_machinery_or_pinch_needs_energy_barrier_review": 200,
+        "AUDIT_SAMPLE_SIF-potential": 100,
+        "AUDIT_SAMPLE_Non-SIF-potential": 100
+      },
+      "distribution_comparison": {
+        "existing_train_size": 18089,
+        "existing_train_class_dist": {
+          "SIF-potential": 10239,
+          "Non-SIF-potential": 7850
+        },
+        "existing_train_median_words": 42.0,
+        "existing_train_mean_words": 39.6,
+        "osha_eligible_size": 42546,
+        "osha_eligible_class_dist": {
+          "SIF-potential": 27605,
+          "Non-SIF-potential": 14941
+        },
+        "osha_eligible_median_words": 32.0,
+        "osha_eligible_mean_words": 35.3
+      }
+    }
+  }
+}

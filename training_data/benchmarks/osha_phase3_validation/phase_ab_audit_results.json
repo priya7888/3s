@@ -1,0 +1,203 @@
+{
+  "phase_a_iogp_audit": {
+    "synthetic_dataset_raw_rows": 15000,
+    "synthetic_dataset_dedup_rows": 9693,
+    "synthetic_train_test_overlap_before_filter": 166,
+    "synthetic_clean_test_rows": 1688,
+    "synthetic_4word_prefix_diversity": 142,
+    "osha_iogp_test_4word_prefix_diversity": 2375,
+    "osha_train_test_hash_overlap": 0,
+    "osha_iogp_test_oiics_corroboration": {
+      "CORROBORATED": 6931,
+      "UNCONFIRMED_BY_OIICS": 1521,
+      "CONTRADICTED_OR_INCIDENTAL": 215,
+      "OIICS_NONCLASSIFIABLE": 22
+    },
+    "osha_iogp_test_oiics_by_class": {
+      "Bypassing Safety Controls": {
+        "CONTRADICTED_OR_INCIDENTAL": 0,
+        "CORROBORATED": 16,
+        "OIICS_NONCLASSIFIABLE": 1,
+        "UNCONFIRMED_BY_OIICS": 35
+      },
+      "Confined Space": {
+        "CONTRADICTED_OR_INCIDENTAL": 0,
+        "CORROBORATED": 12,
+        "OIICS_NONCLASSIFIABLE": 0,
+        "UNCONFIRMED_BY_OIICS": 18
+      },
+      "Driving": {
+        "CONTRADICTED_OR_INCIDENTAL": 190,
+        "CORROBORATED": 1931,
+        "OIICS_NONCLASSIFIABLE": 17,
+        "UNCONFIRMED_BY_OIICS": 360
+      },
+      "Energy Isolation": {
+        "CONTRADICTED_OR_INCIDENTAL": 0,
+        "CORROBORATED": 60,
+        "OIICS_NONCLASSIFIABLE": 0,
+        "UNCONFIRMED_BY_OIICS": 17
+      },
+      "Hot Work": {
+        "CONTRADICTED_OR_INCIDENTAL": 0,
+        "CORROBORATED": 266,
+        "OIICS_NONCLASSIFIABLE": 1,
+        "UNCONFIRMED_BY_OIICS": 108
+      },
+      "Line of Fire": {
+        "CONTRADICTED_OR_INCIDENTAL": 0,
+        "CORROBORATED": 259,
+        "OIICS_NONCLASSIFIABLE": 0,
+        "UNCONFIRMED_BY_OIICS": 57
+      },
+      "Other/No Life-Saving Rule": {
+        "CONTRADICTED_OR_INCIDENTAL": 3,
+        "CORROBORATED": 2404,
+        "OIICS_NONCLASSIFIABLE": 0,
+        "UNCONFIRMED_BY_OIICS": 219
+      },
+      "Safe Mechanical Lifting": {
+        "CONTRADICTED_OR_INCIDENTAL": 0,
+        "CORROBORATED": 315,
+        "OIICS_NONCLASSIFIABLE": 1,
+        "UNCONFIRMED_BY_OIICS": 477
+      },
+      "Working at Height": {
+        "CONTRADICTED_OR_INCIDENTAL": 22,
+        "CORROBORATED": 1668,
+        "OIICS_NONCLASSIFIABLE": 2,
+        "UNCONFIRMED_BY_OIICS": 230
+      }
+    },
+    "corroborated_subset_accuracy_candidate": 0.9915,
+    "corroborated_subset_accuracy_production": 0.3455,
+    "corroborated_subset_count": 6931,
+    "contradicted_examples_sample": [
+      {
+        "report_id": 2015010608,
+        "source_upa": 934619,
+        "iogp_candidate_label": "Driving",
+        "event_title": "Fall on same level due to slipping",
+        "source_title": "Trailers",
+        "report_text": "An employee was checking the lights on the trailer or truck, which had just been repaired. He climbed up onto the trailer to check the lights and slipped due to the morning dew on the trailer. He landed the wrong way and broke his left tibia."
+      },
+      {
+        "report_id": 2015010960,
+        "source_upa": 935367,
+        "iogp_candidate_label": "Driving",
+        "event_title": "Fall on same level due to slipping",
+        "source_title": "Parking lot, unspecified",
+        "report_text": "An employee was at a Travel Centers of America truck stop. The employee was walking in the parking lot and slipped on the ice. The employee fell and hit their head causing a skull fracture. The employee was admitted to and hospitalized at OSU Medical Center."
+      },
+      {
+        "report_id": 2015021218,
+        "source_upa": 950049,
+        "iogp_candidate_label": "Driving",
+        "event_title": "Fall on same level due to slipping",
+        "source_title": "Ground, unspecified",
+        "report_text": "An employee injured his back when he slipped on wet/icy ground and fell getting into his work truck."
+      },
+      {
+        "report_id": 2015021297,
+        "source_upa": 958428,
+        "iogp_candidate_label": "Driving",
+        "event_title": "Fall on same level due to slipping",
+        "source_title": "Floors, walkways, ground surfaces, unspecified",
+        "report_text": "An employee was walking from his truck to the terminal during inclement weather and fell on ice, hitting his head. The employee was taken to the hospital and admitted."
+      },
+      {
+        "report_id": 2015020480,
+        "source_upa": 963396,
+        "iogp_candidate_label": "Driving",
+        "event_title": "Fall on same level due to slipping",
+        "source_title": "Floors, walkways, ground surfaces, unspecified",
+        "report_text": "Employee was walking from the building to a government vehicle and slipped and fell on icy ground. Employee sustained a head concussion."
+      },
+      {
+        "report_id": 2015030942,
+        "source_upa": 966619,
+        "iogp_candidate_label": "Driving",
+        "event_title": "Fall on same level due to slipping",
+        "source_title": "Floors, walkways, ground surfaces, unspecified",
+        "report_text": "An employee had just retrieved a full 30 lb. propane tank from storage and was walking and carrying the tank to place it on a forklift truck. The employee slipped on ice and fell breaking his fibula and tibia bones."
+      },
+      {
+        "report_id": 2015031024,
+        "source_upa": 967387,
+        "iogp_candidate_label": "Driving",
+        "event_title": "Fall on same level due to tripping over an object",
+        "source_title": "Floors, walkways, ground surfaces, unspecified",
+        "report_text": "An employee tripped over a concrete parking barrier while walking back to the delivery truck, breaking his femur."
+      },
+      {
+        "report_id": 2015031381,
+        "source_upa": 970800,
+        "iogp_candidate_label": "Driving",
+        "event_title": "Fall on same level, unspecified",
+        "source_title": "Floors, walkways, ground surfaces, unspecified",
+        "report_text": "An employee fell backwards and hit his/her head on the ground while approaching a semi-truck to open the door. The employee was hospitalized."
+      },
+      {
+        "report_id": 2015052917,
+        "source_upa": 985150,
+        "iogp_candidate_label": "Working at Height",
+        "event_title": "Fall on same level due to tripping over self",
+        "source_title": "Floor, n.e.c.",
+        "report_text": "An employee was using a ladder to take a nitrogen purge line off of a unit that was being decommissioned. He lost his balance on the ladder and fell backwards onto his backside. This is not the fall that caused the injury, but was a precursory fall. He gathered himself and headed back toward the control unit when he then tripped over his feet and landed on an approximately 12-inch high dike on his right side, causing the injury. He was hospitalized for a fractured pelvis."
+      },
+      {
+        "report_id": 2015053290,
+        "source_upa": 988171,
+        "iogp_candidate_label": "Driving",
+        "event_title": "Fall on same level due to tripping over an object",
+        "source_title": "Floors, walkways, ground surfaces, unspecified",
+        "report_text": "An employee was walking when he tripped over the forks of a forklift and fell on his face."
+      }
+    ]
+  },
+  "phase_b_sif_audit": {
+    "osha_sif_label_counts": {
+      "UNCERTAIN": 63226,
+      "SIF-potential": 27605,
+      "Non-SIF-potential": 14941
+    },
+    "audit_flag_breakdown": {
+      "Non-SIF-potential | CLEAN": 13608,
+      "Non-SIF-potential | SUSPECTED_FN_HIGH_SEVERITY_OIICS": 1333,
+      "SIF-potential | CLEAN": 24986,
+      "SIF-potential | SUSPECTED_FP_ENV_HEAT_OR_FOOD": 2070,
+      "SIF-potential | SUSPECTED_FP_MEDICAL_PRESSURE": 21,
+      "SIF-potential | SUSPECTED_FP_MINOR_CLEANER": 41,
+      "SIF-potential | SUSPECTED_FP_SAME_LEVEL_OR_ERGONOMIC": 487,
+      "UNCERTAIN | CLEAN": 63226
+    },
+    "suspected_fp_total": 2619,
+    "suspected_fn_total": 1333,
+    "human_review_queue_rows": 1503,
+    "human_review_queue_breakdown": {
+      "HIGH_SUSPECTED_FALSE_POSITIVE": 400,
+      "HIGH_SUSPECTED_FALSE_NEGATIVE": 300,
+      "MEDIUM_UNCERTAIN_insufficient_energy_exposure_or_barrier_detail": 202,
+      "MEDIUM_UNCERTAIN_fall_elevation_or_barrier_ambiguous": 201,
+      "MEDIUM_UNCERTAIN_machinery_or_pinch_needs_energy_barrier_review": 200,
+      "AUDIT_SAMPLE_SIF-potential": 100,
+      "AUDIT_SAMPLE_Non-SIF-potential": 100
+    },
+    "distribution_comparison": {
+      "existing_train_size": 18089,
+      "existing_train_class_dist": {
+        "SIF-potential": 10239,
+        "Non-SIF-potential": 7850
+      },
+      "existing_train_median_words": 42.0,
+      "existing_train_mean_words": 39.6,
+      "osha_eligible_size": 42546,
+      "osha_eligible_class_dist": {
+        "SIF-potential": 27605,
+        "Non-SIF-potential": 14941
+      },
+      "osha_eligible_median_words": 32.0,
+      "osha_eligible_mean_words": 35.3
+    }
+  }
+}

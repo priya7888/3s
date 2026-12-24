@@ -1,0 +1,43 @@
+{
+  "purpose": "Option 2: Hybrid Multi-Source + OSHA Candidate (Isolated \u2014 Not Deployed)",
+  "random_seed": 42,
+  "versions": {
+    "python": "3.14.2",
+    "scikit_learn": "1.9.0",
+    "pandas": "3.0.6",
+    "numpy": "2.5.2"
+  },
+  "class_mapping_13_to_8": {
+    "Explosion": "FIRE_EXPLOSION",
+    "Fire": "FIRE_EXPLOSION",
+    "Chemical leakage": "GAS_CHEMICAL_RELEASE",
+    "Gas leakage": "GAS_CHEMICAL_RELEASE",
+    "Electrical hazards": "ELECTRICAL",
+    "Pressure hazards": "PRESSURE_THERMAL"
+  },
+  "tfidf_params": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 35000,
+    "min_df": 2,
+    "sublinear_tf": true
+  },
+  "candidates": {
+    "tfidf_logreg": {
+      "max_iter": 1000,
+      "class_weight": "balanced",
+      "C": 2.0,
+      "random_state": 42
+    },
+    "tfidf_calibrated_linearsvc": {
+      "base_C": 1.0,
+      "class_weight": "balanced",
+      "cv": 3,
+      "random_state": 42
+    }
+  },
+  "selected_model": "tfidf_calibrated_linearsvc",
+  "reproducibility_command": "python training_data/benchmarks/hybrid_osha_phase1/candidate_model/train_hybrid_candidate.py"
+}

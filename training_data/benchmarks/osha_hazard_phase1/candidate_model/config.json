@@ -1,0 +1,87 @@
+{
+  "purpose": "Isolated Phase 1 Candidate 8-Class Hazard Classifier (Not Deployed)",
+  "random_seed": 42,
+  "versions": {
+    "python": "3.14.2",
+    "scikit_learn": "1.9.0",
+    "pandas": "3.0.6",
+    "numpy": "2.5.2"
+  },
+  "datasets": {
+    "osha_source_csv": "C:\\Users\\yagna\\OneDrive\\Desktop\\SAFTEY AI\\safety_intelligence\\ml\\data\\osha_real_industrial_safety.csv",
+    "osha_source_sha256": "0636461d67eb918075a6909ec43079d0a8bdfd76a7b9bd314935bf191a145950",
+    "benchmark_test_csv": "C:\\Users\\yagna\\OneDrive\\Desktop\\SAFTEY AI\\safety_intelligence\\training_data\\benchmarks\\osha_hazard_phase1\\osha_hazard_benchmark_test.csv",
+    "benchmark_test_sha256": "d86b79603a0f49bdd6a16d55f0ec0c43830d565d29495c32e2e382170c2dbe88",
+    "excluded_existing_corpora": [
+      "C:\\Users\\yagna\\OneDrive\\Desktop\\SAFTEY AI\\safety_intelligence\\training_data\\processed\\cleaned_real_safety_dataset.csv",
+      "C:\\Users\\yagna\\OneDrive\\Desktop\\SAFTEY AI\\safety_intelligence\\training_data\\processed\\labelled_real_safety_training.csv"
+    ]
+  },
+  "splits": {
+    "train_size": 72215,
+    "val_size": 15476,
+    "test_size": 15484,
+    "group_key": "employer||date",
+    "leakage_checks_passed": true
+  },
+  "class_distribution": {
+    "train": {
+      "FALL_SLIP_TRIP": 31479,
+      "MATERIAL_HANDLING_VEHICLE": 16232,
+      "MACHINERY_CAUGHT_STRUCK": 11199,
+      "FIRE_EXPLOSION": 4852,
+      "OTHER_OPERATIONAL": 3764,
+      "ELECTRICAL": 2330,
+      "GAS_CHEMICAL_RELEASE": 1915,
+      "PRESSURE_THERMAL": 444
+    },
+    "val": {
+      "FALL_SLIP_TRIP": 6688,
+      "MATERIAL_HANDLING_VEHICLE": 3493,
+      "MACHINERY_CAUGHT_STRUCK": 2381,
+      "FIRE_EXPLOSION": 1038,
+      "OTHER_OPERATIONAL": 825,
+      "ELECTRICAL": 513,
+      "GAS_CHEMICAL_RELEASE": 450,
+      "PRESSURE_THERMAL": 88
+    },
+    "test": {
+      "FALL_SLIP_TRIP": 6856,
+      "MATERIAL_HANDLING_VEHICLE": 3331,
+      "MACHINERY_CAUGHT_STRUCK": 2495,
+      "FIRE_EXPLOSION": 997,
+      "OTHER_OPERATIONAL": 831,
+      "ELECTRICAL": 478,
+      "GAS_CHEMICAL_RELEASE": 417,
+      "PRESSURE_THERMAL": 79
+    },
+    "train_imbalance_ratio_max_to_min": 70.9
+  },
+  "hyperparameters": {
+    "tfidf": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": 35000,
+      "min_df": 2,
+      "sublinear_tf": true
+    },
+    "candidates": {
+      "tfidf_logreg": {
+        "max_iter": 1000,
+        "class_weight": "balanced",
+        "C": 2.0,
+        "random_state": 42
+      },
+      "tfidf_calibrated_linearsvc": {
+        "base_C": 1.0,
+        "class_weight": "balanced",
+        "cv": 3,
+        "random_state": 42
+      }
+    },
+    "selection_criterion": "validation_macro_f1",
+    "selected_model": "tfidf_calibrated_linearsvc"
+  }
+}
